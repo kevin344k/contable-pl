@@ -5,14 +5,23 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireEmpresa } from "@/lib/auth";
+import { generarAsientoGasto } from "@/lib/contabilidad/generador";
 
 export type EstadoFormulario = { error?: string };
+
+class ErrorNegocio extends Error {}
 
 const monto = (min = 0) =>
   z.coerce
     .number({ error: "Ingresa un monto válido" })
     .finite("Ingresa un monto válido")
     .min(min, min > 0 ? "El monto debe ser mayor a 0" : "El monto no puede ser negativo");
+
+/** Casilla de verificación HTML: envía «on» si está marcada y no envía nada si no. */
+const casilla = z.preprocess(
+  (v) => v === "on" || v === "true" || v === true || v === 1 || v === "1",
+  z.boolean(),
+);
 
 const clienteSchema = z.object({
   tipoIdentificacion: z.enum(["RUC", "CEDULA", "PASAPORTE", "CONSUMIDOR_FINAL"]),
@@ -25,7 +34,7 @@ const clienteSchema = z.object({
 
 const proveedorSchema = clienteSchema.extend({
   sustento: z.string().trim().max(120).optional().default(""),
-  deducible: z.coerce.boolean().default(true),
+  deducible: casilla,
 });
 
 const gastoSchema = z.object({
@@ -34,7 +43,8 @@ const gastoSchema = z.object({
   fecha: z.string().min(10, "Selecciona una fecha"),
   subtotal: monto(0.01),
   iva: monto(0),
-  deducible: z.coerce.boolean().default(true),
+  deducible: casilla,
+  formaPago: z.enum(["CAJA", "BANCO"]).default("CAJA"),
 });
 
 function redondear(n: number) {
@@ -144,21 +154,38 @@ export async function crearGastoAction(
   const fecha = new Date(`${d.fecha}T12:00:00`);
   if (Number.isNaN(fecha.getTime())) return { error: "La fecha no es válida." };
 
-  await prisma.gasto.create({
-    data: {
-      empresaId,
-      concepto: d.concepto,
-      categoria: d.categoria,
-      fecha,
-      subtotal: redondear(d.subtotal),
-      iva: redondear(d.iva),
-      total: redondear(d.subtotal + d.iva),
-      deducible: d.deducible,
-      estado: "CONTABILIZADA",
-    },
-  });
+  try {
+    await prisma.$transaction(async (tx) => {
+      const gasto = await tx.gasto.create({
+        data: {
+          empresaId,
+          concepto: d.concepto,
+          categoria: d.categoria,
+          fecha,
+          subtotal: redondear(d.subtotal),
+          iva: redondear(d.iva),
+          total: redondear(d.subtotal + d.iva),
+          deducible: d.deducible,
+          formaPago: d.formaPago,
+          estado: "CONTABILIZADA",
+        },
+        select: { id: true },
+      });
+      const r = await generarAsientoGasto(empresaId, gasto.id, tx);
+      if (!r.ok) throw new ErrorNegocio(r.error);
+    });
+  } catch (e) {
+    if (e instanceof ErrorNegocio) {
+      return {
+        error: `No se pudo contabilizar el gasto: ${e.message}`,
+      };
+    }
+    return { error: "No se pudo guardar el gasto. Intenta nuevamente." };
+  }
 
   revalidatePath(`/empresa/${empresaId}/gastos`);
   revalidatePath(`/empresa/${empresaId}/dashboard`);
+  revalidatePath(`/empresa/${empresaId}/contabilidad/libros-diarios`);
+  revalidatePath(`/empresa/${empresaId}/contabilidad/generador-diarios`);
   redirect(`/empresa/${empresaId}/gastos?creado=1`);
 }

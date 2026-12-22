@@ -158,7 +158,7 @@ export function AppShell({
     const nuevo = raiz.classList.contains("dark") ? "light" : "dark";
     raiz.classList.toggle("dark", nuevo === "dark");
     try {
-      localStorage.setItem("tema", nuevo);
+      document.cookie = `tema=${nuevo}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       /* noop */
     }

@@ -1,5 +1,6 @@
 import { PrismaClient, Rol, EstadoDocumento } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { provisionarPlanCuentas } from "../lib/catalogo-cuentas";
 
 const prisma = new PrismaClient();
 
@@ -68,6 +69,9 @@ async function crearEmpresa(data: {
       correo: `contacto@${data.nombreComercial.toLowerCase().replace(/\s+/g, "")}.com.ec`,
     },
   });
+
+  // Plan de cuentas oficial SCVS + cuentas por defecto para el generador de asientos.
+  await provisionarPlanCuentas(empresa.id);
 
   const clientes = await Promise.all(
     CLIENTES.slice(0, 8).map((nombre, i) =>
@@ -198,12 +202,17 @@ async function crearEmpresa(data: {
 
 async function main() {
   console.log("Limpiando datos…");
+  await prisma.asientoDetalle.deleteMany();
+  await prisma.asiento.deleteMany();
+  await prisma.centroCosto.deleteMany();
   await prisma.gasto.deleteMany();
   await prisma.venta.deleteMany();
   await prisma.compra.deleteMany();
   await prisma.cliente.deleteMany();
   await prisma.proveedor.deleteMany();
   await prisma.membresia.deleteMany();
+  await prisma.parametroCuenta.deleteMany();
+  await prisma.cuentaContable.deleteMany();
   await prisma.empresa.deleteMany();
   await prisma.usuario.deleteMany();
 
@@ -250,14 +259,16 @@ async function main() {
     ],
   });
 
-  const [v, c, g] = await Promise.all([
+  const [v, c, g, cc, pc] = await Promise.all([
     prisma.venta.count(),
     prisma.compra.count(),
     prisma.gasto.count(),
+    prisma.cuentaContable.count(),
+    prisma.parametroCuenta.count(),
   ]);
 
   console.log(
-    `Listo: 2 empresas, 2 usuarios, ${v} ventas, ${c} compras, ${g} gastos.`,
+    `Listo: 2 empresas, 2 usuarios, ${cc} cuentas contables, ${pc} cuentas por defecto, ${v} ventas, ${c} compras, ${g} gastos.`,
   );
   console.log("Contadora → contadora@demo.ec / demo1234");
   console.log("Cliente   → cliente@demo.ec   / demo1234");

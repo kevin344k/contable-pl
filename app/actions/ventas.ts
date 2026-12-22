@@ -6,8 +6,22 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireEmpresa } from "@/lib/auth";
 import type { EstadoDocumento } from "@prisma/client";
+import {
+  eliminarAsientosDeOrigen,
+  generarAsientoVenta,
+} from "@/lib/contabilidad/generador";
 
 export type EstadoFormulario = { error?: string };
+export type ResultadoAccionDocumento = { error?: string };
+
+/** Error de negocio con mensaje para el usuario (no se registra en consola). */
+class ErrorNegocio extends Error {}
+
+function revalidarContabilidad(empresaId: number) {
+  revalidatePath(`/empresa/${empresaId}/dashboard`);
+  revalidatePath(`/empresa/${empresaId}/contabilidad/libros-diarios`);
+  revalidatePath(`/empresa/${empresaId}/contabilidad/generador-diarios`);
+}
 
 const monto = (min = 0) =>
   z.coerce
@@ -22,6 +36,8 @@ const ventaSchema = z.object({
     .trim()
     .min(3, "Ingresa el número de comprobante"),
   tipoComprobante: z.enum(["FACTURA", "NOTA_VENTA", "NOTA_CREDITO", "NOTA_DEBITO"]),
+  tipoIngreso: z.enum(["BIENES", "SERVICIOS"]).default("BIENES"),
+  formaPago: z.enum(["CREDITO", "CAJA", "BANCO"]).default("CREDITO"),
   fecha: z.string().min(10, "Selecciona una fecha"),
   subtotal: monto(0.01),
   iva: monto(0),
@@ -82,28 +98,42 @@ export async function crearVentaAction(
   }
 
   try {
-    await prisma.venta.create({
-      data: {
-        empresaId,
-        clienteId: d.clienteId > 0 ? d.clienteId : null,
-        numeroComprobante: d.numeroComprobante,
-        tipoComprobante: d.tipoComprobante,
-        fecha,
-        subtotal: redondear(d.subtotal),
-        iva: redondear(d.iva),
-        total: redondear(d.subtotal + d.iva),
-        retRenta: redondear(d.retRenta),
-        retIva: redondear(d.retIva),
-        estado: d.estado,
-        observacion: d.observacion || null,
-      },
+    await prisma.$transaction(async (tx) => {
+      const venta = await tx.venta.create({
+        data: {
+          empresaId,
+          clienteId: d.clienteId > 0 ? d.clienteId : null,
+          numeroComprobante: d.numeroComprobante,
+          tipoComprobante: d.tipoComprobante,
+          tipoIngreso: d.tipoIngreso,
+          formaPago: d.formaPago,
+          fecha,
+          subtotal: redondear(d.subtotal),
+          iva: redondear(d.iva),
+          total: redondear(d.subtotal + d.iva),
+          retRenta: redondear(d.retRenta),
+          retIva: redondear(d.retIva),
+          estado: d.estado,
+          observacion: d.observacion || null,
+        },
+        select: { id: true },
+      });
+      if (d.estado === "CONTABILIZADA") {
+        const r = await generarAsientoVenta(empresaId, venta.id, tx);
+        if (!r.ok) throw new ErrorNegocio(r.error);
+      }
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof ErrorNegocio) {
+      return {
+        error: `No se pudo contabilizar la venta: ${e.message} Puedes guardarla como «Pendiente de contabilizar» y contabilizarla cuando esté lista la configuración.`,
+      };
+    }
     return { error: "No se pudo guardar la venta. Intenta nuevamente." };
   }
 
   revalidatePath(`/empresa/${empresaId}/ventas`);
-  revalidatePath(`/empresa/${empresaId}/dashboard`);
+  revalidarContabilidad(empresaId);
   redirect(`/empresa/${empresaId}/ventas`);
 }
 
@@ -111,25 +141,66 @@ export async function cambiarEstadoVenta(
   empresaId: number,
   ventaId: number,
   estado: EstadoDocumento,
-) {
+): Promise<ResultadoAccionDocumento> {
   const ctx = await requireEmpresa(String(empresaId));
-  if (!ctx.esContador) return;
+  if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
-  await prisma.venta.updateMany({
-    where: { id: ventaId, empresaId },
-    data: { estado },
-  });
+  try {
+    await prisma.$transaction(async (tx) => {
+      const venta = await tx.venta.findFirst({
+        where: { id: ventaId, empresaId },
+        select: { id: true },
+      });
+      if (!venta) throw new ErrorNegocio("La venta no existe en esta empresa.");
+
+      await tx.venta.update({
+        where: { id: venta.id },
+        data: { estado },
+      });
+
+      if (estado === "CONTABILIZADA") {
+        const r = await generarAsientoVenta(empresaId, venta.id, tx);
+        if (!r.ok) throw new ErrorNegocio(r.error);
+      } else {
+        // Al volver a pendiente o anular, el asiento generado deja de existir.
+        await eliminarAsientosDeOrigen(tx, empresaId, "VENTA", venta.id);
+      }
+    });
+  } catch (e) {
+    if (e instanceof ErrorNegocio) return { error: e.message };
+    console.error("cambiarEstadoVenta", e);
+    return { error: "No se pudo actualizar el estado de la venta. Intenta nuevamente." };
+  }
 
   revalidatePath(`/empresa/${empresaId}/ventas`);
-  revalidatePath(`/empresa/${empresaId}/dashboard`);
+  revalidarContabilidad(empresaId);
+  return {};
 }
 
-export async function eliminarVenta(empresaId: number, ventaId: number) {
+export async function eliminarVenta(
+  empresaId: number,
+  ventaId: number,
+): Promise<ResultadoAccionDocumento> {
   const ctx = await requireEmpresa(String(empresaId));
-  if (!ctx.esContador) return;
+  if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
-  await prisma.venta.deleteMany({ where: { id: ventaId, empresaId } });
+  try {
+    await prisma.$transaction(async (tx) => {
+      const venta = await tx.venta.findFirst({
+        where: { id: ventaId, empresaId },
+        select: { id: true },
+      });
+      if (!venta) throw new ErrorNegocio("La venta no existe en esta empresa.");
+      await eliminarAsientosDeOrigen(tx, empresaId, "VENTA", venta.id);
+      await tx.venta.delete({ where: { id: venta.id } });
+    });
+  } catch (e) {
+    if (e instanceof ErrorNegocio) return { error: e.message };
+    console.error("eliminarVenta", e);
+    return { error: "No se pudo eliminar la venta. Intenta nuevamente." };
+  }
 
   revalidatePath(`/empresa/${empresaId}/ventas`);
-  revalidatePath(`/empresa/${empresaId}/dashboard`);
+  revalidarContabilidad(empresaId);
+  return {};
 }

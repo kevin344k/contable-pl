@@ -20,6 +20,73 @@ enum EstadoDocumento {
   ANULADA
 }
 
+/// Documento de origen de un asiento contable. MANUAL = creado a mano en el
+/// libro diario; los demás los genera automáticamente el generador de diarios.
+enum OrigenAsiento {
+  MANUAL
+  VENTA
+  COMPRA
+  GASTO
+}
+
+enum EstadoAsiento {
+  CONTABILIZADO
+  ANULADO
+}
+
+/// Clasificación de la cuenta dentro del catálogo SCVS.
+/// Las seis primeras son cuentas contables reales (imputables o de agrupación);
+/// RESULTADO agrupa subtotales/resultados del estado de resultado y ORDEN los
+/// renglones de flujo de efectivo y cambios en el patrimonio (no imputables).
+enum TipoCuenta {
+  ACTIVO
+  PASIVO
+  PATRIMONIO
+  INGRESO
+  COSTO
+  GASTO
+  RESULTADO
+  ORDEN
+}
+
+enum NaturalezaCuenta {
+  DEUDORA
+  ACREEDORA
+}
+
+/// Estado financiero al que pertenece la cuenta según el catálogo SCVS.
+enum SeccionScvs {
+  SITUACION_FINANCIERA
+  RESULTADO_INTEGRAL
+  FLUJO_EFECTIVO
+  CAMBIO_PATRIMONIO
+}
+
+/// Cuentas por defecto que usará el generador de asientos (equivalente a los
+/// «codigocontable_*» de los parámetros de Contafácil).
+enum UsoCuenta {
+  CLIENTES
+  PROVEEDORES
+  CAJA
+  BANCOS
+  VENTAS_BIENES
+  VENTAS_SERVICIOS
+  IVA_VENTAS
+  IVA_COMPRAS
+  RET_IVA_VENTAS
+  RET_RENTA_VENTAS
+  RET_IVA_COMPRAS
+  RET_RENTA_COMPRAS
+  INVENTARIO
+  COSTO_VENTAS
+}
+
+/// Impuesto al que aplica un tipo de retención (R2).
+enum ImpuestoRetencion {
+  RENTA
+  IVA
+}
+
 model Empresa {
   id              Int      @id @default(autoincrement())
   identificacion  String   @unique
@@ -32,12 +99,17 @@ model Empresa {
   logoUrl         String?
   createdAt       DateTime @default(now())
 
-  membresias  Membresia[]
-  clientes    Cliente[]
-  proveedores Proveedor[]
-  ventas      Venta[]
-  compras     Compra[]
-  gastos      Gasto[]
+  membresias       Membresia[]
+  clientes         Cliente[]
+  proveedores      Proveedor[]
+  ventas           Venta[]
+  compras          Compra[]
+  gastos           Gasto[]
+  cuentasContables CuentaContable[]
+  parametrosCuenta ParametroCuenta[]
+  centrosCosto     CentroCosto[]
+  asientos         Asiento[]
+  tiposRetencion   TipoRetencion[]
 }
 
 model Usuario {
@@ -109,6 +181,8 @@ model Venta {
   clienteId         Int?
   numeroComprobante String
   tipoComprobante   String          @default("FACTURA")
+  tipoIngreso       String          @default("BIENES") // BIENES | SERVICIOS
+  formaPago         String          @default("CREDITO") // CREDITO | CAJA | BANCO
   fecha             DateTime
   subtotal          Decimal         @db.Decimal(14, 2)
   iva               Decimal         @default(0) @db.Decimal(14, 2)
@@ -132,6 +206,7 @@ model Compra {
   proveedorId       Int?
   numeroComprobante String
   tipoComprobante   String          @default("FACTURA")
+  formaPago         String          @default("CREDITO") // CREDITO | CAJA | BANCO
   sustento          String?
   fecha             DateTime
   subtotal          Decimal         @db.Decimal(14, 2)
@@ -139,16 +214,24 @@ model Compra {
   total             Decimal         @db.Decimal(14, 2)
   retRenta          Decimal         @default(0) @db.Decimal(14, 2)
   retIva            Decimal         @default(0) @db.Decimal(14, 2)
+  retRentaTipoId    Int?
+  retRentaPct       Decimal?        @db.Decimal(5, 2)
+  retIvaTipoId      Int?
+  retIvaPct         Decimal?        @db.Decimal(5, 2)
   deducible         Boolean         @default(true)
   estado            EstadoDocumento @default(PENDIENTE)
   observacion       String?
   createdAt         DateTime        @default(now())
 
-  empresa   Empresa    @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  proveedor Proveedor? @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
+  empresa      Empresa        @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  proveedor    Proveedor?     @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
+  retRentaTipo TipoRetencion? @relation("CompraRetRenta", fields: [retRentaTipoId], references: [id], onDelete: SetNull)
+  retIvaTipo   TipoRetencion? @relation("CompraRetIva", fields: [retIvaTipoId], references: [id], onDelete: SetNull)
 
   @@unique([empresaId, numeroComprobante])
   @@index([empresaId, fecha])
+  @@index([retRentaTipoId])
+  @@index([retIvaTipoId])
 }
 
 model Gasto {
@@ -161,10 +244,153 @@ model Gasto {
   iva        Decimal         @default(0) @db.Decimal(14, 2)
   total      Decimal         @db.Decimal(14, 2)
   deducible  Boolean         @default(true)
+  formaPago  String          @default("CAJA") // CAJA | BANCO
   estado     EstadoDocumento @default(PENDIENTE)
   createdAt  DateTime        @default(now())
 
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@index([empresaId, fecha])
+}
+
+/// Plan de cuentas propio de cada empresa. Se copia del catálogo SCVS
+/// (`lib/catalogo-scvs.ts`) al provisionar la empresa y luego es editable.
+model CuentaContable {
+  id         Int              @id @default(autoincrement())
+  empresaId  Int
+  codigo     String // solo dígitos, sin puntos (ej. 1010101); único por empresa
+  nombre     String
+  tipo       TipoCuenta
+  naturaleza NaturalezaCuenta
+  seccion    SeccionScvs
+  nivel      Int // profundidad en el árbol (1 = raíz)
+  padreId    Int?
+  imputable  Boolean          @default(false) // recibe movimientos (cuenta de movimiento)
+  activa     Boolean          @default(true)
+  esBase     Boolean          @default(false) // proviene del catálogo SCVS
+  signoScvs  String? // P | N | D (signo en el estado financiero SCVS)
+  tipoScvs   String? // T = total/agrupación, D = detalle
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  empresa    Empresa           @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  padre      CuentaContable?   @relation("CuentaContablePadre", fields: [padreId], references: [id], onDelete: Restrict)
+  hijas      CuentaContable[]  @relation("CuentaContablePadre")
+  parametros ParametroCuenta[]
+  detalles   AsientoDetalle[]
+
+  @@unique([empresaId, codigo])
+  @@index([empresaId, padreId])
+  @@index([empresaId, tipo])
+}
+
+/// Mapeo de cuentas por defecto de la empresa para el generador de asientos.
+model ParametroCuenta {
+  id        Int       @id @default(autoincrement())
+  empresaId Int
+  uso       UsoCuenta
+  cuentaId  Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  empresa Empresa        @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cuenta  CuentaContable @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+
+  @@unique([empresaId, uso])
+  @@index([empresaId])
+  @@index([cuentaId])
+}
+
+/// Catálogo configurable de tipos de retención por empresa (R2).
+/// Los tipos base (esBase = true) se precargan de la tabla referencial del SRI
+/// y se pueden editar (porcentaje, vigencia, descripción) o desactivar, pero
+/// no eliminar. Los documentos guardan el porcentaje aplicado (retRentaPct /
+/// retIvaPct) para conservar el histórico aunque el catálogo cambie.
+model TipoRetencion {
+  id            Int              @id @default(autoincrement())
+  empresaId     Int
+  codigo        String
+  descripcion   String
+  impuesto      ImpuestoRetencion
+  porcentaje    Decimal          @db.Decimal(5, 2)
+  vigenciaDesde DateTime?        @db.Date
+  vigenciaHasta DateTime?        @db.Date
+  activo        Boolean          @default(true)
+  esBase        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  empresa      Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  ventasRenta  Venta[]  @relation("VentaRetRenta")
+  ventasIva    Venta[]  @relation("VentaRetIva")
+  comprasRenta Compra[] @relation("CompraRetRenta")
+  comprasIva   Compra[] @relation("CompraRetIva")
+
+  @@unique([empresaId, codigo])
+  @@index([empresaId, impuesto])
+  @@index([empresaId, activo])
+}
+
+/// Centros de costo (áreas, sucursales o proyectos) para imputar movimientos.
+model CentroCosto {
+  id        Int      @id @default(autoincrement())
+  empresaId Int
+  codigo    String
+  nombre    String
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  empresa  Empresa          @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  detalles AsientoDetalle[]
+
+  @@unique([empresaId, codigo])
+  @@index([empresaId])
+}
+
+/// Asiento del libro diario. `origen` + `origenId` vinculan los asientos
+/// automáticos con su venta, compra o gasto (idempotencia: un documento no
+/// puede tener dos asientos). Los asientos MANUAL se crean desde el libro
+/// diario y se anulan lógicamente (estado ANULADO).
+model Asiento {
+  id        Int           @id @default(autoincrement())
+  empresaId Int
+  numero    Int
+  fecha     DateTime
+  concepto  String
+  estado    EstadoAsiento @default(CONTABILIZADO)
+  origen    OrigenAsiento @default(MANUAL)
+  origenId  Int?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  empresa  Empresa          @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  detalles AsientoDetalle[]
+
+  @@unique([empresaId, numero])
+  @@unique([empresaId, origen, origenId])
+  @@index([empresaId, fecha])
+  @@index([empresaId, estado])
+  @@index([empresaId, origen, origenId])
+}
+
+/// Línea del asiento (debe o haber). Se guarda el tercero y el documento de
+/// origen como texto para conservar el detalle aunque el documento cambie.
+model AsientoDetalle {
+  id            Int      @id @default(autoincrement())
+  asientoId     Int
+  cuentaId      Int
+  centroCostoId Int?
+  debe          Decimal  @default(0) @db.Decimal(14, 2)
+  haber         Decimal  @default(0) @db.Decimal(14, 2)
+  tercero       String?
+  documento     String?
+
+  asiento     Asiento        @relation(fields: [asientoId], references: [id], onDelete: Cascade)
+  cuenta      CuentaContable @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+  centroCosto CentroCosto?   @relation(fields: [centroCostoId], references: [id], onDelete: SetNull)
+
+  @@index([asientoId])
+  @@index([cuentaId])
+  @@index([centroCostoId])
 }

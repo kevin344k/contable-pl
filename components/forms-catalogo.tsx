@@ -12,11 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { money } from "@/lib/format";
+import { CATEGORIAS_GASTO } from "@/lib/reglas-contables";
 
 function ErrorForm({ error }: { error?: string }) {
   if (!error) return null;
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive">
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+    >
       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
       <span>{error}</span>
     </div>
@@ -186,19 +190,25 @@ export function NuevoGastoForm({
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="gas-cat">Categoría</Label>
           <Select id="gas-cat" name="categoria" defaultValue="Servicios">
-            <option value="Arrendamiento">Arrendamiento</option>
-            <option value="Servicios">Servicios</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Suministros">Suministros</option>
-            <option value="Honorarios">Honorarios</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Otros">Otros</option>
+            {CATEGORIAS_GASTO.map((categoria) => (
+              <option key={categoria} value={categoria}>
+                {categoria}
+              </option>
+            ))}
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="gas-fecha">Fecha</Label>
           <Input id="gas-fecha" name="fecha" type="date" defaultValue={fechaHoy} required />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="gas-pago">Forma de pago</Label>
+        <Select id="gas-pago" name="formaPago" defaultValue="CAJA">
+          <option value="CAJA">Caja (efectivo)</option>
+          <option value="BANCO">Banco</option>
+        </Select>
       </div>
 
       <div className="grid grid-cols-2 gap-2">

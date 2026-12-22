@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -21,31 +22,18 @@ export const metadata: Metadata = {
     "Sistema contable para contadores del Ecuador. Gestiona ventas, compras, retenciones y la información de todas tus empresas en un solo lugar.",
 };
 
-const themeScript = `
-(function(){
-  try {
-    var t = localStorage.getItem("tema");
-    if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-      document.documentElement.classList.add("dark");
-    }
-  } catch (e) {}
-})();
-`;
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const tema = (await cookies()).get("tema")?.value;
   return (
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );

@@ -15,6 +15,7 @@
  */
 import { PrismaClient, Rol } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { provisionarPlanCuentas } from "../lib/catalogo-cuentas";
 
 const prisma = new PrismaClient();
 
@@ -64,6 +65,15 @@ async function main() {
     console.log(`Empresa creada: ${empresa.razonSocial} (id ${empresa.id})`);
   } else {
     console.log(`Empresa existente: ${empresa.razonSocial} (id ${empresa.id})`);
+  }
+
+  // Garantiza que toda empresa tenga el catálogo SCVS y sus cuentas por defecto
+  // (idempotente: no duplica ni pisa cambios si ya existen).
+  const plan = await provisionarPlanCuentas(empresa.id);
+  if (plan.cuentas > 0 || plan.parametros > 0) {
+    console.log(
+      `Plan de cuentas SCVS: +${plan.cuentas} cuentas, +${plan.parametros} cuentas por defecto`,
+    );
   }
 
   const claveHash = await bcrypt.hash(clave, 10);

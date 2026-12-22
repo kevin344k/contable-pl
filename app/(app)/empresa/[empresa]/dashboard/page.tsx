@@ -84,7 +84,10 @@ export default async function DashboardPage({
     data;
 
   const ivaEsCredito = kpis.ivaNeto.tipo === "credito";
-  const vencidos = estadoMesAnterior.ventasPendientes + estadoMesAnterior.comprasPendientes;
+  const vencidos =
+    estadoMesAnterior.ventasPendientes +
+    estadoMesAnterior.comprasPendientes +
+    estadoMesAnterior.asientosNoMayorizados;
 
   return (
     <div>

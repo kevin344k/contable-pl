@@ -17,6 +17,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AccionesDocumento } from "@/components/acciones-documento";
+import { VerDocumento } from "@/components/ver-documento";
+import { vistaAsiento, vistaVenta } from "@/lib/documentos";
 import { fechaCorta, money } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ventas" };
@@ -53,8 +55,36 @@ export default async function VentasPage({
     where,
     orderBy: { fecha: "desc" },
     take: 100,
-    include: { cliente: { select: { razonSocial: true } } },
+    include: {
+      cliente: {
+        select: {
+          razonSocial: true,
+          identificacion: true,
+          tipoIdentificacion: true,
+          correo: true,
+          telefono: true,
+        },
+      },
+    },
   });
+
+  const asientos = await prisma.asiento.findMany({
+    where: {
+      empresaId: emp.id,
+      estado: "CONTABILIZADO",
+      origen: "VENTA",
+      origenId: { in: ventas.map((v) => v.id) },
+    },
+    include: {
+      detalles: {
+        orderBy: { id: "asc" },
+        include: { cuenta: { select: { codigo: true, nombre: true } } },
+      },
+    },
+  });
+  const asientoPorVenta = new Map(
+    asientos.map((a) => [a.origenId, vistaAsiento(a)]),
+  );
 
   const totales = ventas.reduce(
     (acc, v) => {
@@ -184,9 +214,9 @@ export default async function VentasPage({
                   <TableHead className="text-right">Retenciones</TableHead>
                   <TableHead className="text-right">Total</TableHead>
                   <TableHead>Estado</TableHead>
-                  {esContador && (
-                    <TableHead className="pr-5 text-right">Acciones</TableHead>
-                  )}
+                  <TableHead className="pr-5 text-right">
+                    {esContador ? "Acciones" : "Ver"}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -230,16 +260,24 @@ export default async function VentasPage({
                             : "Anulada"}
                       </Badge>
                     </TableCell>
-                    {esContador && (
-                      <TableCell className="pr-5">
-                        <AccionesDocumento
-                          empresaId={emp.id}
-                          tipo="venta"
-                          id={v.id}
-                          estado={v.estado}
+                    <TableCell className="pr-5">
+                      <div className="flex items-center justify-end gap-1">
+                        <VerDocumento
+                          documento={vistaVenta(
+                            v,
+                            asientoPorVenta.get(v.id) ?? null,
+                          )}
                         />
-                      </TableCell>
-                    )}
+                        {esContador && (
+                          <AccionesDocumento
+                            empresaId={emp.id}
+                            tipo="venta"
+                            id={v.id}
+                            estado={v.estado}
+                          />
+                        )}
+                      </div>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

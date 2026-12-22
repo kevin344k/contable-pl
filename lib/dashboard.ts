@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 import { aNumero, MESES } from "./format";
 import { ahoraEcuador } from "./tiempo";
 import { vencimientoSRI } from "./sri";
+import { contarDocumentosSinAsientoEnRango } from "./contabilidad/generador";
 import { Prisma } from "@prisma/client";
 
 type Fila = {
@@ -59,7 +60,11 @@ export async function obtenerDashboard(empresaId: number, ruc: string) {
 
   const rango = { gte: desde, lt: hasta };
 
-  const [ventas, compras] = await Promise.all([
+  const mesAnt = mes === 0 ? 11 : mes - 1;
+  const anioAnt = mes === 0 ? anio - 1 : anio;
+  const anioAnterior = anio - 1;
+
+  const [ventas, compras, asientosNoMayorizados] = await Promise.all([
     prisma.venta.findMany({
       where: { empresaId, fecha: rango },
       select: SELECT,
@@ -70,11 +75,12 @@ export async function obtenerDashboard(empresaId: number, ruc: string) {
       select: SELECT,
       orderBy: { fecha: "asc" },
     }),
+    contarDocumentosSinAsientoEnRango(
+      empresaId,
+      new Date(anioAnt, mesAnt, 1),
+      new Date(anioAnt, mesAnt + 1, 1),
+    ),
   ]);
-
-  const mesAnt = mes === 0 ? 11 : mes - 1;
-  const anioAnt = mes === 0 ? anio - 1 : anio;
-  const anioAnterior = anio - 1;
 
   // KPIs del mes actual
   const ventasNeto = suma(ventas, "subtotal", anio, mes);
@@ -116,7 +122,7 @@ export async function obtenerDashboard(empresaId: number, ruc: string) {
     periodo: `${MESES[mesAnt]} ${anioAnt}`,
     ventasPendientes: contarPendientes(ventas, anioAnt, mesAnt),
     comprasPendientes: contarPendientes(compras, anioAnt, mesAnt),
-    asientosNoMayorizados: 0,
+    asientosNoMayorizados,
   };
 
   const pendientesMesActual = {

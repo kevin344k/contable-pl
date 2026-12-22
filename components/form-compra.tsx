@@ -51,7 +51,10 @@ export function FormCompra({
       <Card>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
           {estado.error && (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive sm:col-span-2">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive sm:col-span-2"
+            >
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
               <span>{estado.error}</span>
             </div>
@@ -80,6 +83,15 @@ export function FormCompra({
               <option value="NOTA_VENTA">Nota de venta</option>
               <option value="LIQUIDACION_COMPRA">Liquidación de compra</option>
               <option value="OTRO">Otro</option>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="formaPago">Forma de pago</Label>
+            <Select id="formaPago" name="formaPago" defaultValue="CREDITO">
+              <option value="CREDITO">Crédito (por pagar)</option>
+              <option value="CAJA">Caja (efectivo)</option>
+              <option value="BANCO">Banco</option>
             </Select>
           </div>
 

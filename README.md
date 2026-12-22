@@ -2,13 +2,24 @@
 
 Clon funcional (fase 1) de la estructura de **Contafácil**: multiempresa, con
 roles **contador** (administra) y **cliente** (solo lectura de su empresa),
-dashboard con KPIs y vencimientos del SRI, y módulos de Ventas, Compras,
-Gastos, Clientes y Proveedores funcionando de punta a punta.
+dashboard con KPIs y vencimientos del SRI, módulos de Ventas, Compras, Gastos,
+Clientes y Proveedores funcionando de punta a punta, el **Plan de cuentas**
+basado en el catálogo oficial completo de la Superintendencia de Compañías
+(SCVS) con cuentas por defecto configurables, y el **núcleo contable**:
+centros de costo, libro diario/mayor, generador de diarios, asiento manual y
+ventana «Ver» con el comprobante y su asiento.
 
 > **Marca propia**: la estructura de menú y flujos se inspiran en Contafácil,
 > pero la identidad visual, el código y la marca son propios. Para renombrar
 > "Contable" busca y reemplaza el texto en `components/app-shell.tsx`,
 > `components/login-form.tsx`, `app/layout.tsx` y `app/login/page.tsx`.
+
+> **Documentación del proyecto**: ver [`docs/README.md`](docs/README.md) —
+> catálogo de módulos ([`docs/modulos.md`](docs/modulos.md)), entorno local
+> ([`docs/entorno-local.md`](docs/entorno-local.md)), roadmap
+> ([`docs/roadmap.md`](docs/roadmap.md)), requerimientos del cliente
+> ([`docs/requerimientos-cliente.md`](docs/requerimientos-cliente.md)) y
+> bitácora de avances ([`docs/bitacora.md`](docs/bitacora.md)).
 
 ---
 
@@ -38,20 +49,40 @@ Gastos, Clientes y Proveedores funcionando de punta a punta.
 - **Dashboard**: ventas y compras del mes (neto, IVA, variación mensual),
   IVA neto (crédito / a pagar), retenciones, gráfico de 12 meses actual vs año
   anterior, vencimiento SRI según 9.º dígito del RUC, pendientes del mes
-  anterior y últimos movimientos.
+  anterior (incluidos los **asientos mayorizados** reales) y últimos
+  movimientos.
 - **Ventas**: listado con filtros (texto/estado), totales, alta con IVA 15%
-  automático, contabilizar/volver a pendiente, eliminar.
-- **Compras**: igual que Ventas, con proveedor, sustento tributario y
-  deducible.
+  automático, tipo de ingreso (bienes/servicios) y forma de pago
+  (crédito/caja/banco); contabilizar genera su asiento y volver a pendiente o
+  eliminar lo revierte; eliminar. Icono **«Ver»** (R3) con el comprobante y su
+  asiento contable.
+- **Compras**: igual que Ventas, con proveedor, sustento tributario, forma de
+  pago y deducible (si no es deducible, el IVA va al inventario).
 - **Gastos**, **Clientes** y **Proveedores**: listado + alta (solo contador).
-- **Cascarón navegable** de los demás módulos del menú (Contabilidad, Nómina,
-  Declaraciones SRI, Firmador PDF, Informes, Soporte), con ruta, permisos y
-  página "Módulo en construcción".
+  Los gastos se contabilizan automáticamente (cuenta SCVS por categoría) y
+  tienen ventana «Ver».
+- **Plan de cuentas (R1)**: catálogo oficial completo SCVS (445 cuentas)
+  copiado por empresa, árbol editable con búsqueda y filtros, subcuentas
+  propias con código sugerido, activar/desactivar y **cuentas por defecto**
+  (14 usos) que consume el generador de asientos. Solo contador.
+- **Centros de costo**: CRUD (código único por empresa, activar/desactivar,
+  eliminar bloqueado si tiene movimientos); se imputan por línea del asiento.
+- **Libro diario y libro mayor**: asientos con numeración automática por
+  empresa, filtros, detalle con líneas y cuadre, asiento manual con líneas
+  dinámicas y anulación de manuales; libro mayor por cuenta con saldo
+  acumulado (excluye anulados). Solo contador.
+- **Generar diarios**: revisión de configuración (13 cuentas por defecto + 7
+  categorías de gasto), pendientes y generación en lote de los asientos de
+  ventas, compras y gastos contabilizados. Solo contador.
+- **Cascarón navegable** de los demás módulos del menú (Retenciones, Asiento de
+  cierre, Índices financieros, ATS, Nómina, Declaraciones SRI, Firmador PDF,
+  Informes, Soporte), con ruta, permisos y página "Módulo en construcción".
 
 ### Pendiente (siguientes fases)
 
-- Contabilidad real: plan de cuentas, libro diario, asientos, balances.
-- Retenciones, ATS XML, formularios 103/104, DIMM, anexo transaccional.
+- Balances e informes contables, asiento de cierre e índices financieros.
+- Retenciones con porcentajes configurables (R2), ATS XML, formularios
+  103/104, DIMM, bandeja de comprobantes del SRI (R4).
 - Nómina: empleados, roles de pago, IESS, préstamos, anticipos.
 - Firmador PDF con certificado `.p12` y web services SOAP del SRI.
 - Importación de Excel/CSV, exportación a Excel/PDF, RIDE.
@@ -104,22 +135,39 @@ app/
     ventas/  ventas/crear/        Módulo de ventas
     compras/ compras/crear/       Módulo de compras
     gastos/ clientes/ proveedores/
+    contabilidad/cuentas-contables/  Plan de cuentas SCVS + cuentas por defecto
+    contabilidad/centros-costos/     Centros de costo
+    contabilidad/libros-diarios/     Libro diario, libro mayor y nuevo asiento manual
+    contabilidad/generador-diarios/  Generación en lote de asientos pendientes
     [...seccion]/                 Páginas de los módulos aún en cascarón
-  actions/                        Server actions (auth, ventas, compras, catálogos)
+  actions/                        Server actions (auth, ventas, compras, catálogos, cuentas-contables, centros-costos, asientos)
 components/
   app-shell.tsx                   Sidebar + header + buscador + tema
   ui/                             Button, Card, Input, Table, Badge…
+  plan-cuentas.tsx                Árbol del plan de cuentas y pestaña de cuentas por defecto
+  centros-costo.tsx               CRUD de centros de costo
+  libro-diario.tsx                Libro diario/mayor y modal de detalle/anulación
+  form-asiento-manual.tsx         Formulario de asiento manual (líneas dinámicas)
+  generador-diarios.tsx           Configuración y generación de diarios
+  ver-documento.tsx               Ventana «Ver» (comprobante + asiento) — R3
   form-venta.tsx / form-compra.tsx
 lib/
   auth.ts                         Sesión, login, requireEmpresa (aislamiento)
   dashboard.ts                    Agregaciones de KPIs y series
   sri.ts                          Vencimientos SRI por 9.º dígito del RUC
+  catalogo-scvs.ts                Catálogo oficial SCVS extraído del PDF (445 cuentas)
+  cuentas.ts                      Tipos, usos y cuentas por defecto (14 usos)
+  catalogo-cuentas.ts             Provisión idempotente del plan por empresa
+  reglas-contables.ts             Labels contables, categorías de gasto y formato de número de asiento
+  contabilidad/generador.ts       Generador de asientos (reglas, validaciones, lote, pendientes)
+  documentos.ts                   View-models de solo lectura para la ventana «Ver»
   menu.ts                         Menú y permisos por rol
   prisma.ts / format.ts / tiempo.ts
 prisma/
   schema.prisma                   Modelo de datos
-  seed.ts                         Datos demo deterministas
-  crear-usuario.ts                Alta de usuarios/empresas en producción
+  seed.ts                         Datos demo deterministas (plan de cuentas; sin asientos)
+  provisionar-plan-cuentas.ts     Backfill idempotente del plan (npm run db:plan-cuentas)
+  crear-usuario.ts                Alta de usuarios/empresas en producción (provisiona el plan SCVS)
 proxy.ts                          Redirección optimista a /login (Next 16)
 Dockerfile / docker-compose.yml / Caddyfile / deploy.sh
 ```
@@ -127,8 +175,10 @@ Dockerfile / docker-compose.yml / Caddyfile / deploy.sh
 ### Modelo de datos (Prisma)
 
 `Empresa` · `Usuario` · `Membresia` (rol por empresa) · `Cliente` · `Proveedor`
-· `Venta` · `Compra` · `Gasto`. Cada tabla de negocio tiene `empresaId` con
-índice y se consulta siempre con ese filtro.
+· `Venta` · `Compra` · `Gasto` · `CuentaContable` (plan SCVS por empresa) ·
+`ParametroCuenta` (cuentas por defecto, único por empresa + uso) ·
+`CentroCosto` · `Asiento` · `AsientoDetalle`. Cada tabla de negocio tiene
+`empresaId` con índice y se consulta siempre con ese filtro.
 
 ### Agregar un módulo nuevo (patrón)
 
@@ -331,7 +381,8 @@ docker compose -f docker-compose.compartido.yml run --rm contable-migrate \
 | `npm run dev` | Desarrollo en http://localhost:3000 |
 | `npm run build` | Build de producción |
 | `npm run db:migrate` | Migraciones en desarrollo |
-| `npm run db:seed` | Resiembra los datos demo |
+| `npm run db:seed` | Resiembra los datos demo (incluye las 445 cuentas SCVS y 13 cuentas por defecto por empresa) |
+| `npm run db:plan-cuentas` | Completa el plan de cuentas SCVS y las cuentas por defecto en empresas existentes (idempotente) |
 | `npm run db:studio` | Explorador visual de la base |
 | `./deploy.sh` | Despliegue/actualización en el VPS |
 

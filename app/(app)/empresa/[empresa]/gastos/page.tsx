@@ -14,6 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { NuevoGastoForm } from "@/components/forms-catalogo";
+import { VerDocumento } from "@/components/ver-documento";
+import { vistaAsiento, vistaGasto } from "@/lib/documentos";
 import { ahoraEcuador } from "@/lib/tiempo";
 import { fechaCorta, fechaInput, money } from "@/lib/format";
 
@@ -35,6 +37,24 @@ export default async function GastosPage({
     orderBy: { fecha: "desc" },
     take: 100,
   });
+
+  const asientos = await prisma.asiento.findMany({
+    where: {
+      empresaId: emp.id,
+      estado: "CONTABILIZADO",
+      origen: "GASTO",
+      origenId: { in: gastos.map((g) => g.id) },
+    },
+    include: {
+      detalles: {
+        orderBy: { id: "asc" },
+        include: { cuenta: { select: { codigo: true, nombre: true } } },
+      },
+    },
+  });
+  const asientoPorGasto = new Map(
+    asientos.map((a) => [a.origenId, vistaAsiento(a)]),
+  );
 
   const total = gastos.reduce(
     (acc, g) => {
@@ -109,7 +129,8 @@ export default async function GastosPage({
                       <TableHead>Concepto</TableHead>
                       <TableHead>Categoría</TableHead>
                       <TableHead>Deducible</TableHead>
-                      <TableHead className="pr-5 text-right">Total</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="pr-5 text-right">Ver</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -129,8 +150,18 @@ export default async function GastosPage({
                             {g.deducible ? "Sí" : "No"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="pr-5 text-right font-mono text-xs font-medium tabular-nums">
+                        <TableCell className="text-right font-mono text-xs font-medium tabular-nums">
                           {money(Number(g.total))}
+                        </TableCell>
+                        <TableCell className="pr-5">
+                          <div className="flex items-center justify-end gap-1">
+                            <VerDocumento
+                              documento={vistaGasto(
+                                g,
+                                asientoPorGasto.get(g.id) ?? null,
+                              )}
+                            />
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
