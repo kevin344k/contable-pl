@@ -1,0 +1,23 @@
+# Postgres solo para desarrollo local.
+# Uso: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: contable-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: contable
+      POSTGRES_PASSWORD: contable
+      POSTGRES_DB: contable
+    ports:
+      - "5433:5432"
+    volumes:
+      - contable_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contable -d contable"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  contable_pgdata:

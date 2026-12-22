@@ -1,0 +1,18 @@
+# Caddy pide el certificado TLS automáticamente (Let's Encrypt) para el dominio.
+# {$DOMINIO} y {$CORREO_SSL} se toman del entorno del contenedor.
+{
+	email {$CORREO_SSL}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	reverse_proxy app:3000
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

@@ -1,0 +1,258 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { Prisma } from "@prisma/client";
+import { Plus, Search, ShoppingCart, X } from "lucide-react";
+import { requireEmpresa } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AccionesDocumento } from "@/components/acciones-documento";
+import { fechaCorta, money } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Ventas" };
+
+const ESTADOS = ["PENDIENTE", "CONTABILIZADA", "ANULADA"] as const;
+type Estado = (typeof ESTADOS)[number];
+
+export default async function VentasPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ empresa: string }>;
+  searchParams: Promise<{ q?: string; estado?: string }>;
+}) {
+  const { empresa } = await params;
+  const sp = await searchParams;
+  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+
+  const q = (sp.q ?? "").trim();
+  const estadoFiltro = ESTADOS.includes(sp.estado as Estado)
+    ? (sp.estado as Estado)
+    : undefined;
+
+  const where: Prisma.VentaWhereInput = { empresaId: emp.id };
+  if (estadoFiltro) where.estado = estadoFiltro;
+  if (q) {
+    where.OR = [
+      { numeroComprobante: { contains: q, mode: "insensitive" } },
+      { cliente: { razonSocial: { contains: q, mode: "insensitive" } } },
+    ];
+  }
+
+  const ventas = await prisma.venta.findMany({
+    where,
+    orderBy: { fecha: "desc" },
+    take: 100,
+    include: { cliente: { select: { razonSocial: true } } },
+  });
+
+  const totales = ventas.reduce(
+    (acc, v) => {
+      acc.subtotal += Number(v.subtotal);
+      acc.iva += Number(v.iva);
+      acc.total += Number(v.total);
+      return acc;
+    },
+    { subtotal: 0, iva: 0, total: 0 },
+  );
+
+  const hayFiltros = Boolean(q || estadoFiltro);
+
+  return (
+    <div>
+      <PageHeader
+        titulo="Ventas"
+        descripcion="Facturas y notas de venta emitidas por la empresa."
+      >
+        {esContador && (
+          <Link
+            href={`/empresa/${emp.id}/ventas/crear`}
+            className={buttonVariants({ size: "sm" })}
+          >
+            <Plus />
+            Nueva venta
+          </Link>
+        )}
+      </PageHeader>
+
+      {/* Resumen */}
+      <div className="mb-4 grid gap-3 sm:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] text-muted-foreground">Documentos</p>
+            <p className="mt-1 font-mono text-lg font-semibold">{ventas.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] text-muted-foreground">Subtotal</p>
+            <p className="mt-1 font-mono text-lg font-semibold">
+              {money(totales.subtotal)}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] text-muted-foreground">IVA</p>
+            <p className="mt-1 font-mono text-lg font-semibold">
+              {money(totales.iva)}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] text-muted-foreground">Total</p>
+            <p className="mt-1 font-mono text-lg font-semibold">
+              {money(totales.total)}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filtros */}
+      <form className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="Comprobante o cliente…"
+            className="h-9 w-60 rounded-lg border border-input bg-card pr-3 pl-8 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          />
+        </div>
+        <select
+          name="estado"
+          defaultValue={estadoFiltro ?? ""}
+          className="h-9 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendientes</option>
+          <option value="CONTABILIZADA">Contabilizadas</option>
+          <option value="ANULADA">Anuladas</option>
+        </select>
+        <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          Filtrar
+        </button>
+        {hayFiltros && (
+          <Link
+            href={`/empresa/${emp.id}/ventas`}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" />
+            Limpiar
+          </Link>
+        )}
+      </form>
+
+      <Card>
+        <CardContent className="px-0 pb-0">
+          {ventas.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+              <div className="grid size-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <ShoppingCart className="size-5" />
+              </div>
+              <p className="text-sm font-medium">
+                {hayFiltros ? "No hay ventas con esos filtros" : "Aún no hay ventas"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {hayFiltros
+                  ? "Prueba con otro comprobante, cliente o estado."
+                  : esContador
+                    ? "Registra la primera venta con el botón «Nueva venta»."
+                    : "Cuando tu contador registre ventas, aparecerán aquí."}
+              </p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-5">Fecha</TableHead>
+                  <TableHead>Comprobante</TableHead>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead className="text-right">Subtotal</TableHead>
+                  <TableHead className="text-right">IVA</TableHead>
+                  <TableHead className="text-right">Retenciones</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>Estado</TableHead>
+                  {esContador && (
+                    <TableHead className="pr-5 text-right">Acciones</TableHead>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {ventas.map((v) => (
+                  <TableRow key={v.id}>
+                    <TableCell className="pl-5 whitespace-nowrap text-muted-foreground tabular-nums">
+                      {fechaCorta(v.fecha)}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {v.numeroComprobante}
+                    </TableCell>
+                    <TableCell className="max-w-[240px] truncate">
+                      {v.cliente?.razonSocial ?? "Consumidor final"}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs tabular-nums">
+                      {money(Number(v.subtotal))}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs tabular-nums">
+                      {money(Number(v.iva))}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">
+                      {money(Number(v.retRenta) + Number(v.retIva))}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs font-medium tabular-nums">
+                      {money(Number(v.total))}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          v.estado === "CONTABILIZADA"
+                            ? "success"
+                            : v.estado === "PENDIENTE"
+                              ? "warning"
+                              : "muted"
+                        }
+                      >
+                        {v.estado === "CONTABILIZADA"
+                          ? "Contabilizada"
+                          : v.estado === "PENDIENTE"
+                            ? "Pendiente"
+                            : "Anulada"}
+                      </Badge>
+                    </TableCell>
+                    {esContador && (
+                      <TableCell className="pr-5">
+                        <AccionesDocumento
+                          empresaId={emp.id}
+                          tipo="venta"
+                          id={v.id}
+                          estado={v.estado}
+                        />
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {ventas.length === 100 && (
+        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+          Mostrando los últimos 100 documentos. Usa los filtros para acotar.
+        </p>
+      )}
+    </div>
+  );
+}

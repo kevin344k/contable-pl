@@ -1,0 +1,104 @@
+# Producción: Caddy (HTTPS) + Next.js + Postgres + migraciones + backup diario.
+# Uso en el VPS: cp .env.production.example .env && nano .env && ./deploy.sh
+name: contable
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-contable}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-contable}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-contable} -d ${POSTGRES_DB:-contable}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      target: tools
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-contable}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [interna]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-contable}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env}
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Contable}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [interna]
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO en .env (ej. contable.midominio.com)}
+      CORREO_SSL: ${CORREO_SSL:-admin@example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    networks: [interna]
+
+  # Respaldo diario de la base a ./backups (se conservan 14 días).
+  # Para copia fuera del VPS, ver README (rclone a Backblaze B2 / S3).
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-contable}
+      POSTGRES_DB: ${POSTGRES_DB:-contable}
+    volumes:
+      - ./backups:/backups
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          echo "[backup] $$(date -Is) iniciando pg_dump"
+          pg_dump -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Fc \
+            -f "/backups/contable-$$(date +%Y%m%d-%H%M).dump" \
+            && echo "[backup] OK" || echo "[backup] ERROR"
+          find /backups -type f -name '*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [interna]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  interna:

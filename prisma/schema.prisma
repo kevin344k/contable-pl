@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Rol dentro de una empresa. Un contador puede tener varias empresas;
+/// un cliente solo la suya y en modo lectura.
+enum Rol {
+  CONTADOR
+  CLIENTE
+}
+
+enum EstadoDocumento {
+  PENDIENTE
+  CONTABILIZADA
+  ANULADA
+}
+
+model Empresa {
+  id              Int      @id @default(autoincrement())
+  identificacion  String   @unique
+  razonSocial     String
+  nombreComercial String?
+  regimen         String   @default("GENERAL") // GENERAL | RIMPE
+  direccion       String?
+  telefono        String?
+  correo          String?
+  logoUrl         String?
+  createdAt       DateTime @default(now())
+
+  membresias  Membresia[]
+  clientes    Cliente[]
+  proveedores Proveedor[]
+  ventas      Venta[]
+  compras     Compra[]
+  gastos      Gasto[]
+}
+
+model Usuario {
+  id             Int      @id @default(autoincrement())
+  identificacion String   @unique
+  nombres        String
+  correo         String   @unique
+  claveHash      String
+  activo         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  membresias Membresia[]
+}
+
+model Membresia {
+  id        Int @id @default(autoincrement())
+  usuarioId Int
+  empresaId Int
+  rol       Rol
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, empresaId])
+  @@index([empresaId])
+}
+
+model Cliente {
+  id                 Int      @id @default(autoincrement())
+  empresaId          Int
+  tipoIdentificacion String   @default("RUC")
+  identificacion     String
+  razonSocial        String
+  correo             String?
+  telefono           String?
+  direccion          String?
+  createdAt          DateTime @default(now())
+
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  ventas  Venta[]
+
+  @@unique([empresaId, identificacion])
+  @@index([empresaId])
+}
+
+model Proveedor {
+  id                 Int      @id @default(autoincrement())
+  empresaId          Int
+  tipoIdentificacion String   @default("RUC")
+  identificacion     String
+  razonSocial        String
+  correo             String?
+  telefono           String?
+  direccion          String?
+  sustento           String? // sustento tributario (ej. 01 - Crédito tributario)
+  deducible          Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  compras Compra[]
+
+  @@unique([empresaId, identificacion])
+  @@index([empresaId])
+}
+
+model Venta {
+  id                Int             @id @default(autoincrement())
+  empresaId         Int
+  clienteId         Int?
+  numeroComprobante String
+  tipoComprobante   String          @default("FACTURA")
+  fecha             DateTime
+  subtotal          Decimal         @db.Decimal(14, 2)
+  iva               Decimal         @default(0) @db.Decimal(14, 2)
+  total             Decimal         @db.Decimal(14, 2)
+  retRenta          Decimal         @default(0) @db.Decimal(14, 2)
+  retIva            Decimal         @default(0) @db.Decimal(14, 2)
+  estado            EstadoDocumento @default(PENDIENTE)
+  observacion       String?
+  createdAt         DateTime        @default(now())
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cliente Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+
+  @@unique([empresaId, numeroComprobante])
+  @@index([empresaId, fecha])
+}
+
+model Compra {
+  id                Int             @id @default(autoincrement())
+  empresaId         Int
+  proveedorId       Int?
+  numeroComprobante String
+  tipoComprobante   String          @default("FACTURA")
+  sustento          String?
+  fecha             DateTime
+  subtotal          Decimal         @db.Decimal(14, 2)
+  iva               Decimal         @default(0) @db.Decimal(14, 2)
+  total             Decimal         @db.Decimal(14, 2)
+  retRenta          Decimal         @default(0) @db.Decimal(14, 2)
+  retIva            Decimal         @default(0) @db.Decimal(14, 2)
+  deducible         Boolean         @default(true)
+  estado            EstadoDocumento @default(PENDIENTE)
+  observacion       String?
+  createdAt         DateTime        @default(now())
+
+  empresa   Empresa    @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  proveedor Proveedor? @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
+
+  @@unique([empresaId, numeroComprobante])
+  @@index([empresaId, fecha])
+}
+
+model Gasto {
+  id         Int             @id @default(autoincrement())
+  empresaId  Int
+  fecha      DateTime
+  concepto   String
+  categoria  String
+  subtotal   Decimal         @db.Decimal(14, 2)
+  iva        Decimal         @default(0) @db.Decimal(14, 2)
+  total      Decimal         @db.Decimal(14, 2)
+  deducible  Boolean         @default(true)
+  estado     EstadoDocumento @default(PENDIENTE)
+  createdAt  DateTime        @default(now())
+
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  @@index([empresaId, fecha])
+}

@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  Calculator,
+  ArrowRight,
+  Building2,
+  LogOut,
+  ShieldCheck,
+  Eye,
+} from "lucide-react";
+import { requireUsuario } from "@/lib/auth";
+import { logoutAction } from "@/app/actions/auth";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/page-header";
+
+export const metadata: Metadata = { title: "Empresas" };
+
+export default async function EmpresasPage() {
+  const usuario = await requireUsuario();
+
+  return (
+    <div className="min-h-svh bg-background">
+      <header className="border-b border-border bg-card/60">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <Calculator className="size-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight">Contable</span>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {usuario.nombres}
+          </span>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <LogOut className="size-3.5" />
+              Salir
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <PageHeader
+          titulo="Tus empresas"
+          descripcion="Selecciona la empresa que quieres administrar o consultar."
+        />
+
+        {usuario.membresias.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
+              <Building2 className="size-6 text-muted-foreground" />
+              <p className="text-sm font-medium">
+                No tienes empresas asignadas todavía
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Pide a tu contador que te invite a tu empresa.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {usuario.membresias.map((m) => (
+              <Link
+                key={m.empresa.id}
+                href={`/empresa/${m.empresa.id}/dashboard`}
+                className="group"
+              >
+                <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md">
+                  <CardContent className="flex h-full flex-col gap-4 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                        <Building2 className="size-5" />
+                      </span>
+                      <Badge variant={m.rol === "CONTADOR" ? "default" : "secondary"}>
+                        {m.rol === "CONTADOR" ? (
+                          <>
+                            <ShieldCheck className="size-3" />
+                            Contador
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="size-3" />
+                            Cliente · solo lectura
+                          </>
+                        )}
+                      </Badge>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-semibold tracking-tight">
+                        {m.empresa.razonSocial}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {m.empresa.nombreComercial
+                          ? `${m.empresa.nombreComercial} · `
+                          : ""}
+                        RUC {m.empresa.identificacion} ·{" "}
+                        {m.empresa.regimen === "RIMPE" ? "RIMPE" : "Régimen general"}
+                      </p>
+                    </div>
+
+                    <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                      Entrar
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
