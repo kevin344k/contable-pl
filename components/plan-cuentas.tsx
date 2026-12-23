@@ -208,6 +208,7 @@ function FormCuenta({
   cuentas,
   cuenta,
   padreInicial,
+  planActual,
   onExito,
   onCerrar,
 }: {
@@ -215,6 +216,7 @@ function FormCuenta({
   cuentas: CuentaVista[];
   cuenta?: CuentaVista;
   padreInicial?: number | null;
+  planActual: "SIMPLIFICADO" | "COMPLETO_SCVS";
   onExito: (e: ExitoCuenta) => void;
   onCerrar: () => void;
 }) {
@@ -422,7 +424,11 @@ function FormCuenta({
               </Badge>
               <Badge variant="muted">Nivel {cuenta!.nivel}</Badge>
               <Badge variant="outline">
-                {cuenta!.esBase ? "Catálogo SCVS" : "Cuenta propia"}
+                {cuenta!.esBase
+                  ? planActual === "COMPLETO_SCVS"
+                    ? "Catálogo SCVS"
+                    : "Cuenta base"
+                  : "Cuenta propia"}
               </Badge>
             </div>
             {cuenta!.padreId && (
@@ -819,11 +825,13 @@ export function PlanCuentasCliente({
   cuentas,
   parametros,
   tabInicial = "plan",
+  planActual = "SIMPLIFICADO",
 }: {
   empresaId: number;
   cuentas: CuentaVista[];
   parametros: ParametroVista[];
   tabInicial?: "plan" | "defecto";
+  planActual?: "SIMPLIFICADO" | "COMPLETO_SCVS";
 }) {
   const [tab, setTab] = useState<"plan" | "defecto">(tabInicial);
   const [q, setQ] = useState("");
@@ -1181,7 +1189,11 @@ export function PlanCuentasCliente({
                 {stats.total}
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {stats.base} del catálogo SCVS + {stats.propias} propias
+                {stats.base}{" "}
+                {planActual === "COMPLETO_SCVS"
+                  ? "del catálogo SCVS completo"
+                  : "de la plantilla simplificada"}{" "}
+                + {stats.propias} propias
               </p>
             </Card>
             <Card className="p-4">
@@ -1599,10 +1611,10 @@ export function PlanCuentasCliente({
           </Card>
 
           <p className="mt-3 text-[11px] text-muted-foreground">
-            Plan basado en el catálogo oficial de la Superintendencia de
-            Compañías, Valores y Seguros (SCVS, NIIF). Las cuentas del catálogo
-            no se eliminan, pero pueden desactivarse; las subcuentas propias sí
-            se pueden crear, editar y eliminar.
+            Plan basado en el catálogo de la Superintendencia de Compañías,
+            Valores y Seguros (SCVS, NIIF), en su plantilla simplificada o
+            completa. Las cuentas base no se eliminan, pero pueden desactivarse;
+            las subcuentas propias sí se pueden crear, editar y eliminar.
           </p>
         </>
       ) : (
@@ -1628,6 +1640,7 @@ export function PlanCuentasCliente({
             empresaId={empresaId}
             cuentas={cuentas}
             padreInicial={sheet.padreId}
+            planActual={planActual}
             onExito={alCrearExito}
             onCerrar={() => setSheet(null)}
           />
@@ -1645,6 +1658,7 @@ export function PlanCuentasCliente({
             empresaId={empresaId}
             cuentas={cuentas}
             cuenta={cuentaEditada}
+            planActual={planActual}
             onExito={alCrearExito}
             onCerrar={() => setSheet(null)}
           />

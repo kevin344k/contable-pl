@@ -9,15 +9,23 @@ import {
   Eye,
 } from "lucide-react";
 import { requireUsuario } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { logoutAction } from "@/app/actions/auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
+import { NuevaEmpresa } from "@/components/nueva-empresa";
 
 export const metadata: Metadata = { title: "Empresas" };
 
 export default async function EmpresasPage() {
   const usuario = await requireUsuario();
+  const totalMembresias = await prisma.membresia.count({
+    where: { usuarioId: usuario.id },
+  });
+  const puedeCrear =
+    totalMembresias === 0 ||
+    usuario.membresias.some((m) => m.rol === "CONTADOR");
 
   return (
     <div className="min-h-svh bg-background">
@@ -46,7 +54,9 @@ export default async function EmpresasPage() {
         <PageHeader
           titulo="Tus empresas"
           descripcion="Selecciona la empresa que quieres administrar o consultar."
-        />
+        >
+          {puedeCrear && <NuevaEmpresa />}
+        </PageHeader>
 
         {usuario.membresias.length === 0 ? (
           <Card>
@@ -98,7 +108,10 @@ export default async function EmpresasPage() {
                           ? `${m.empresa.nombreComercial} · `
                           : ""}
                         RUC {m.empresa.identificacion} ·{" "}
-                        {m.empresa.regimen === "RIMPE" ? "RIMPE" : "Régimen general"}
+                        {m.empresa.regimen === "RIMPE" ? "RIMPE" : "Régimen general"} ·{" "}
+                        {m.empresa.planCuentas === "COMPLETO_SCVS"
+                          ? "Plan SCVS completo"
+                          : "Plan simplificado"}
                       </p>
                     </div>
 

@@ -8,7 +8,7 @@ export type EstadoLogin = { error?: string };
 
 async function irAlInicio(usuarioId: number): Promise<never> {
   const membresia = await prisma.membresia.findFirst({
-    where: { usuarioId },
+    where: { usuarioId, activo: true },
     orderBy: { empresaId: "asc" },
     select: { empresaId: true },
   });

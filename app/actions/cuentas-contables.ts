@@ -12,6 +12,7 @@ import {
   siguienteCodigoHijo,
   type UsoCuentaValor,
 } from "@/lib/cuentas";
+import { ampliarCatalogoScvs } from "@/lib/catalogo-cuentas";
 
 export type EstadoCuentaFormulario = { error?: string; ok?: boolean; codigo?: string };
 export type ResultadoAccionCuenta = { error?: string };
@@ -424,4 +425,55 @@ export async function guardarCuentasPorDefectoAction(
 
   revalidatePath(rutaPlan(empresaId));
   return { ok: true };
+}
+
+export type ResultadoPlantillaCuentas = {
+  error?: string;
+  ok?: boolean;
+  cuentasCreadas?: number;
+};
+
+/**
+ * Amplía el plan de cuentas de la empresa al catálogo SCVS completo agregando
+ * solo las cuentas base que aún no existen. Conserva cuentas propias, nombres
+ * editados, estados y cuentas por defecto. Solo contador.
+ */
+export async function ampliarPlanCompletoAction(
+  empresaId: number,
+): Promise<ResultadoPlantillaCuentas> {
+  const ctx = await requireEmpresa(String(empresaId));
+  if (!ctx.esContador) {
+    return {
+      error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas.",
+    };
+  }
+
+  try {
+    const r = await prisma.$transaction(async (tx) => {
+      const empresa = await tx.empresa.findUnique({
+        where: { id: empresaId },
+        select: { planCuentas: true },
+      });
+      if (!empresa) throw new Error("La empresa no existe.");
+      if (empresa.planCuentas === "COMPLETO_SCVS") {
+        return { yaCompleto: true, creadas: 0 };
+      }
+      const creadas = await ampliarCatalogoScvs(empresaId, tx);
+      await tx.empresa.update({
+        where: { id: empresaId },
+        data: { planCuentas: "COMPLETO_SCVS" },
+      });
+      return { yaCompleto: false, creadas };
+    });
+    if (r.yaCompleto) {
+      return { error: "La empresa ya usa el catálogo SCVS completo." };
+    }
+    revalidatePath(rutaPlan(empresaId));
+    return { ok: true, cuentasCreadas: r.creadas };
+  } catch (e) {
+    console.error("ampliarPlanCompletoAction", e);
+    return {
+      error: "No se pudo ampliar el plan de cuentas. Intenta nuevamente.",
+    };
+  }
 }

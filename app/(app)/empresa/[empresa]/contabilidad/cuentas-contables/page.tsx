@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { CATALOGO_SCVS_META } from "@/lib/catalogo-scvs";
 import type { UsoCuentaValor } from "@/lib/cuentas";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +10,7 @@ import {
   type CuentaVista,
   type ParametroVista,
 } from "@/components/plan-cuentas";
+import { SelectorPlantillaCuentas } from "@/components/plantilla-cuentas";
 
 export const metadata: Metadata = { title: "Plan de cuentas" };
 
@@ -67,26 +67,37 @@ export default async function CuentasContablesPage({
   }));
 
   const propias = cuentas.filter((c) => !c.esBase).length;
+  const cuentasBase = cuentas.filter((c) => c.esBase).length;
+  const planActual = emp.planCuentas;
+  const esCompleto = planActual === "COMPLETO_SCVS";
 
   return (
     <div>
       <PageHeader
         titulo="Plan de cuentas"
-        descripcion="Catálogo oficial SCVS adaptado a la empresa: cuentas, subcuentas y cuentas por defecto para la contabilización automática."
+        descripcion="Plan de cuentas editable de la empresa: parte de una plantilla simplificada o del catálogo SCVS completo, con subcuentas propias y cuentas por defecto para la contabilización automática."
       >
         <Badge variant="outline">
-          Catálogo SCVS · {CATALOGO_SCVS_META.total} cuentas base
+          {esCompleto ? "Catálogo SCVS completo" : "Plan simplificado"} ·{" "}
+          {cuentasBase} cuentas base
         </Badge>
         {propias > 0 && (
           <Badge variant="secondary">+{propias} propias</Badge>
         )}
       </PageHeader>
 
+      <SelectorPlantillaCuentas
+        empresaId={emp.id}
+        planActual={planActual}
+        cuentasBase={cuentasBase}
+      />
+
       <PlanCuentasCliente
         empresaId={emp.id}
         cuentas={cuentasVista}
         parametros={parametrosVista}
         tabInicial={sp.tab === "defecto" ? "defecto" : "plan"}
+        planActual={planActual}
       />
     </div>
   );

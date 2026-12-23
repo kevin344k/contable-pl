@@ -58,6 +58,7 @@ export async function getUsuarioActual() {
         correo: true,
         activo: true,
         membresias: {
+          where: { activo: true },
           orderBy: { empresaId: "asc" },
           select: {
             rol: true,
@@ -68,6 +69,7 @@ export async function getUsuarioActual() {
                 razonSocial: true,
                 nombreComercial: true,
                 regimen: true,
+                planCuentas: true,
               },
             },
           },
