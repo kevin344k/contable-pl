@@ -202,7 +202,10 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
                 {documento.asiento ? (
                   <DetalleAsiento asiento={documento.asiento} />
                 ) : (
-                  <SinAsiento estado={documento.estado} />
+                  <SinAsiento
+                    estado={documento.estado}
+                    texto={documento.sinAsientoTexto}
+                  />
                 )}
               </section>
             </div>
@@ -228,13 +231,20 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
   );
 }
 
-function SinAsiento({ estado }: { estado: EstadoDocumentoVista }) {
+function SinAsiento({
+  estado,
+  texto: textoPropio,
+}: {
+  estado: EstadoDocumentoVista;
+  texto?: string;
+}) {
   const texto =
-    estado === "CONTABILIZADA"
+    textoPropio ??
+    (estado === "CONTABILIZADA"
       ? "El documento está contabilizado pero su asiento aún no ha sido generado. Puedes generarlo desde Contabilidad → Generar diarios."
       : estado === "ANULADA"
         ? "Documento anulado: no genera asiento contable."
-        : "Documento pendiente de contabilizar. Al contabilizarlo se generará su asiento contable.";
+        : "Documento pendiente de contabilizar. Al contabilizarlo se generará su asiento contable.");
   return (
     <div className="flex items-start gap-2 rounded-xl border border-dashed border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
       <Info className="mt-0.5 size-3.5 shrink-0" />

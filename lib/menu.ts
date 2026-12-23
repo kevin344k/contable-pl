@@ -132,6 +132,13 @@ export const MENU: MenuGroup[] = [
     ],
   },
   {
+    label: "Comprobantes SRI",
+    icon: FileText,
+    slug: "comprobantes-sri",
+    descripcion:
+      "Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI y flujo Recibido → Procesado → Contabilizado.",
+  },
+  {
     label: "Declaraciones SRI",
     icon: Landmark,
     slug: "declaraciones-sri",
@@ -195,6 +202,7 @@ export const ICONOS_MODULO: Record<string, LucideIcon> = {
   proveedores: Truck,
   gastos: Receipt,
   retenciones: FileText,
+  "comprobantes-sri": FileText,
   "cuentas-contables": BookOpen,
   "centros-costos": Layers,
   "libros-diarios": BookOpen,

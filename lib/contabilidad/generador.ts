@@ -594,14 +594,22 @@ function borradorCompra(
     lineas.push({ cuentaId: cRetIva.id, debe: 0, haber: retIva / 100, ...base });
   }
 
+  // Nota de crédito de compra: revierte el asiento de una compra normal
+  // (invierte debe y haber). Se contabiliza como ajuste/reverso, no como una
+  // compra normal.
+  const esNotaCredito = compra.tipoComprobante === "NOTA_CREDITO";
+  const finales = esNotaCredito
+    ? lineas.map((l) => ({ ...l, debe: l.haber, haber: l.debe }))
+    : lineas;
+
   return {
     ok: true,
     borrador: {
       fecha: compra.fecha,
-      concepto: `${tipoComprobanteLabel(compra.tipoComprobante)} ${compra.numeroComprobante} · ${tercero}`,
+      concepto: `${esNotaCredito ? "Nota de crédito" : tipoComprobanteLabel(compra.tipoComprobante)} ${compra.numeroComprobante} · ${tercero}`,
       origen: "COMPRA",
       origenId: compra.id,
-      lineas,
+      lineas: finales,
     },
   };
 }

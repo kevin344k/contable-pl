@@ -1,4 +1,10 @@
 import { aNumero, fechaCorta } from "./format";
+import { porcentajeTexto } from "./retenciones";
+import {
+  estadoSriLabel,
+  faseComprobanteLabel,
+  tipoComprobanteSriLabel,
+} from "./comprobantes-sri";
 import {
   ESTADO_ASIENTO_LABEL,
   formatearNumeroAsiento,
@@ -78,13 +84,15 @@ export function vistaAsiento(a: AsientoVistaInput): AsientoVista {
  * Se arma en el servidor para no exponer Decimals ni fechas al cliente.
  */
 export type DocumentoVista = {
-  tipo: "venta" | "compra" | "gasto";
+  tipo: "venta" | "compra" | "gasto" | "comprobante-sri";
   titulo: string;
   referencia: string;
   estado: EstadoDocumentoVista;
   campos: CampoVista[];
   montos: MontoVista[];
   observacion?: string;
+  /** Texto propio para el bloque «sin asiento» (opcional). */
+  sinAsientoTexto?: string;
   asiento?: AsientoVista | null;
 };
 
@@ -138,13 +146,32 @@ function camposTercero(
   return campos;
 }
 
+type RetencionTipoVista = {
+  codigo: string;
+  descripcion: string;
+};
+
 type MontosComprobante = {
   subtotal: unknown;
   iva: unknown;
   total: unknown;
   retRenta: unknown;
   retIva: unknown;
+  retRentaPct?: unknown;
+  retRentaTipo?: RetencionTipoVista | null;
+  retIvaPct?: unknown;
+  retIvaTipo?: RetencionTipoVista | null;
 };
+
+function etiquetaRetencion(
+  base: string,
+  pct: unknown,
+  tipo: RetencionTipoVista | null | undefined,
+) {
+  const p = porcentajeTexto(pct);
+  if (p === "—") return base;
+  return `${base} (${tipo?.codigo ? `${tipo.codigo} · ` : ""}${p})`;
+}
 
 function montosComprobante(
   d: MontosComprobante,
@@ -163,10 +190,22 @@ function montosComprobante(
     { etiqueta: etiquetaTotal, valor: total, tono: "total" },
   ];
   if (retRenta > 0) {
-    montos.push({ etiqueta: "Retención en la fuente (renta)", valor: retRenta, tono: "descuento" });
+    montos.push({
+      etiqueta: etiquetaRetencion(
+        "Retención en la fuente (renta)",
+        d.retRentaPct,
+        d.retRentaTipo,
+      ),
+      valor: retRenta,
+      tono: "descuento",
+    });
   }
   if (retIva > 0) {
-    montos.push({ etiqueta: "Retención de IVA", valor: retIva, tono: "descuento" });
+    montos.push({
+      etiqueta: etiquetaRetencion("Retención de IVA", d.retIvaPct, d.retIvaTipo),
+      valor: retIva,
+      tono: "descuento",
+    });
   }
   if (retRenta > 0 || retIva > 0) {
     montos.push({
@@ -190,6 +229,10 @@ export type VentaVistaInput = {
   total: unknown;
   retRenta: unknown;
   retIva: unknown;
+  retRentaPct?: unknown;
+  retRentaTipo?: RetencionTipoVista | null;
+  retIvaPct?: unknown;
+  retIvaTipo?: RetencionTipoVista | null;
   observacion: string | null;
   createdAt: Date;
   cliente: TerceroVista | null;
@@ -238,6 +281,10 @@ export type CompraVistaInput = {
   total: unknown;
   retRenta: unknown;
   retIva: unknown;
+  retRentaPct?: unknown;
+  retRentaTipo?: RetencionTipoVista | null;
+  retIvaPct?: unknown;
+  retIvaTipo?: RetencionTipoVista | null;
   deducible: boolean;
   observacion: string | null;
   createdAt: Date;
@@ -271,6 +318,106 @@ export function vistaCompra(
     montos: montosComprobante(c, "Total del comprobante", "Neto a pagar"),
     observacion: c.observacion?.trim() || undefined,
     asiento: asiento ?? null,
+  };
+}
+
+export type ComprobanteSriVistaInput = {
+  tipo: string;
+  numero: string;
+  claveAcceso: string;
+  fechaEmision: Date;
+  rucEmisor: string;
+  razonSocialEmisor: string;
+  rucReceptor: string;
+  razonSocialReceptor: string;
+  estadoSri: string;
+  fase: string;
+  baseImponible: unknown;
+  iva: unknown;
+  total: unknown;
+  documentoRelacionado: string | null;
+  xml: string | null;
+  createdAt: Date;
+};
+
+/**
+ * Vista de solo lectura de un comprobante de la bandeja del SRI (R4). Muestra
+ * los datos del comprobante, su estado SRI y fase, el documento contable
+ * vinculado (si ya fue procesado) y su asiento (si está contabilizado).
+ */
+export function vistaComprobanteSri(
+  c: ComprobanteSriVistaInput,
+  opciones?: {
+    documentoVinculado?: string | null;
+    asiento?: AsientoVista | null;
+  },
+): DocumentoVista {
+  const campos: CampoVista[] = [
+    { etiqueta: "Tipo de comprobante", valor: tipoComprobanteSriLabel(c.tipo) },
+    { etiqueta: "Número", valor: c.numero, mono: true },
+    { etiqueta: "Clave de acceso", valor: c.claveAcceso, mono: true },
+    { etiqueta: "Fecha de emisión", valor: fechaCorta(c.fechaEmision) },
+    { etiqueta: "Emisor", valor: c.razonSocialEmisor },
+    { etiqueta: "RUC emisor", valor: c.rucEmisor, mono: true },
+    { etiqueta: "Receptor", valor: c.razonSocialReceptor },
+    { etiqueta: "RUC receptor", valor: c.rucReceptor, mono: true },
+    { etiqueta: "Estado SRI", valor: estadoSriLabel(c.estadoSri) },
+    { etiqueta: "Fase del flujo", valor: faseComprobanteLabel(c.fase) },
+  ];
+  if (c.documentoRelacionado) {
+    campos.push({
+      etiqueta: "Documento relacionado",
+      valor: c.documentoRelacionado,
+      mono: true,
+    });
+  }
+  if (opciones?.documentoVinculado) {
+    campos.push({
+      etiqueta: "Documento vinculado",
+      valor: opciones.documentoVinculado,
+    });
+  }
+  campos.push(
+    {
+      etiqueta: "Origen",
+      valor: c.xml ? "XML del SRI" : "Importado por CSV",
+    },
+    { etiqueta: "Registrado", valor: fechaCorta(c.createdAt) },
+  );
+
+  const estado: EstadoDocumentoVista =
+    c.estadoSri === "ANULADO"
+      ? "ANULADA"
+      : c.fase === "CONTABILIZADO"
+        ? "CONTABILIZADA"
+        : "PENDIENTE";
+
+  let sinAsientoTexto: string | undefined;
+  if (c.estadoSri === "ANULADO") {
+    sinAsientoTexto =
+      "Comprobante anulado: no se procesa ni genera asiento contable.";
+  } else if (c.fase === "RECIBIDO") {
+    sinAsientoTexto =
+      "Comprobante recibido en la bandeja: aún no se ha procesado. Al procesarlo y contabilizarlo se generará su asiento contable.";
+  } else if (c.fase === "PROCESADO") {
+    sinAsientoTexto = opciones?.documentoVinculado
+      ? "Comprobante procesado: al contabilizarlo se generará el asiento de su compra/venta vinculada."
+      : "Comprobante procesado y archivado: este tipo no genera compra/venta ni asiento contable.";
+  }
+
+  return {
+    tipo: "comprobante-sri",
+    titulo: "Comprobante SRI",
+    referencia: c.numero,
+    estado,
+    campos,
+    montos: [
+      { etiqueta: "Base imponible", valor: aNumero(c.baseImponible), tono: "normal" },
+      { etiqueta: "IVA", valor: aNumero(c.iva), tono: "normal" },
+      { etiqueta: "Total del comprobante", valor: aNumero(c.total), tono: "total" },
+    ],
+    sinAsientoTexto,
+    asiento: opciones?.asiento ?? null,
   };
 }
 
