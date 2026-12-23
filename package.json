@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "db:plan-cuentas": "tsx --env-file-if-exists=.env prisma/provisionar-plan-cuentas.ts",
+    "db:retenciones": "tsx --env-file-if-exists=.env prisma/provisionar-retenciones.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio"

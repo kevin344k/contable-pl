@@ -87,12 +87,54 @@ enum ImpuestoRetencion {
   IVA
 }
 
+/// Bandeja de comprobantes electrónicos del SRI (R4).
+enum DireccionComprobante {
+  RECIBIDO
+  EMITIDO
+}
+
+/// Tipos de comprobante electrónico del SRI.
+enum TipoComprobanteSri {
+  FACTURA
+  NOTA_CREDITO
+  NOTA_DEBITO
+  COMPROBANTE_RETENCION
+  GUIA_REMISION
+  LIQUIDACION_COMPRA
+  NOTA_VENTA
+}
+
+/// Estado del comprobante según el SRI / contribuyente.
+enum EstadoSri {
+  AUTORIZADO
+  ANULADO
+  NO_AUTORIZADO
+}
+
+/// Fase interna del flujo de la bandeja: Recibido → Procesado → Contabilizado.
+enum FaseComprobante {
+  RECIBIDO
+  PROCESADO
+  CONTABILIZADO
+}
+
+/// Plantilla del plan de cuentas de la empresa (R1 ampliado): simplificado
+/// editable por defecto, o catálogo SCVS completo opcional.
+enum PlanCuentasTipo {
+  SIMPLIFICADO
+  COMPLETO_SCVS
+}
+
 model Empresa {
   id              Int      @id @default(autoincrement())
   identificacion  String   @unique
   razonSocial     String
   nombreComercial String?
   regimen         String   @default("GENERAL") // GENERAL | RIMPE
+  planCuentas     PlanCuentasTipo @default(SIMPLIFICADO)
+  obligadoContabilidad   Boolean @default(false)
+  contribuyenteEspecial  Boolean @default(false)
+  agenteRetencion        Boolean @default(false)
   direccion       String?
   telefono        String?
   correo          String?
@@ -110,6 +152,7 @@ model Empresa {
   centrosCosto     CentroCosto[]
   asientos         Asiento[]
   tiposRetencion   TipoRetencion[]
+  comprobantesSri  ComprobanteSri[]
 }
 
 model Usuario {
@@ -125,16 +168,18 @@ model Usuario {
 }
 
 model Membresia {
-  id        Int @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   usuarioId Int
   empresaId Int
   rol       Rol
+  activo    Boolean @default(true)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, empresaId])
   @@index([empresaId])
+  @@index([empresaId, activo])
 }
 
 model Cliente {
@@ -189,15 +234,24 @@ model Venta {
   total             Decimal         @db.Decimal(14, 2)
   retRenta          Decimal         @default(0) @db.Decimal(14, 2)
   retIva            Decimal         @default(0) @db.Decimal(14, 2)
+  retRentaTipoId    Int?
+  retRentaPct       Decimal?        @db.Decimal(5, 2)
+  retIvaTipoId      Int?
+  retIvaPct         Decimal?        @db.Decimal(5, 2)
   estado            EstadoDocumento @default(PENDIENTE)
   observacion       String?
   createdAt         DateTime        @default(now())
 
-  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  cliente Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  empresa      Empresa        @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cliente      Cliente?       @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  retRentaTipo  TipoRetencion?   @relation("VentaRetRenta", fields: [retRentaTipoId], references: [id], onDelete: SetNull)
+  retIvaTipo    TipoRetencion?   @relation("VentaRetIva", fields: [retIvaTipoId], references: [id], onDelete: SetNull)
+  comprobanteSri ComprobanteSri?
 
   @@unique([empresaId, numeroComprobante])
   @@index([empresaId, fecha])
+  @@index([retRentaTipoId])
+  @@index([retIvaTipoId])
 }
 
 model Compra {
@@ -225,13 +279,56 @@ model Compra {
 
   empresa      Empresa        @relation(fields: [empresaId], references: [id], onDelete: Cascade)
   proveedor    Proveedor?     @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
-  retRentaTipo TipoRetencion? @relation("CompraRetRenta", fields: [retRentaTipoId], references: [id], onDelete: SetNull)
-  retIvaTipo   TipoRetencion? @relation("CompraRetIva", fields: [retIvaTipoId], references: [id], onDelete: SetNull)
+  retRentaTipo  TipoRetencion?   @relation("CompraRetRenta", fields: [retRentaTipoId], references: [id], onDelete: SetNull)
+  retIvaTipo    TipoRetencion?   @relation("CompraRetIva", fields: [retIvaTipoId], references: [id], onDelete: SetNull)
+  comprobanteSri ComprobanteSri?
 
   @@unique([empresaId, numeroComprobante])
   @@index([empresaId, fecha])
   @@index([retRentaTipoId])
   @@index([retIvaTipoId])
+}
+
+/// Comprobante electrónico recibido o emitido (R4). La bandeja lo importa
+/// (XML/CSV), lo clasifica por tipo/estado del SRI y lo hace avanzar por
+/// RECIBIDO → PROCESADO (crea o vincula Compra/Venta) → CONTABILIZADO (asiento).
+/// `creoDocumento` distingue si la Compra/Venta vinculada la creó el flujo de
+/// procesamiento (se puede eliminar al volver a Recibido) o ya existía.
+model ComprobanteSri {
+  id                   Int                  @id @default(autoincrement())
+  empresaId            Int
+  direccion            DireccionComprobante
+  tipo                 TipoComprobanteSri
+  claveAcceso          String
+  numero               String
+  fechaEmision         DateTime
+  rucEmisor            String
+  razonSocialEmisor    String
+  rucReceptor          String
+  razonSocialReceptor  String
+  baseImponible        Decimal              @default(0) @db.Decimal(14, 2)
+  iva                  Decimal              @default(0) @db.Decimal(14, 2)
+  total                Decimal              @default(0) @db.Decimal(14, 2)
+  estadoSri            EstadoSri            @default(AUTORIZADO)
+  fase                 FaseComprobante      @default(RECIBIDO)
+  documentoRelacionado String?
+  xml                  String?              @db.Text
+  compraId             Int?                 @unique
+  ventaId              Int?                 @unique
+  creoDocumento        Boolean              @default(false)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  compra  Compra?  @relation(fields: [compraId], references: [id], onDelete: SetNull)
+  venta   Venta?   @relation(fields: [ventaId], references: [id], onDelete: SetNull)
+
+  @@unique([empresaId, claveAcceso])
+  @@index([empresaId, direccion])
+  @@index([empresaId, fase])
+  @@index([empresaId, estadoSri])
+  @@index([empresaId, tipo])
+  @@index([empresaId, fechaEmision])
 }
 
 model Gasto {

@@ -52,6 +52,20 @@ const CONCEPTOS_GASTO = [
   ["Publicidad digital", "Marketing"],
 ];
 
+/** Clave de acceso demo de 49 dígitos numéricos, única por empresa y número. */
+function claveAccesoDemo(empresaId: number, n: number) {
+  return `${empresaId}${String(n).padStart(8, "0")}`.padStart(49, "0");
+}
+
+/** Convierte un nombre en slug ASCII para correos demo válidos. */
+function slugCorreo(texto: string) {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
 async function crearEmpresa(data: {
   identificacion: string;
   razonSocial: string;
@@ -64,14 +78,27 @@ async function crearEmpresa(data: {
       razonSocial: data.razonSocial,
       nombreComercial: data.nombreComercial,
       regimen: "GENERAL",
+      obligadoContabilidad: true,
+      agenteRetencion: true,
       direccion: "Av. 9 de Octubre y Malecón, Guayaquil",
       telefono: "04 256 7890",
-      correo: `contacto@${data.nombreComercial.toLowerCase().replace(/\s+/g, "")}.com.ec`,
+      correo: `contacto@${slugCorreo(data.nombreComercial)}.com.ec`,
     },
   });
 
-  // Plan de cuentas oficial SCVS + cuentas por defecto para el generador de asientos.
+  // Plan de cuentas oficial SCVS + cuentas por defecto para el generador de asientos
+  // + catálogo base de tipos de retención (SRI).
   await provisionarPlanCuentas(empresa.id);
+
+  const tiposRetencion = await prisma.tipoRetencion.findMany({
+    where: { empresaId: empresa.id },
+    select: { id: true, codigo: true, porcentaje: true },
+  });
+  const tipoRetencion = (codigo: string) =>
+    tiposRetencion.find((t) => t.codigo === codigo) ?? null;
+  const retBienes = tipoRetencion("307"); // renta 1% (ventas)
+  const retServicios = tipoRetencion("304"); // renta 2% (compras)
+  const retIva30 = tipoRetencion("725"); // IVA 30%
 
   const clientes = await Promise.all(
     CLIENTES.slice(0, 8).map((nombre, i) =>
@@ -80,7 +107,7 @@ async function crearEmpresa(data: {
           empresaId: empresa.id,
           identificacion: `09${data.seed}${String(i).padStart(3, "0")}001`,
           razonSocial: nombre,
-          correo: `compras${i + 1}@${nombre.split(" ")[0].toLowerCase()}.com.ec`,
+          correo: `compras${i + 1}@${slugCorreo(nombre.split(" ")[0])}.com.ec`,
           telefono: `09${8 + i}${String(1000000 + i * 137).slice(0, 7)}`,
           direccion: `Guayaquil, sector ${i + 1}`,
         },
@@ -95,7 +122,7 @@ async function crearEmpresa(data: {
           empresaId: empresa.id,
           identificacion: `17${data.seed}${String(i).padStart(3, "0")}001`,
           razonSocial: nombre,
-          correo: `ventas${i + 1}@${nombre.split(" ")[0].toLowerCase()}.com.ec`,
+          correo: `ventas${i + 1}@${slugCorreo(nombre.split(" ")[0])}.com.ec`,
           telefono: `04 2${String(500000 + i * 911).slice(0, 6)}`,
           sustento: "01 - Crédito tributario",
           deducible: true,
@@ -140,6 +167,10 @@ async function crearEmpresa(data: {
           total: money(subtotal + iva),
           retRenta,
           retIva,
+          retRentaTipoId: conRetencion ? (retBienes?.id ?? null) : null,
+          retRentaPct: conRetencion ? (retBienes?.porcentaje ?? null) : null,
+          retIvaTipoId: conRetencion ? (retIva30?.id ?? null) : null,
+          retIvaPct: conRetencion ? (retIva30?.porcentaje ?? null) : null,
           estado:
             esActual && rand() > 0.7
               ? EstadoDocumento.PENDIENTE
@@ -168,6 +199,10 @@ async function crearEmpresa(data: {
           total: money(subtotal + iva),
           retRenta: conRetencion ? money(subtotal * 0.02) : 0,
           retIva: conRetencion ? money(iva * 0.3) : 0,
+          retRentaTipoId: conRetencion ? (retServicios?.id ?? null) : null,
+          retRentaPct: conRetencion ? (retServicios?.porcentaje ?? null) : null,
+          retIvaTipoId: conRetencion ? (retIva30?.id ?? null) : null,
+          retIvaPct: conRetencion ? (retIva30?.porcentaje ?? null) : null,
           deducible: true,
           estado:
             esActual && rand() > 0.75
@@ -197,11 +232,172 @@ async function crearEmpresa(data: {
     }
   }
 
+  // Bandeja demo de comprobantes electrónicos del SRI (R4): mezcla de
+  // recibidos/emitidos, tipos, una nota de crédito con documento relacionado
+  // y una factura anulada. Todos en fase RECIBIDO y sin consumir el PRNG para
+  // no alterar los datos demo anteriores.
+  const docsDemo: {
+    direccion: "RECIBIDO" | "EMITIDO";
+    tipo:
+      | "FACTURA"
+      | "NOTA_CREDITO"
+      | "COMPROBANTE_RETENCION"
+      | "GUIA_REMISION";
+    numero: string;
+    fecha: Date;
+    base: number;
+    iva: number;
+    total: number;
+    estado: "AUTORIZADO" | "ANULADO";
+    relacionado?: string;
+    tercero: { razonSocial: string; identificacion: string };
+  }[] = [
+    {
+      direccion: "RECIBIDO",
+      tipo: "FACTURA",
+      numero: "002-001-000000901",
+      fecha: new Date(2026, 10, 5, 10, 0, 0),
+      base: 1200,
+      iva: 180,
+      total: 1380,
+      estado: "AUTORIZADO",
+      tercero: proveedores[0],
+    },
+    {
+      direccion: "RECIBIDO",
+      tipo: "FACTURA",
+      numero: "002-001-000000902",
+      fecha: new Date(2026, 10, 18, 10, 0, 0),
+      base: 850.5,
+      iva: 127.58,
+      total: 978.08,
+      estado: "AUTORIZADO",
+      tercero: proveedores[1],
+    },
+    {
+      direccion: "RECIBIDO",
+      tipo: "NOTA_CREDITO",
+      numero: "002-001-000000903",
+      fecha: new Date(2026, 10, 20, 10, 0, 0),
+      base: 200,
+      iva: 30,
+      total: 230,
+      estado: "AUTORIZADO",
+      relacionado: "002-001-000000901",
+      tercero: proveedores[0],
+    },
+    {
+      direccion: "RECIBIDO",
+      tipo: "COMPROBANTE_RETENCION",
+      numero: "002-001-000000904",
+      fecha: new Date(2026, 10, 22, 10, 0, 0),
+      base: 500,
+      iva: 0,
+      total: 10,
+      estado: "AUTORIZADO",
+      tercero: proveedores[2],
+    },
+    {
+      direccion: "RECIBIDO",
+      tipo: "GUIA_REMISION",
+      numero: "002-001-000000905",
+      fecha: new Date(2026, 10, 25, 10, 0, 0),
+      base: 0,
+      iva: 0,
+      total: 0,
+      estado: "AUTORIZADO",
+      tercero: proveedores[3],
+    },
+    {
+      direccion: "RECIBIDO",
+      tipo: "FACTURA",
+      numero: "002-001-000000906",
+      fecha: new Date(2026, 10, 26, 10, 0, 0),
+      base: 400,
+      iva: 60,
+      total: 460,
+      estado: "ANULADO",
+      tercero: proveedores[4],
+    },
+    {
+      direccion: "EMITIDO",
+      tipo: "FACTURA",
+      numero: "001-001-000000901",
+      fecha: new Date(2026, 10, 7, 10, 0, 0),
+      base: 1500,
+      iva: 225,
+      total: 1725,
+      estado: "AUTORIZADO",
+      tercero: clientes[0],
+    },
+    {
+      direccion: "EMITIDO",
+      tipo: "FACTURA",
+      numero: "001-001-000000902",
+      fecha: new Date(2026, 10, 15, 10, 0, 0),
+      base: 640,
+      iva: 96,
+      total: 736,
+      estado: "AUTORIZADO",
+      tercero: clientes[1],
+    },
+    {
+      direccion: "EMITIDO",
+      tipo: "NOTA_CREDITO",
+      numero: "001-001-000000903",
+      fecha: new Date(2026, 10, 21, 10, 0, 0),
+      base: 150,
+      iva: 22.5,
+      total: 172.5,
+      estado: "AUTORIZADO",
+      relacionado: "001-001-000000901",
+      tercero: clientes[0],
+    },
+    {
+      direccion: "EMITIDO",
+      tipo: "COMPROBANTE_RETENCION",
+      numero: "001-001-000000904",
+      fecha: new Date(2026, 10, 23, 10, 0, 0),
+      base: 500,
+      iva: 0,
+      total: 10,
+      estado: "AUTORIZADO",
+      tercero: proveedores[5],
+    },
+  ];
+
+  let nDoc = 1;
+  for (const doc of docsDemo) {
+    const recibe = doc.direccion === "RECIBIDO";
+    await prisma.comprobanteSri.create({
+      data: {
+        empresaId: empresa.id,
+        direccion: doc.direccion,
+        tipo: doc.tipo,
+        claveAcceso: claveAccesoDemo(empresa.id * 100 + data.seed, nDoc++),
+        numero: doc.numero,
+        fechaEmision: doc.fecha,
+        rucEmisor: recibe ? doc.tercero.identificacion : data.identificacion,
+        razonSocialEmisor: recibe ? doc.tercero.razonSocial : data.razonSocial,
+        rucReceptor: recibe ? data.identificacion : doc.tercero.identificacion,
+        razonSocialReceptor: recibe ? data.razonSocial : doc.tercero.razonSocial,
+        baseImponible: doc.base,
+        iva: doc.iva,
+        total: doc.total,
+        estadoSri: doc.estado,
+        fase: "RECIBIDO",
+        documentoRelacionado: doc.relacionado ?? null,
+        xml: null,
+      },
+    });
+  }
+
   return empresa;
 }
 
 async function main() {
   console.log("Limpiando datos…");
+  await prisma.comprobanteSri.deleteMany();
   await prisma.asientoDetalle.deleteMany();
   await prisma.asiento.deleteMany();
   await prisma.centroCosto.deleteMany();
@@ -211,6 +407,7 @@ async function main() {
   await prisma.cliente.deleteMany();
   await prisma.proveedor.deleteMany();
   await prisma.membresia.deleteMany();
+  await prisma.tipoRetencion.deleteMany();
   await prisma.parametroCuenta.deleteMany();
   await prisma.cuentaContable.deleteMany();
   await prisma.empresa.deleteMany();
@@ -259,16 +456,18 @@ async function main() {
     ],
   });
 
-  const [v, c, g, cc, pc] = await Promise.all([
+  const [v, c, g, cc, pc, tr, cs] = await Promise.all([
     prisma.venta.count(),
     prisma.compra.count(),
     prisma.gasto.count(),
     prisma.cuentaContable.count(),
     prisma.parametroCuenta.count(),
+    prisma.tipoRetencion.count(),
+    prisma.comprobanteSri.count(),
   ]);
 
   console.log(
-    `Listo: 2 empresas, 2 usuarios, ${cc} cuentas contables, ${pc} cuentas por defecto, ${v} ventas, ${c} compras, ${g} gastos.`,
+    `Listo: 2 empresas, 2 usuarios, ${cc} cuentas contables, ${pc} cuentas por defecto, ${tr} tipos de retención, ${v} ventas, ${c} compras, ${g} gastos, ${cs} comprobantes SRI.`,
   );
   console.log("Contadora → contadora@demo.ec / demo1234");
   console.log("Cliente   → cliente@demo.ec   / demo1234");

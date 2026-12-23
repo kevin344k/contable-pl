@@ -12,8 +12,11 @@
  *
  * --rol CONTADOR (por defecto): administra la empresa.
  * --rol CLIENTE: solo lectura de esa empresa (el RUC debe existir ya).
+ * --plan SIMPLIFICADO (por defecto) | COMPLETO_SCVS: plantilla inicial del
+ *   plan de cuentas al crear una empresa nueva. El plan simplificado es
+ *   editable y se puede ampliar al SCVS completo desde la app.
  */
-import { PrismaClient, Rol } from "@prisma/client";
+import { PrismaClient, PlanCuentasTipo, Rol } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { provisionarPlanCuentas } from "../lib/catalogo-cuentas";
 
@@ -34,10 +37,15 @@ async function main() {
   const ruc = arg("ruc");
   const rolArg = (arg("rol") ?? "CONTADOR").toUpperCase();
   const rol: Rol = rolArg === "CLIENTE" ? Rol.CLIENTE : Rol.CONTADOR;
+  const planArg = (arg("plan") ?? "SIMPLIFICADO").toUpperCase();
+  const planCuentas: PlanCuentasTipo =
+    planArg === "COMPLETO_SCVS" || planArg === "COMPLETO"
+      ? PlanCuentasTipo.COMPLETO_SCVS
+      : PlanCuentasTipo.SIMPLIFICADO;
 
   if (!nombres || !identificacion || !correo || !clave || !razonSocial || !ruc) {
     console.error(
-      "Faltan argumentos. Requeridos: --nombres --identificacion --correo --clave --empresa --ruc [--rol CONTADOR|CLIENTE]",
+      "Faltan argumentos. Requeridos: --nombres --identificacion --correo --clave --empresa --ruc [--rol CONTADOR|CLIENTE] [--plan SIMPLIFICADO|COMPLETO_SCVS]",
     );
     process.exit(1);
   }
@@ -60,9 +68,12 @@ async function main() {
         razonSocial,
         nombreComercial: razonSocial,
         regimen: "GENERAL",
+        planCuentas,
       },
     });
-    console.log(`Empresa creada: ${empresa.razonSocial} (id ${empresa.id})`);
+    console.log(
+      `Empresa creada: ${empresa.razonSocial} (id ${empresa.id}) · plan ${planCuentas}`,
+    );
   } else {
     console.log(`Empresa existente: ${empresa.razonSocial} (id ${empresa.id})`);
   }
@@ -70,9 +81,9 @@ async function main() {
   // Garantiza que toda empresa tenga el catálogo SCVS y sus cuentas por defecto
   // (idempotente: no duplica ni pisa cambios si ya existen).
   const plan = await provisionarPlanCuentas(empresa.id);
-  if (plan.cuentas > 0 || plan.parametros > 0) {
+  if (plan.cuentas > 0 || plan.parametros > 0 || plan.retenciones > 0) {
     console.log(
-      `Plan de cuentas SCVS: +${plan.cuentas} cuentas, +${plan.parametros} cuentas por defecto`,
+      `Plan de cuentas (${plan.plan}): +${plan.cuentas} cuentas, +${plan.parametros} cuentas por defecto, +${plan.retenciones} tipos de retención`,
     );
   }
 
@@ -86,8 +97,8 @@ async function main() {
 
   await prisma.membresia.upsert({
     where: { usuarioId_empresaId: { usuarioId: usuario.id, empresaId: empresa.id } },
-    update: { rol },
-    create: { usuarioId: usuario.id, empresaId: empresa.id, rol },
+    update: { rol, activo: true },
+    create: { usuarioId: usuario.id, empresaId: empresa.id, rol, activo: true },
   });
   console.log(`Membresía ${rol} en ${empresa.razonSocial} lista.`);
 }

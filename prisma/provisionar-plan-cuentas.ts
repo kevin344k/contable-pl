@@ -21,22 +21,24 @@ async function main() {
 
   let totalCuentas = 0;
   let totalParametros = 0;
+  let totalRetenciones = 0;
 
   for (const empresa of empresas) {
-    const { cuentas, parametros } = await prisma.$transaction((tx) =>
-      provisionarPlanCuentas(empresa.id, tx),
+    const { cuentas, parametros, retenciones, plan } = await prisma.$transaction(
+      (tx) => provisionarPlanCuentas(empresa.id, tx),
     );
     totalCuentas += cuentas;
     totalParametros += parametros;
+    totalRetenciones += retenciones;
     const estado =
-      cuentas === 0 && parametros === 0
-        ? "ya estaba al día"
-        : `+${cuentas} cuentas, +${parametros} cuentas por defecto`;
+      cuentas === 0 && parametros === 0 && retenciones === 0
+        ? `ya estaba al día (${plan})`
+        : `+${cuentas} cuentas (${plan}), +${parametros} cuentas por defecto, +${retenciones} tipos de retención`;
     console.log(`Empresa ${empresa.id} (${empresa.razonSocial}): ${estado}`);
   }
 
   console.log(
-    `Listo: ${empresas.length} empresas revisadas, ${totalCuentas} cuentas y ${totalParametros} parámetros creados.`,
+    `Listo: ${empresas.length} empresas revisadas, ${totalCuentas} cuentas, ${totalParametros} parámetros y ${totalRetenciones} tipos de retención creados.`,
   );
 }
 
