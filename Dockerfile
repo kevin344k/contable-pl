@@ -24,6 +24,8 @@ FROM base AS tools
 RUN npm install --no-audit --no-fund --omit=dev \
   prisma@6.19.3 @prisma/client@6.19.3 tsx@4.23.16 bcryptjs@3.0.3
 COPY prisma ./prisma
+COPY lib ./lib
+COPY tsconfig.json ./tsconfig.json
 RUN npx prisma generate
 CMD ["npx", "prisma", "migrate", "deploy"]
 
