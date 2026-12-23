@@ -11,7 +11,7 @@ menú lateral), con marca, código e identidad propias.
 | [`entorno-local.md`](./entorno-local.md) | Cómo está levantado el proyecto en esta máquina, cómo reproducirlo y cómo verificarlo. |
 | [`modulos.md`](./modulos.md) | Catálogo de **todos los módulos**: para qué sirve cada uno, qué hace Contafácil, qué hay implementado y qué falta. |
 | [`roadmap.md`](./roadmap.md) | Plan de implementación por fases para completar todas las funcionalidades, respetando el orden de dependencias. |
-| [`requerimientos-cliente.md`](./requerimientos-cliente.md) | Requerimientos recibidos de L. Almeida (22-12-2026): plan de cuentas Super (R1 ✅ implementado), porcentajes de retención (R2), icono «Ver» (R3 ✅ implementado) y bandeja de comprobantes del SRI (R4). |
+| [`requerimientos-cliente.md`](./requerimientos-cliente.md) | Requerimientos recibidos de L. Almeida (22-12-2026): plan de cuentas Super (R1 ✅), porcentajes de retención (R2 ✅), icono «Ver» (R3 ✅) y bandeja de comprobantes del SRI (R4 ✅ base; descarga SOAP pendiente de Fase 6). |
 | [`bitacora.md`](./bitacora.md) | Registro cronológico de lo que se ha hecho, problemas encontrados y decisiones tomadas. |
 
 ## Reglas del proyecto
@@ -37,21 +37,55 @@ menú lateral), con marca, código e identidad propias.
 
 - **Funcionando (fase 1):** login, multiempresa con roles, dashboard, ventas,
   compras, gastos, clientes, proveedores, selector de empresas.
-- **Contabilidad — Plan de cuentas (R1) ✅:** catálogo oficial completo SCVS
-  (445 cuentas) copiado por empresa, árbol editable con búsqueda/filtros,
-  subcuentas propias, activar/desactivar y pestaña «Cuentas por defecto»
-  (14 usos, 13 precargados). Ver [`modulos.md`](./modulos.md) §6.1.
+- **Administración ✅ (Fase 1.1–1.2):** **Parámetros de la empresa** (razón
+  social, nombre comercial, régimen, contacto, logo y flags tributarios:
+  obligado a contabilidad, contribuyente especial, agente de retención; solo
+  contador), **Usuarios** (listado de miembros, invitar/crear usuario nuevo o
+  vincular existente por correo, cambiar rol, activar/desactivar acceso y
+  quitar de la empresa, con guardas de último contador) y **alta de empresas**
+  desde `/empresas` con provisioning completo del plan de cuentas elegido. Ver
+  [`modulos.md`](./modulos.md) §2.
+- **Contabilidad — Plan de cuentas (R1) ✅:** **plan simplificado por defecto**
+  (81 cuentas base derivadas del SCVS, editable: renombrar, desactivar,
+  subcuentas propias) con opción de ampliar al **catálogo SCVS completo**
+  (445 cuentas) desde la propia página («Cargar plan completo SCVS») o al crear
+  la empresa con `--plan COMPLETO_SCVS`; árbol con búsqueda/filtros y pestaña
+  «Cuentas por defecto» (14 usos, 13 precargados). Ver
+  [`modulos.md`](./modulos.md) §6.1.
 - **Contabilidad — núcleo contable ✅:** centros de costo (§6.2), libro
   diario/mayor con asiento manual y anulación (§6.3) y generador de diarios
   (§6.4) conectado a «Contabilizar» de Ventas/Compras y al alta de Gastos; el
   dashboard calcula los «Asientos mayorizados» reales.
 - **Icono «Ver» (R3) ✅:** ventana de solo lectura en Ventas, Compras y Gastos
-  con el comprobante, montos, retenciones y su asiento contable real (badge
-  «Cuadra»); disponible también para el cliente sin acciones de escritura.
-- **Cascarón** (ruta y permisos listos, sin lógica de negocio): Retenciones,
-  Asiento de cierre, Índices financieros y ATS; Declaraciones SRI, Nómina,
-  Firmador PDF, Informes, Administración (parámetros y usuarios) y Soporte.
+  con el comprobante, montos, retenciones (con tipo y porcentaje aplicado) y su
+  asiento contable real (badge «Cuadra»); disponible también para el cliente
+  sin acciones de escritura.
+- **Retenciones — R2 ✅:** catálogo configurable de tipos de retención de
+  renta e IVA (9 tipos base referenciales del SRI + CRUD, vigencias, activo,
+  guardas), cálculo automático `base × %` editable en Ventas y Compras con
+  porcentaje aplicado guardado en cada documento, y reportes de retención de
+  ventas y compras (pestañas en Retenciones e informes) que cuadran con los
+  valores guardados. Ver [`modulos.md`](./modulos.md) §6.5.
+- **Informes de retención ✅:** `informes/retenciones-ventas` e
+  `informes/retenciones-compras` funcionales (filtros, resumen por tipo y
+  detalle); el resto de Informes sigue en cascarón.
+- **Comprobantes SRI — R4 ✅ (base):** bandeja única de comprobantes
+  electrónicos recibidos y emitidos en `comprobantes-sri` (nueva entrada de
+  menú, también legible por el cliente): importación XML/CSV del SRI con
+  clasificación por RUC, deduplicación y reporte de errores; filtros por
+  vista/tipo/estado SRI/fase; flujo **Recibido → Procesado** (crea o vincula
+  Compra/Venta con retenciones R2) **→ Contabilizado** (asiento en la misma
+  transacción, bloqueado), **Revisar y contabilizar** para ajustar el borrador
+  (tercero, montos, retenciones, forma de pago, sustento, tipo de ingreso)
+  antes de contabilizar, notas de crédito como asiento de reverso, anulados
+  bloqueados y ventana «Ver» con el asiento. La descarga automática SOAP del
+  SRI queda para la Fase 6 (L. Almeida confirmó que tienen certificado `.p12`;
+  falta coordinar archivo/clave/ambiente). Ver [`modulos.md`](./modulos.md) §12.
+- **Cascarón** (ruta y permisos listos, sin lógica de negocio): comprobantes de
+  retención como documento, Asiento de cierre, Índices financieros y ATS;
+  Declaraciones SRI, Nómina, Firmador PDF, resto de Informes y Soporte.
 - **Siguiente paso:** ver [`requerimientos-cliente.md`](./requerimientos-cliente.md)
-  y [`roadmap.md`](./roadmap.md) — **R2** (porcentajes de retención), **R4**
-  (bandeja de comprobantes del SRI: Recibido → Procesado → Contabilizado) y
-  **Fase 1.1–1.2** (parámetros de la empresa y usuarios).
+  y [`roadmap.md`](./roadmap.md) — resto de Fase 3 (comprobante de retención
+  como documento, ATS, formularios 103/104, anulados con motivo), descarga
+  automática SOAP del SRI (Fase 6, al coordinar `.p12`) y resto de Fase 2
+  (asiento de cierre, índices financieros).

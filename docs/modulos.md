@@ -21,17 +21,17 @@ Leyenda de estados:
 | Grupo | Items | Estado |
 |---|---|---|
 | Dashboard | 1 | ✅ |
-| Administración 🔒 | 3 | 🚧 (selector de empresas ✅) |
+| Administración 🔒 | 3 | ✅ (Parámetros, Empresas con alta desde UI, Usuarios) |
 | Ventas | 3 | ✅ Ventas (con asiento y «Ver») y Clientes · 🚧 Anulados |
 | Compras | 2 | ✅ (con asiento y «Ver») |
 | Gastos | 1 | ✅ (con asiento y «Ver») |
-| Contabilidad 🔒 | 8 | ✅ 4 (Plan de cuentas, Centros de costo, Libro diario, Generar diarios) · 🚧 4 |
+| Contabilidad 🔒 | 8 | ✅ 5 (Plan de cuentas, Centros de costo, Libro diario, Generar diarios, Retenciones) · 🚧 3 |
 | Declaraciones SRI 🔒 | 1 | 🚧 |
 | Nómina 🔒 | 8 | 🚧 |
 | Firmador PDF 🔒 | 2 | 🚧 |
-| Informes | 8 | 🚧 |
+| Informes | 8 | ✅ 2 (Retención ventas, Retención compras) · 🚧 6 |
 | Soporte | 1 | 🚧 |
-| Comprobantes SRI (nuevo, requerimiento R4) | — | 🚧 Por construir |
+| Comprobantes SRI (R4) | 1 | ✅ Bandeja, importación XML/CSV y flujo Recibido → Procesado → Contabilizado |
 | Transversales (login, empresas, auth) | — | ✅ |
 
 ---
@@ -71,40 +71,91 @@ vencimiento de obligaciones del SRI.
 
 ---
 
-## 2. Administración 🔒
+## 2. Administración 🔒 (3 de 3 funcionales)
 
 **Para qué sirve:** configuración de la firma contable: datos de cada empresa,
 usuarios con acceso y sus roles.
 
-### 2.1 Parámetros (`parametros-empresa`) 🚧
+### 2.1 Parámetros (`parametros-empresa`) 🔒 ✅
 
-- **Para qué sirve:** editar la ficha de la empresa (RUC, razón social, nombre
-  comercial, régimen `GENERAL`/`RIMPE`, dirección, teléfono, correo, logo) y
-  las **cuentas contables por defecto** que usará el generador de asientos.
-- **Hoy:** el modelo `Empresa` ya tiene esos campos y el seed los llena, pero
-  no hay pantalla de edición. Los datos se muestran en el AppShell (selector de
-  empresa) y en `/empresas`. Las **cuentas por defecto** ya se configuran en
-  Contabilidad → Plan de cuentas → pestaña «Cuentas por defecto»
-  (`ParametroCuenta`), no aquí.
+| | |
+|---|---|
+| **Ruta** | `/empresa/{id}/parametros-empresa` |
+| **Rol** | Solo contador 🔒 (el rol `CLIENTE` recibe 404) |
+| **Estado** | ✅ Funcional (22-12-2026) — Fase 1.1 |
+| **Código** | `app/(app)/empresa/[empresa]/parametros-empresa/page.tsx`, `components/parametros-empresa.tsx`, `app/actions/empresa.ts` |
+
+- **Modelo ampliado** (migración `20261222234630_parametros_usuarios`):
+  `Empresa.obligadoContabilidad`, `Empresa.contribuyenteEspecial`,
+  `Empresa.agenteRetencion` (booleanos, además de los campos existentes RUC,
+  razón social, nombre comercial, régimen `GENERAL`/`RIMPE`, dirección,
+  teléfono, correo, logoUrl).
+- **Implementado:** formulario controlado con secciones **Datos generales**
+  (RUC bloqueado, régimen, razón social, nombre comercial), **Contacto y logo**
+  (correo validado, teléfono, dirección, URL del logo http/https) y **Datos
+  tributarios** (obligado a llevar contabilidad, contribuyente especial, agente
+  de retención). Guarda con Zod + `requireEmpresa` (solo contador), revalida
+  layout y `/empresas`, y muestra errores/éxito con `role="alert"` /
+  `role="status"`; al ser campos controlados conserva lo escrito si hay error.
+- **Resumen de configuración** en la misma página: plantilla del plan de
+  cuentas y número de cuentas base/propias, cuentas por defecto configuradas
+  (de 14), tipos de retención activos, comprobantes SRI en bandeja y centros de
+  costo, con enlaces a cada módulo. Las cuentas por defecto siguen
+  configurándose en Contabilidad → Plan de cuentas → «Cuentas por defecto».
 
 ### 2.2 Empresas (`/empresas`) ✅
 
 - **Para qué sirve:** selector de las empresas que administra o consulta el
-  usuario; desde aquí entra al dashboard de cada una.
-- **Hoy:** `app/(app)/empresas/page.tsx` lista las membresías con su rol
-  (Contador / Cliente solo lectura) y datos de la empresa. En Contafácil
-  además se pueden crear empresas nuevas desde la app; hoy la creación se hace
-  con `prisma/crear-usuario.ts`.
-- **Pendiente:** alta/edición de empresas desde la UI (hoy solo CLI).
+  usuario y alta de empresas nuevas.
+- **Implementado:** `app/(app)/empresas/page.tsx` + `components/nueva-empresa.tsx`
+  + `crearEmpresaAction` (`app/actions/empresa.ts`): botón **«Nueva empresa»**
+  (visible para usuarios con alguna membresía `CONTADOR` o usuarios nuevos sin
+  membresías; un `CLIENTE` no lo ve) que abre un modal con RUC (13 dígitos,
+  único), razón social, nombre comercial, régimen y **plantilla de plan de
+  cuentas** (Simplificado 81 / SCVS completo 445). En una transacción crea la
+  empresa, provisiona su plan de cuentas, 13 cuentas por defecto, 9 tipos de
+  retención base y la membresía `CONTADOR` del usuario; redirige al dashboard
+  de la empresa nueva. Errores claros (RUC duplicado, formato). Las tarjetas
+  muestran rol, régimen y plantilla del plan; los datos se editan en
+  Parámetros de cada empresa.
+- **CLI equivalente:** `prisma/crear-usuario.ts` (para producción) con
+  `--plan SIMPLIFICADO|COMPLETO_SCVS`.
 
-### 2.3 Usuarios (`usuarios`) 🚧
+### 2.3 Usuarios (`usuarios`) 🔒 ✅
 
-- **Para qué sirve:** gestionar qué usuarios tienen acceso a la empresa y con
-  qué rol (`CONTADOR` administra, `CLIENTE` solo lectura), invitar clientes,
-  desactivar usuarios.
-- **Hoy:** modelo `Usuario` + `Membresia` (rol por empresa) y el script CLI
-  `prisma/crear-usuario.ts` para crear usuarios reales en producción. No hay
-  pantalla de administración ni invitaciones.
+| | |
+|---|---|
+| **Ruta** | `/empresa/{id}/usuarios` |
+| **Rol** | Solo contador 🔒 (el rol `CLIENTE` recibe 404) |
+| **Estado** | ✅ Funcional (22-12-2026) — Fase 1.2 |
+| **Código** | `app/(app)/empresa/[empresa]/usuarios/page.tsx`, `components/usuarios-empresa.tsx`, `app/actions/usuarios.ts` |
+
+- **Modelo:** `Membresia.activo` (boolean, default true; migración
+  `20261222234630_parametros_usuarios`). `getUsuarioActual` y el login solo
+  consideran membresías activas, así que desactivar el acceso a una empresa no
+  afecta las otras empresas del usuario.
+- **Implementado:**
+  - Listado con resumen (usuarios, contadores, clientes, accesos activos),
+    nombre (badge «Tú» para el usuario actual, «Cuenta desactivada» si
+    `Usuario.activo = false`), correo, identificación, rol, acceso y acciones.
+  - **Invitar usuario** (modal): nombre, identificación, correo, clave y rol
+    (`CLIENTE` solo lectura / `CONTADOR`). Si el correo no existe crea el
+    usuario con clave bcrypt (mínimo 8) y la membresía; si el correo **ya
+    existe** solo vincula una nueva membresía (no modifica su nombre, clave ni
+    otros accesos, evitando cambios de contraseña entre empresas). Valida
+    correo/identificación duplicados, usuario ya vinculado, clave corta y
+    cuenta existente desactivada. Mensajes de éxito/error.
+  - **Cambiar rol** con selector en la fila (deshabilitado en la propia fila);
+    no permite cambiar el propio rol ni degradar al único contador activo.
+  - **Activar/desactivar acceso** a la empresa (botón Power; no en la propia
+    fila; no permite desactivar al único contador activo).
+  - **Quitar de la empresa** (botón eliminar con confirmación): borra solo la
+    membresía (no el usuario ni sus otras empresas); no permite quitarse a sí
+    mismo ni al único contador activo.
+
+**Pendiente (extras):** invitación por correo electrónico, recuperación de
+contraseña, historial de accesos/auditoría y edición de datos del usuario desde
+la empresa (hoy el alta de usuarios existentes se vincula por correo).
 
 ---
 
@@ -126,9 +177,13 @@ el ATS.
     (`FACTURA`, `NOTA_VENTA`, `NOTA_CREDITO`, `NOTA_DEBITO`), **tipo de ingreso**
     (`BIENES` → cuenta 4101 / `SERVICIOS` → cuenta 4102), **forma de pago**
     (`CREDITO` → clientes, `CAJA`, `BANCO`), fecha, subtotal, IVA 15 % automático
-    y editable, retención en renta, retención de IVA, estado inicial y
-    observación. Valida duplicados por comprobante y que el cliente pertenezca a
-    la empresa.
+    y editable, **tipo de retención de renta (base subtotal) y de IVA (base
+    IVA)** con cálculo automático `base × porcentaje` y monto editable,
+    estado inicial y observación. Valida duplicados por comprobante y que el
+    cliente pertenezca a la empresa; el servidor revalida que el tipo de
+    retención sea de la empresa, del impuesto correcto, esté activo y vigente
+    a la fecha, y guarda el tipo y el porcentaje aplicado (`retRentaTipoId`,
+    `retRentaPct`, `retIvaTipoId`, `retIvaPct`) como foto histórica.
   - **Contabilización real:** al crear la venta como `CONTABILIZADA` o al pulsar
     «Contabilizar» se genera su asiento en la misma transacción (generador de
     diarios: Debe Clientes/Caja/Banco por el neto + retenciones recibidas;
@@ -146,7 +201,8 @@ el ATS.
 - **Pendiente (Contafácil):**
   - Edición de ventas, paginación real, exportación a Excel/PDF, RIDE.
   - Sustento de retención: registrar el comprobante de retención que emite el
-    cliente (hoy solo se guardan valores `retRenta`/`retIva`).
+    cliente (hoy se guardan tipo, porcentaje y valores `retRenta`/`retIva`, y
+    el reporte de Retención ventas los consolida).
   - Secuenciales automáticos por tipo de comprobante (hoy es texto libre).
   - Anulación con motivo (hoy solo cambio de estado a `ANULADA` desde el flujo
     de contabilización; ver §3.3).
@@ -186,9 +242,13 @@ IVA, retenciones y (a futuro) asientos y ATS.
   - Listado con filtros (texto/estado), totales y últimos 100 documentos.
   - Alta con: proveedor, número de comprobante, tipo (`FACTURA`,
     `NOTA_VENTA`, `LIQUIDACION_COMPRA`, `OTRO`), sustento tributario, fecha,
-    subtotal, IVA 15 % editable, retención en renta, retención de IVA,
-    **forma de pago** (`CREDITO` → proveedores, `CAJA`, `BANCO`), deducible,
-    estado y observación. Valida duplicados y proveedor de la empresa.
+    subtotal, IVA 15 % editable, **tipo de retención de renta (base subtotal)
+    y de IVA (base IVA)** con cálculo automático `base × porcentaje` y monto
+    editable, **forma de pago** (`CREDITO` → proveedores, `CAJA`, `BANCO`),
+    deducible, estado y observación. Valida duplicados y proveedor de la
+    empresa; el servidor valida el tipo de retención (empresa, impuesto,
+    activo, vigente) y guarda tipo y porcentaje aplicado (`retRentaTipoId`,
+    `retRentaPct`, `retIvaTipoId`, `retIvaPct`).
   - **Contabilización real:** al crear la compra como `CONTABILIZADA` o al
     pulsar «Contabilizar» se genera su asiento en la misma transacción: Debe
     Inventario (subtotal; si no es deducible, el IVA se suma al inventario) +
@@ -201,9 +261,10 @@ IVA, retenciones y (a futuro) asientos y ATS.
   - Acciones (solo contador): contabilizar / volver a pendiente y eliminar, con
     toast de error si no procede.
 - **Pendiente (Contafácil):**
-  - Edición, paginación, exportación, **retenciones emitidas** (comprobante de
-    retención al proveedor, con los porcentajes configurables del requerimiento
-    R2), importación de compras desde Excel/XML del SRI.
+  - Edición, paginación, exportación, **comprobante de retención emitido** al
+    proveedor (los porcentajes configurables y el reporte de retención de
+    compras ya están implementados en R2), importación de compras desde
+    Excel/XML del SRI.
   - ATS: clasificación por tipo de sustento y forma de pago.
 
 ### 4.2 Proveedores (`proveedores`) 🔒 ✅
@@ -246,18 +307,19 @@ fija en `lib/reglas-contables.ts`), y comprobantes de retención (R2).
 
 ---
 
-## 6. Contabilidad 🔒 (4 de 8 items funcionales)
+## 6. Contabilidad 🔒 (5 de 8 items funcionales)
 
 **Para qué sirve:** es el corazón del sistema. Convierte ventas, compras,
 gastos y nómina en **asientos contables** y produce los libros y saldos que
 alimentan balances, declaraciones e informes. Ya están funcionales el **Plan de
 cuentas**, los **Centros de costo**, el **Libro diario/mayor** (con asiento
-manual) y **Generar diarios** (generador conectado a documentos). Los otros 4
-items siguen en cascarón.
+manual), **Generar diarios** (generador conectado a documentos) y
+**Retenciones** (catálogo de porcentajes + reportes). Los otros 3 items siguen
+en cascarón.
 
 | Item | Slug | Estado | Para qué sirve (Contafácil) | Depende de |
 |---|---|---|---|---|
-| Retenciones | `contabilidad/retenciones` | 🚧 | Emitir y registrar comprobantes de retención de renta e IVA (como agente de retención en compras y como sujeto retenido en ventas), con **porcentajes de retención configurables** (requerimiento R2) y exportación. | Plan de cuentas, Compras/Ventas |
+| Retenciones | `contabilidad/retenciones` | ✅ | **Catálogo configurable de tipos de retención de renta e IVA** (código, descripción, impuesto, porcentaje, vigencia, activo) con 9 tipos base del SRI (requerimiento R2), cálculo automático en Ventas/Compras y **reportes de retención de ventas y compras**. Pendiente: comprobante de retención como documento y exportación. | Plan de cuentas, Compras/Ventas |
 | Plan de cuentas | `contabilidad/cuentas-contables` | ✅ | Catálogo jerárquico de cuentas de la empresa **basado en el catálogo oficial completo de la SCVS** (requerimiento R1): código, nombre, tipo, naturaleza, sección, si es imputable y **configuración de cuentas por defecto**. Base de todo asiento y balance. | — |
 | Centros de costo | `contabilidad/centros-costos` | ✅ | Dimensiones opcionales para imputar ingresos y gastos por área, sucursal o proyecto. | Plan de cuentas |
 | Libro diario | `contabilidad/libros-diarios` | ✅ | Asientos contables (fecha, número, concepto, detalle debe/haber cuadrado, estado) y su mayorización; libro mayor por cuenta; asiento manual y anulación. | Plan de cuentas |
@@ -267,7 +329,7 @@ items siguen en cascarón.
 | ATS | `contabilidad/anexo-transaccional` | 🚧 | Anexo Transaccional Simplificado en XML: compras, ventas, retenciones y anulados del periodo, listo para subir al SRI. | Ventas, Compras, Retenciones, Anulados |
 
 **Orden recomendado de construcción:** Plan de cuentas ✅ → Centros de costo ✅
-→ Libro diario ✅ → Generar diarios ✅ → Retenciones (R2) → ATS.
+→ Libro diario ✅ → Generar diarios ✅ → Retenciones (R2) ✅ → ATS.
 
 ### 6.1 Plan de cuentas (`contabilidad/cuentas-contables`) ✅
 
@@ -275,9 +337,9 @@ items siguen en cascarón.
 |---|---|
 | **Ruta** | `/empresa/{id}/contabilidad/cuentas-contables` |
 | **Rol** | Solo contador 🔒 (el rol `CLIENTE` recibe 404) |
-| **Estado** | ✅ Funcional (22-12-2026) — requerimiento R1 |
-| **Código** | `app/(app)/empresa/[empresa]/contabilidad/cuentas-contables/page.tsx`, `components/plan-cuentas.tsx`, `app/actions/cuentas-contables.ts`, `lib/catalogo-scvs.ts`, `lib/cuentas.ts`, `lib/catalogo-cuentas.ts`, `prisma/provisionar-plan-cuentas.ts` |
-| **Modelos** | `CuentaContable`, `ParametroCuenta` (+ enums `TipoCuenta`, `NaturalezaCuenta`, `SeccionScvs`, `UsoCuenta`) — migración `20261222154627_plan_cuentas_scvs` |
+| **Estado** | ✅ Funcional (22-12-2026) — requerimiento R1; **plan simplificado por defecto desde el 22-12-2026 (sesión 7)** |
+| **Código** | `app/(app)/empresa/[empresa]/contabilidad/cuentas-contables/page.tsx`, `components/plan-cuentas.tsx`, `components/plantilla-cuentas.tsx`, `app/actions/cuentas-contables.ts`, `lib/catalogo-scvs.ts`, `lib/plan-simplificado.ts`, `lib/cuentas.ts`, `lib/catalogo-cuentas.ts`, `prisma/provisionar-plan-cuentas.ts` |
+| **Modelos** | `CuentaContable`, `ParametroCuenta`, campo `Empresa.planCuentas` (enum `PlanCuentasTipo` SIMPLIFICADO/COMPLETO_SCVS) — migraciones `20261222154627_plan_cuentas_scvs` y `20261222225706_plan_simplificado` |
 
 **Para qué sirve (Contafácil):** es el catálogo de cuentas contables de la
 empresa. Todo asiento, balance y declaración se construye sobre estas cuentas.
@@ -287,10 +349,28 @@ que usan ventas, compras, IVA y retenciones.
 
 **Qué hay implementado:**
 
-- **Catálogo oficial SCVS completo (NIIF)** — 445 cuentas reales extraídas del
-  PDF oficial de la Superintendencia de Compañías (se excluyeron 10 filas de
-  relleno `ELIMINADO`). Cada empresa recibe su propia copia editable (no se
-  comparte entre empresas):
+- **Plantilla simplificada por defecto (81 cuentas base)** —
+  `lib/plan-simplificado.ts`: selección curada de códigos reales del catálogo
+  SCVS con sus ancestros (activo corriente/no corriente, pasivo, patrimonio,
+  ingresos, costo y los principales gastos), más la cuenta base propia
+  `510113 COSTO DE VENTAS` bajo `5101`. Incluye las 13 cuentas por defecto y
+  las 7 cuentas de gasto que usa el generador de asientos. Cada empresa recibe
+  su propia copia **editable**: puede renombrar cuentas base, desactivarlas,
+  agregar subcuentas propias y eliminar solo las propias.
+  - **Tarjeta de plantilla** (`components/plantilla-cuentas.tsx`): muestra si
+    la empresa usa «Plan simplificado» o «Catálogo SCVS completo» y cuántas
+    cuentas base tiene. En plan simplificado ofrece **«Cargar plan completo
+    SCVS»** (`ampliarPlanCompletoAction` + `ampliarCatalogoScvs`): agrega solo
+    las cuentas base del catálogo SCVS que faltan (las 445 completas) y cambia
+    `Empresa.planCuentas` a `COMPLETO_SCVS`, conservando cuentas propias,
+    nombres editados, estados y `ParametroCuenta` (la cuenta base extra 510113
+    se conserva). También se puede crear una empresa nueva con
+    `prisma/crear-usuario.ts --plan COMPLETO_SCVS` (por defecto
+    `SIMPLIFICADO`).
+- **Catálogo oficial SCVS completo (NIIF) — opcional** — 445 cuentas reales
+  extraídas del PDF oficial de la Superintendencia de Compañías (se excluyeron
+  10 filas de relleno `ELIMINADO`). Cada empresa recibe su propia copia
+  editable (no se comparte entre empresas):
   - 33 cuentas raíz, hasta 5 niveles, códigos solo numéricos.
   - 259 cuentas de movimiento (imputables) y 186 de agrupación/informativas.
   - Secciones: situación financiera (169), resultado integral (177), flujo de
@@ -298,11 +378,17 @@ que usan ventas, compras, IVA y retenciones.
   - Tipos: Activo, Pasivo, Patrimonio, Ingreso, Costo, Gasto, Resultado y
     Orden (estos dos últimos son informativos y nunca imputables).
 - **Provisión automática:** al crear una empresa (`prisma/seed.ts`,
-  `prisma/crear-usuario.ts` o el alta desde la UI cuando exista) se copian las
-  445 cuentas y se precargan 13 de las 14 cuentas por defecto.
-  `npm run db:plan-cuentas` completa empresas existentes de forma idempotente.
+  `prisma/crear-usuario.ts` o el alta desde la UI cuando exista) se copia la
+  plantilla de su `planCuentas` (simplificada por defecto: 81 cuentas; o SCVS
+  completo con `--plan COMPLETO_SCVS`: 445) y se precargan 13 de las 14 cuentas
+  por defecto (más los 9 tipos de retención base). `npm run db:plan-cuentas`
+  completa empresas existentes de forma idempotente respetando su plantilla.
+  La migración `plan_simplificado` marcó como `COMPLETO_SCVS` a las empresas
+  existentes que ya tenían más de 100 cuentas cargadas.
 - **Pestaña «Plan de cuentas»:**
-  - Tarjetas de resumen (total, movimiento, agrupación, inactivas).
+  - Tarjetas de resumen (total, movimiento, agrupación, inactivas; la tarjeta
+    «Cuentas del plan» indica «de la plantilla simplificada» o «del catálogo
+    SCVS completo» según la plantilla).
   - Árbol expandible/contraíble con código indentado por nivel, nombre, badge
     «Propia» / «Por defecto», tipo + naturaleza, imputable y estado.
   - Búsqueda sin tildes por código o descripción y filtros por tipo, sección,
@@ -332,8 +418,18 @@ que usan ventas, compras, IVA y retenciones.
   inactivas o de agrupación al contabilizar~~ ✅ **Resuelto el 22-12-2026**:
   el generador (§6.4) consume `ParametroCuenta` y valida cada cuenta y centro
   de costo; probado con el lote demo y con una cuenta por defecto desactivada.
-- Preguntas abiertas con L. Almeida: catálogo para RIMPE, exportación en
-  formato Super y si «configurar cuentas» incluye más parámetros contables.
+- Preguntas abiertas con L. Almeida: confirmó plan **simplificado editable**
+  (implementado); falta confirmar si RIMPE usa el mismo simplificado, la
+  exportación en formato Super y si «configurar cuentas» incluye más
+  parámetros contables. Extras Contafácil no implementados: importar/exportar
+  plan de cuentas (Excel), historial de cambios y códigos con puntos (aquí los
+  códigos son numéricos).
+- Verificación del plan simplificado: `plan-e2e.mjs` (32 ✓) sobre empresa demo
+  (81 cuentas base, alta de subcuenta propia, ampliación a SCVS completo con
+  447 cuentas totales = 446 base + 1 propia, conservación de parámetros) y CLI
+  `--plan COMPLETO_SCVS` (445 cuentas, 13 parámetros, 9 retenciones). El
+  generador de asientos funciona igual con ambas plantillas (e2e R4 116 ✓,
+  R2 109 ✓, núcleo 135 ✓).
 - Extras Contafácil no implementados: importar/exportar plan de cuentas
   (Excel), historial de cambios y cuentas con código con puntos (aquí los
   códigos SCVS son numéricos).
@@ -432,7 +528,9 @@ la empresa (`ParametroCuenta`) y las cuentas SCVS de gasto por categoría.
   al inventario en lugar de ir a IVA compras) + Debe IVA compras si es
   deducible; Haber Proveedores (crédito), Caja o Bancos según `formaPago`, por
   el neto a pagar + Haber Retención de renta a proveedores y Retención de IVA a
-  proveedores.
+  proveedores. Las **notas de crédito de compra** (`tipoComprobante =
+  NOTA_CREDITO`, creadas también desde Comprobantes SRI) invierten debe y haber
+  como asiento de reverso.
 - **Gasto:** Debe la cuenta SCVS de la categoría (`CUENTA_GASTO_POR_CATEGORIA`:
   Arrendamiento 520109, Servicios 520118, Transporte 520115, Suministros
   520128, Honorarios 520105, Marketing 520111, Otros 520128); si es deducible
@@ -473,6 +571,67 @@ rollback con cuenta inactiva; nota de crédito de servicios pagada por banco;
 compra y gasto no deducibles; asiento manual descuadrado rechazado, creación,
 anulación y exclusión del mayor; dashboard con «Asientos mayorizados» real;
 cliente 404 en todos los módulos de contabilidad. Ver [`bitacora.md`](./bitacora.md).
+
+### 6.5 Retenciones (`contabilidad/retenciones`) ✅ — R2
+
+| | |
+|---|---|
+| **Ruta** | `/empresa/{id}/contabilidad/retenciones` (pestañas Catálogo de tipos / Retenciones en ventas / Retenciones en compras) |
+| **Rol** | Solo contador 🔒 (el rol `CLIENTE` recibe 404); los informes de retención de su empresa sí son legibles para el cliente |
+| **Estado** | ✅ Funcional (22-12-2026) — requerimiento R2 (catálogo + cálculo + reportes; falta el comprobante de retención como documento) |
+| **Código** | `app/(app)/empresa/[empresa]/contabilidad/retenciones/page.tsx`, `components/tipos-retencion.tsx`, `components/reporte-retenciones.tsx`, `app/actions/retenciones.ts`, `lib/retenciones.ts`, `lib/catalogo-retenciones.ts`, `prisma/provisionar-retenciones.ts` |
+| **Modelos** | `TipoRetencion` + enum `ImpuestoRetencion` y columnas `retRentaTipoId`/`retRentaPct`/`retIvaTipoId`/`retIvaPct` en `Venta` y `Compra` — migración `20261222213557_retenciones` |
+
+**Para qué sirve (Contafácil):** administrar los porcentajes de retención de
+renta e IVA que la empresa aplica a sus proveedores (compras) y que sus
+clientes le aplican (ventas), y consultar cuánto se retuvo por tipo y periodo.
+
+**Qué hay implementado:**
+
+- **Catálogo base + CRUD:** 9 tipos precargados por empresa (valores
+  referenciales del SRI, editables): renta `303` Honorarios 10 %, `304`
+  Servicios 2 %, `307` Bienes 1 %, `309` Arrendamiento de inmuebles 10 %; IVA
+  `721` 10 %, `723` 20 %, `725` 30 %, `727` 70 %, `729` 100 %. El contador
+  puede crear tipos propios (código único por empresa, se guarda en
+  mayúsculas), editar descripción/impuesto/porcentaje/vigencias, activar o
+  desactivar y eliminar tipos propios sin uso. Los tipos base no se eliminan;
+  un tipo usado en documentos no se elimina (se desactiva) y no se le puede
+  cambiar el impuesto. Validaciones: porcentaje `> 0` y `<= 100`, vigencia
+  `desde <= hasta`. Al editar un porcentaje, los documentos ya registrados
+  conservan su porcentaje aplicado (snapshot en `retRentaPct`/`retIvaPct`).
+- **Integración con formularios:** `FormVenta` y `FormCompra` listan los tipos
+  activos; al elegir uno sugieren `base × porcentaje` (renta sobre subtotal,
+  IVA sobre el IVA) y recalculan al cambiar la base mientras el monto no se
+  haya editado a mano; el monto puede editarse. El resumen muestra porcentaje,
+  retención y neto a cobrar/pagar. El servidor valida pertenencia a la empresa,
+  impuesto correcto, estado activo y vigencia a la fecha del comprobante, y
+  guarda el tipo y el porcentaje aplicado. La ventana «Ver» (R3) muestra el
+  tipo y el porcentaje en la etiqueta de cada retención.
+- **Reportes:** pestañas en Retenciones y páginas
+  `informes/retenciones-ventas` y `informes/retenciones-compras` (también
+  accesibles para el cliente en modo lectura). Incluyen 4 tarjetas (documentos
+  con retención, retención de renta, retención de IVA, total retenido), filtros
+  por comprobante/tercero y rango de fechas, **resumen por tipo** (impuesto,
+  código, descripción, %, documentos, base, monto) y **detalle** por documento
+  (fecha, comprobante, tercero, subtotal, retención de renta con % y tipo,
+  IVA, retención de IVA con % y tipo, total retenido), con fila de totales.
+  Todos los importes salen de los campos guardados en cada documento
+  (`retRenta`, `retIva`, `retRentaPct`, `retIvaPct` y tipos enlazados), por lo
+  que reconciliaron contra la base en la verificación.
+- **Provisión:** `provisionarTiposRetencion` es idempotente y se ejecuta al
+  crear empresas (`seed.ts`, `crear-usuario.ts`) y para empresas existentes con
+  `npm run db:retenciones` (también la invoca `db:plan-cuentas`).
+- **Verificación:** e2e R2 `r2-e2e.mjs` con 109 comprobaciones (catálogo base,
+  CRUD, validaciones, cálculo automático, monto editable, snapshot histórico,
+  guardas de eliminación/impuesto, tipo inactivo/fuera de vigencia/impuesto
+  cruzado, totales de reportes contra SQL, informes, cliente 404 y 0 errores de
+  consola); regresión `nucleo-e2e.mjs` con 135 ✓. Ver [`bitacora.md`](./bitacora.md)
+  sesión 5.
+
+**Pendiente (Fase 3):** comprobante de retención emitido/recibido como
+documento con numeración y asiento contable, exportación de reportes, ATS y
+formularios 103/104. Los valores base del SRI quedaron referenciales a la
+espera de confirmación de L. Almeida.
 
 ---
 
@@ -536,11 +695,13 @@ del alcance futuro.
 
 ---
 
-## 10. Informes 🚧
+## 10. Informes (2 de 8 funcionales)
 
 **Para qué sirve (Contafácil):** reportes de salida para el contador y el
-cliente, casi todos con filtro por periodo y exportación a Excel/PDF. Todos son
-cascarón; los balances y libros dependen del núcleo contable.
+cliente, casi todos con filtro por periodo y exportación a Excel/PDF. Ya están
+funcionales **Retención ventas** y **Retención compras** (R2, con filtros por
+texto/fechas, resumen por tipo y detalle); los demás son cascarón y los
+balances/libros dependen del núcleo contable.
 
 | Item | Slug | Para qué sirve | Depende de |
 |---|---|---|---|
@@ -550,8 +711,8 @@ cascarón; los balances y libros dependen del núcleo contable.
 | Balances | `informes/balances` | Balance general y estado de resultados. | Libro diario |
 | Evol. patrimonio | `informes/evolucion-patrimonio` | Evolución del patrimonio periodo a periodo. | Libro diario |
 | Libros diarios | `informes/libros-diarios` | Libro diario consolidado del periodo. | Libro diario |
-| Retención ventas | `informes/retenciones-ventas` | Retenciones aplicadas en ventas. | Retenciones |
-| Retención compras | `informes/retenciones-compras` | Retenciones aplicadas en compras. | Retenciones |
+| Retención ventas ✅ | `informes/retenciones-ventas` | Retenciones de renta e IVA aplicadas en ventas por tipo, con filtros y totales que cuadran con los valores guardados. | Retenciones (R2) |
+| Retención compras ✅ | `informes/retenciones-compras` | Retenciones de renta e IVA aplicadas en compras por tipo, con filtros y totales que cuadran con los valores guardados. | Retenciones (R2) |
 
 ---
 
@@ -567,38 +728,113 @@ lógica de negocio; puede abordarse al final o enlazarse a documentación extern
 
 ---
 
-## 12. Comprobantes SRI — bandeja de recibidos y emitidos (NUEVO, requerimiento R4)
+## 12. Comprobantes SRI — bandeja de recibidos y emitidos (R4) ✅
 
 > Requerimiento de L. Almeida: «Hacer una ventana, donde se carguen todos los
 > comprobantes recibidos y emitidos por tipos que se automatice desde el SRI
 > donde indique el estado / Anulado / Nota de Crédito, y luego pase por la
 > siguiente fase a procesar y la siguiente a contabilizado».
-> Detalle completo en [`requerimientos-cliente.md`](./requerimientos-cliente.md).
+> Detalle completo en [`requerimientos-cliente.md`](./requerimientos-cliente.md) R4.
 
 | | |
 |---|---|
-| **Ruta propuesta** | `/empresa/{id}/comprobantes-sri` (nueva entrada de menú; no está aún en `lib/menu.ts`) |
-| **Rol** | Contador (procesar/contabilizar) y cliente (lectura) |
-| **Estado** | 🚧 Por construir (hoy no existe modelo ni pantalla) |
+| **Ruta** | `/empresa/{id}/comprobantes-sri` (entrada de menú «Comprobantes SRI», visible para contador y cliente) |
+| **Rol** | Contador (carga, procesa, contabiliza, anula, reactiva, elimina) y cliente (solo lectura + «Ver») |
+| **Estado** | ✅ Funcional (22-12-2026) — base R4; descarga automática SOAP del SRI pendiente (Fase 6) |
+| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `app/actions/comprobantes-sri.ts`, `lib/comprobantes-sri.ts`, `lib/sri-xml.ts` |
+| **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` (relaciones `compraId`/`ventaId` únicos opcionales y `creoDocumento`) — migración `20261222220904_comprobantes_sri` |
 
-**Para qué sirve:** centralizar en una sola ventana todos los comprobantes
-electrónicos **recibidos y emitidos** por la empresa, cargados automáticamente
-desde el SRI (o por importación de XML mientras se integra el SRI),
-clasificados por tipo (factura, nota de crédito, nota de débito, retención,
-guía de remisión, liquidación de compra, nota de venta) y con su estado del
-SRI (vigente, **anulado**, **nota de crédito**). Cada comprobante avanza por
-tres fases:
+**Para qué sirve (Contafácil):** centralizar en una sola ventana todos los
+comprobantes electrónicos **recibidos y emitidos** por la empresa, clasificados
+por tipo (factura, nota de crédito, nota de débito, comprobante de retención,
+guía de remisión, liquidación de compra, nota de venta) y con su estado del SRI
+(autorizado, **anulado**, **nota de crédito**). Cada comprobante avanza por tres
+fases: **Recibido** (importado desde XML/CSV), **Procesado** (validado y
+clasificado: se identifica el proveedor/cliente, se crea o vincula la
+Compra/Venta con retenciones R2) y **Contabilizado** (se genera el asiento; queda
+bloqueado y consultable con «Ver»).
 
-1. **Recibido** — llegó desde el SRI / se importó el XML.
-2. **Procesado** — validado y clasificado: se identifica el proveedor/cliente,
-   se vincula o crea la Compra/Venta, se calculan retenciones y queda listo.
-3. **Contabilizado** — se generó el asiento contable; queda bloqueado y
-   consultable con el icono «Ver» (R3).
+**Qué hay implementado:**
 
-**Pendiente:** todo (modelo de datos del comprobante SRI con clave de acceso,
-tipo, estado SRI y fase del flujo; bandeja con filtros; importación XML;
-integración con los web services SOAP del SRI con certificado `.p12`; manejo
-de anulados y notas de crédito como ajuste/reverso).
+- **Importación (fase Recibido):** `lib/sri-xml.ts` parsea XML del SRI (con o
+  sin namespaces; factura, nota de crédito/débito, comprobante de retención,
+  guía de remisión, liquidación de compra, nota de venta) y CSV con encabezados
+  (coma o punto y coma). `importarComprobantesAction` acepta varios archivos
+  XML/CSV o XML pegado, clasifica cada comprobante como **RECIBIDO** o
+  **EMITIDO** según el RUC de la empresa (emisor = empresa → emitido; receptor =
+  empresa → recibido; si no coincide lo rechaza), omite duplicados (misma clave
+  de acceso o mismo emisor+número+tipo+dirección) y devuelve el resumen
+  (importados, omitidos, errores por archivo/fila). El XML original se guarda en
+  `ComprobanteSri.xml`; las importaciones CSV quedan sin XML («Origen:
+  importado por CSV»). Tamaño máximo 2 MB por archivo.
+- **Bandeja:** tarjetas de resumen (en bandeja con desglose recibidos /
+  emitidos / anulados, y conteo por fase), pestañas **Recibidos / Emitidos /
+  Todos** con contadores, filtros GET por texto (número, clave, RUC, razón
+  social, documento relacionado), tipo, estado SRI y fase; tabla con fecha, tipo
+  (badge) + número + clave de acceso + documento relacionado («Modifica: …»),
+  proveedor/cliente (según dirección), montos (total + base/IVA), estado SRI
+  (Autorizado / Anulado / No autorizado) y badge extra «Nota de crédito», fase
+  (Recibido / Procesado / Contabilizado) con el documento vinculado
+  (`Compra … (Pendiente)` / `(Contabilizada)` o «Archivado (sin asiento)»), y
+  columna «Ver»/«Acciones».
+- **Procesar (Recibido → Procesado):** modal con identificación automática del
+  proveedor/cliente por RUC (vincula si existe o lo crea con razón social e
+  identificación), forma de pago, tipo de ingreso en ventas, sustento/deducible
+  en compras, y **retenciones R2** (tipo de renta sobre la base imponible y de
+  IVA sobre el IVA, con sugerencia automática `base × %`, monto editable y neto
+  del comprobante). Crea la Compra/Venta en estado **PENDIENTE** (o vincula una
+  existente con el mismo número) guardando tipo, porcentaje y monto de
+  retención; valida que el comprobante esté AUTORIZADO, que la base sea > 0 y
+  que total = base + IVA. Las guías de remisión y comprobantes de retención no
+  generan Compra/Venta: se archivan como PROCESADO.
+- **Contabilizar (Procesado → Contabilizado):** contabiliza la Compra/Venta
+  vinculada y genera su asiento en la misma transacción; si el asiento falla
+  (p. ej. cuenta por defecto inactiva) hace rollback, muestra el error y el
+  comprobante permanece PROCESADO con su compra pendiente. El contabilizado
+  queda bloqueado (sin Procesar/Anular/Eliminar).
+- **Revisar y contabilizar (ajuste antes de contabilizar, sesión 7):** un
+  comprobante PROCESADO con Compra/Venta PENDIENTE muestra el botón «Revisar»
+  (lápiz) que abre el modal `Revisar y contabilizar` con el borrador
+  precargado y editable: proveedor/cliente, subtotal, IVA, tipo y monto de
+  retención de renta e IVA (sugerencia automática y monto editable), forma de
+  pago, sustento/deducible (compra) o tipo de ingreso (venta). Botones
+  **Guardar ajustes** (actualiza el borrador y mantiene PROCESADO) y
+  **Guardar y contabilizar** (actualiza y contabiliza en la misma transacción;
+  rollback si falla el asiento). Los datos del comprobante SRI original no
+  cambian; se ajusta la Compra/Venta vinculada. Acción
+  `revisarComprobanteAction`; el botón rápido «Contabilizar» sigue disponible.
+- **Reversiones y estados:** «Volver a recibido» revierte un PROCESADO:
+  elimina la Compra/Venta si la creó el procesamiento (debe estar Pendiente) o
+  la desvincula si ya existía. «Anular» marca ANULADO y devuelve a RECIBIDO
+  limpiando el vínculo (los anulados no se procesan ni contabilizan);
+  «Reactivar» vuelve a AUTORIZADO; «Eliminar» solo aplica en fase RECIBIDO.
+- **Notas de crédito:** se procesan como Compra/Venta con
+  `tipoComprobante = NOTA_CREDITO`; el generador invierte debe/haber (reverso
+  del documento original) y se muestra el badge «Nota de crédito» y el documento
+  relacionado (`numDocModificado`) en la bandeja y en «Ver». `FormCompra` también
+  ofrece Nota de crédito/débito.
+- **Ver (R3 ampliada):** `vistaComprobanteSri` reutiliza la ventana modal de
+  `components/ver-documento.tsx`: muestra tipo, número, clave de acceso, fecha,
+  emisor/receptor con RUC, estado SRI, fase, documento relacionado y vinculado,
+  origen, montos y el asiento del documento vinculado (con badge «Cuadra») o un
+  texto explicativo según la fase (recibido / procesado / archivado / anulado).
+- **Seed demo:** 10 comprobantes SRI por empresa (6 recibidos y 4 emitidos:
+  facturas, notas de crédito con documento relacionado, comprobante de retención,
+  guía de remisión y factura anulada), todos en fase RECIBIDO. No consumen el
+  PRNG ni alteran los conteos demo previos.
+- **Verificación:** e2e R4 `r4-e2e.mjs` con **116 comprobaciones ✓** (bandeja y
+  filtros, importación XML/CSV, duplicados, XML inválido/RUC ajeno, flujo
+  completo con retenciones, **revisar/ajustar borrador con «Guardar ajustes» y
+  «Guardar y contabilizar»**, rollback por cuenta inactiva, notas de crédito
+  emitida y recibida con asiento invertido, guía archivada, volver a
+  recibido/anular/reactivar, contabilizado bloqueado, modal «Ver», cliente en
+  solo lectura y 0 errores de consola); regresiones R2 (109 ✓) y núcleo
+  contable (135 ✓). Ver [`bitacora.md`](./bitacora.md) sesiones 6 y 7.
+
+**Pendiente (Fase 6 / siguientes iteraciones):** descarga automática desde los
+web services SOAP del SRI con certificado `.p12` y credenciales (hoy la carga es
+por XML/CSV del portal); comprobantes de retención como documento contable
+propio; ajustes finos de notas de crédito/débito; exportación/descarga masiva.
 
 ---
 
@@ -611,11 +847,12 @@ de anulados y notas de crédito como ajuste/reverso).
 | Auth y aislamiento | `lib/auth.ts` | ✅ | `requireUsuario()`, `requireEmpresa()`: valida membresía a la empresa de la URL y expone `esContador`. Toda acción y consulta filtra por `empresaId`. |
 | Selector de empresa | `/empresas` | ✅ | Lista las empresas del usuario con su rol y enlaza al dashboard. |
 | AppShell | `components/app-shell.tsx` | ✅ | Sidebar colapsable con el menú completo, buscador `Ctrl+K`, breadcrumb, tema claro/oscuro, selector de empresa y usuario. |
-| Base de datos | `prisma/schema.prisma` | ✅ | `Empresa`, `Usuario`, `Membresia`, `Cliente`, `Proveedor`, `Venta`, `Compra`, `Gasto`, `CuentaContable`, `ParametroCuenta`, `CentroCosto`, `Asiento`, `AsientoDetalle`. PostgreSQL 16 + Prisma 6. Migraciones: `init`, `plan_cuentas_scvs`, `nucleo_contable`. |
-| Datos demo | `prisma/seed.ts` | ✅ | Resiembra determinista: 2 empresas (cada una con las 445 cuentas SCVS y 13 cuentas por defecto), 2 usuarios, 309 ventas, 254 compras, 96 gastos, sin asientos (se generan desde «Generar diarios» o al contabilizar). Limpia también asientos, detalles y centros de costo al resembrar. |
+| Base de datos | `prisma/schema.prisma` | ✅ | `Empresa` (con `planCuentas` y flags tributarios), `Usuario`, `Membresia` (rol + activo), `Cliente`, `Proveedor`, `Venta`, `Compra`, `Gasto`, `CuentaContable`, `ParametroCuenta`, `TipoRetencion`, `ComprobanteSri`, `CentroCosto`, `Asiento`, `AsientoDetalle`. PostgreSQL 16 + Prisma 6. Migraciones: `init`, `plan_cuentas_scvs`, `nucleo_contable`, `retenciones`, `comprobantes_sri`, `plan_simplificado`, `parametros_usuarios`. |
+| Datos demo | `prisma/seed.ts` | ✅ | Resiembra determinista: 2 empresas (cada una con la **plantilla simplificada de 81 cuentas**, 13 cuentas por defecto, 9 tipos de retención base y 10 comprobantes SRI demo; obligado a llevar contabilidad y agente de retención activos), 2 usuarios, 309 ventas, 254 compras, 96 gastos, sin asientos (se generan desde «Generar diarios» o al contabilizar). Limpia también comprobantes SRI, asientos, detalles y centros de costo al resembrar. |
 | Reglas contables | `lib/reglas-contables.ts` | ✅ | Client-safe: labels de origen/estado/forma de pago, `formatearNumeroAsiento`, categorías de gasto y `CUENTA_GASTO_POR_CATEGORIA`, usos de cuentas por defecto. |
 | Generador de asientos | `lib/contabilidad/generador.ts` | ✅ | Reglas venta/compra/gasto, validación de cuentas/centros, inserción transaccional, generación por lote, pendientes, revisión de configuración y conteo de documentos sin asiento. |
-| Vistas de documentos | `lib/documentos.ts` + `components/ver-documento.tsx` | ✅ | View-models de solo lectura (`vistaVenta`, `vistaCompra`, `vistaGasto`, `vistaAsiento`) y ventana modal «Ver» (R3) con comprobante, montos y asiento. |
+| Vistas de documentos | `lib/documentos.ts` + `components/ver-documento.tsx` | ✅ | View-models de solo lectura (`vistaVenta`, `vistaCompra`, `vistaGasto`, `vistaComprobanteSri`, `vistaAsiento`) y ventana modal «Ver» (R3/R4) con comprobante, montos y asiento. |
+| Comprobantes SRI | `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`, `app/actions/comprobantes-sri.ts` | ✅ | Etiquetas y destino contable de comprobantes electrónicos; parser XML/CSV del SRI; importación, procesamiento, contabilización, anulación y reversión a Recibido. |
 | Provisión plan de cuentas | `prisma/provisionar-plan-cuentas.ts` (`npm run db:plan-cuentas`) | ✅ | Copia idempotente del catálogo SCVS y de las cuentas por defecto para empresas ya existentes. |
 | Alta de usuarios reales | `prisma/crear-usuario.ts` | ✅ | CLI para crear empresa + usuario + membresía (contador o cliente) en producción. |
 | Despliegue | `Dockerfile`, `docker-compose*.yml`, `Caddyfile`, `deploy*.sh` | ✅ | VPS con Docker Compose, Caddy (HTTPS automático), backups `pg_dump` diarios y modo «compartido» para convivir con otro proyecto en el mismo VPS. |

@@ -525,3 +525,810 @@ SOAP con la Fase 6). En paralelo, cuando se necesite para la demo comercial,
 **Fase 1.1–1.2** (parámetros de la empresa y usuarios). Resto de Fase 2:
 asiento de cierre e índices financieros; informes de balances y libros en
 Fase 4. Actualizar `docs/` en cada avance.
+
+---
+
+## 2026-12-22 — Sesión 5: R2 implementado — Porcentajes de retención
+
+### 1. Decisiones tomadas
+
+- **Modelo y migración `20261222213557_retenciones`:**
+  - `TipoRetencion` por empresa (`empresaId`, `codigo`, `descripcion`, enum
+    `ImpuestoRetencion` `RENTA`/`IVA`, `porcentaje` Decimal(5,2),
+    `vigenciaDesde`/`vigenciaHasta` `@db.Date` opcionales, `activo`, `esBase`,
+    `createdAt`/`updatedAt`; único `[empresaId, codigo]`).
+  - «Foto» del porcentaje aplicado en `Venta` y `Compra`: FK
+    `retRentaTipoId`/`retIvaTipoId` (`onDelete: SetNull`) + `retRentaPct` /
+    `retIvaPct` Decimal(5,2) opcionales. El monto sigue en `retRenta`/`retIva`.
+    Así, editar o desactivar un tipo después no altera los documentos ya
+    registrados, y los reportes usan el porcentaje histórico guardado.
+- **Catálogo base (9 tipos referenciales del SRI, editables):**
+  - Renta: `303` Honorarios profesionales 10 %, `304` Servicios 2 %, `307`
+    Adquisición de bienes 1 %, `309` Arrendamiento de bienes inmuebles 10 %.
+  - IVA: `721` 10 %, `723` 20 %, `725` 30 %, `727` 70 %, `729` 100 %.
+  - `lib/retenciones.ts` (seguro para cliente): constantes, etiquetas,
+    `calcularRetencion(base, pct)` redondeado a 2 decimales y
+    `porcentajeTexto`. Los códigos/porcentajes base son referenciales porque
+    la tabla oficial del SRI no estaba disponible en línea (websearch con
+    error 402); quedan como pregunta abierta a L. Almeida.
+  - `lib/catalogo-retenciones.ts`: `provisionarTiposRetencion` idempotente (no
+    duplica ni pisa cambios) y `resolverTipoRetencion` (valida pertenencia a la
+    empresa, impuesto, activo y vigencia a la fecha del comprobante). Se
+    integró en `provisionarPlanCuentas` para que el seed y
+    `prisma/crear-usuario.ts` creen los 9 tipos en empresas nuevas; para
+    empresas existentes se agregó `npm run db:retenciones`
+    (`prisma/provisionar-retenciones.ts`).
+- **Reglas del catálogo:**
+  - Código obligatorio, único por empresa (case-insensitive), se guarda en
+    mayúsculas (letras, números, guion/guion bajo; máx. 10).
+  - Porcentaje `> 0` y `<= 100`; vigencia `desde <= hasta`; fechas opcionales
+    (sin fechas = permanente).
+  - Tipos base (`esBase`): se editan, activan/desactivan, pero **no se
+    eliminan**. Un tipo usado en documentos tampoco se elimina (se sugiere
+    desactivar) y no se le puede cambiar el impuesto; el modal lo bloquea y el
+    servidor lo revalida.
+- **Integración en formularios y servidor:**
+  - `FormVenta` y `FormCompra` agregan selects `retRentaTipoId` y
+    `retIvaTipoId` con los tipos activos; «Sin retención» = `0`.
+  - Al elegir tipo sugieren `base × %` (renta sobre subtotal, IVA sobre IVA) y
+    recalculan al cambiar la base mientras el monto no se haya editado a mano
+    (`retRentaManual`/`retIvaManual`). El monto se puede editar. El resumen
+    lateral muestra retención de renta, retención de IVA con su porcentaje y el
+    **neto a cobrar/pagar**.
+  - `crearVentaAction`/`crearCompraAction` revalidan el tipo en servidor
+    (inactivo, fuera de vigencia o de otro impuesto → error visible y no se
+    guarda) y persisten `retRentaTipoId`/`retRentaPct` y
+    `retIvaTipoId`/`retIvaPct` junto con los montos.
+  - `lib/documentos.ts` (R3) muestra en la etiqueta de cada retención el tipo y
+    el porcentaje guardado, p. ej. `Retención en la fuente (renta) (303 · 10%)`
+    y `Retención de IVA (725 · 30%)`; las páginas de Ventas/Compras incluyen
+    las relaciones `retRentaTipo`/`retIvaTipo`.
+- **Pantalla de Retenciones (`contabilidad/retenciones`, solo contador):**
+  - Pestañas Catálogo de tipos / Retenciones en ventas / Retenciones en
+    compras. El catálogo lista código (con badge «Base»), descripción,
+    impuesto, %, vigencia, usos, estado y acciones; modal de alta/edición con
+    todas las validaciones; activar/desactivar y eliminar con confirmación.
+  - Los informes se implementaron como componente servidor reutilizable
+    `components/reporte-retenciones.tsx`, usado también en las rutas reales
+    `informes/retenciones-ventas` e `informes/retenciones-compras` (sustituyen
+    el cascarón; el cliente puede leerlos en modo lectura).
+  - Reporte: 4 tarjetas (documentos con retención, retención de renta,
+    retención de IVA, total retenido), filtros GET por texto y rango de fechas,
+    **resumen por tipo** (impuesto, código, descripción, %, documentos, base,
+    monto) y **detalle** por documento (subtotal, retención renta con % y
+    código, IVA, retención IVA con % y código, total retenido) con fila de
+    totales. Todos los totales se calculan sobre los campos guardados en los
+    documentos (sin recalcular con el porcentaje actual del catálogo).
+- **Seed demo:** se agregó la limpieza de `TipoRetencion` y, al crear cada
+  empresa, los documentos con retención guardan tipo y porcentaje coherentes
+  con sus montos (ventas: 307 1 % y 725 30 %; compras: 304 2 % y 725 30 %).
+  No se alteró la secuencia del PRNG ni las fórmulas de montos, así que los
+  conteos demo (309 ventas, 254 compras, 96 gastos) se mantienen.
+
+### 2. Archivos creados / modificados
+
+- **Nuevos:** `lib/retenciones.ts`, `lib/catalogo-retenciones.ts`,
+  `app/actions/retenciones.ts`, `components/tipos-retencion.tsx`,
+  `components/reporte-retenciones.tsx`,
+  `app/(app)/empresa/[empresa]/contabilidad/retenciones/page.tsx`,
+  `app/(app)/empresa/[empresa]/informes/retenciones-ventas/page.tsx`,
+  `app/(app)/empresa/[empresa]/informes/retenciones-compras/page.tsx`,
+  `prisma/provisionar-retenciones.ts`,
+  `prisma/migrations/20261222213557_retenciones/migration.sql`.
+- **Modificados:** `prisma/schema.prisma`, `prisma/seed.ts`,
+  `prisma/crear-usuario.ts`, `prisma/provisionar-plan-cuentas.ts`,
+  `lib/catalogo-cuentas.ts`, `lib/documentos.ts`, `app/actions/ventas.ts`,
+  `app/actions/compras.ts`, `components/form-venta.tsx`,
+  `components/form-compra.tsx`,
+  `app/(app)/empresa/[empresa]/ventas/crear/page.tsx`,
+  `app/(app)/empresa/[empresa]/compras/crear/page.tsx`,
+  `app/(app)/empresa/[empresa]/ventas/page.tsx`,
+  `app/(app)/empresa/[empresa]/compras/page.tsx`, `package.json`
+  (`db:retenciones`), documentación.
+
+### 3. Verificación
+
+- `npx prisma validate` ✅; migración `20261222213557_retenciones` aplicada con
+  `npm run db:migrate` y cliente Prisma regenerado; servidor dev reiniciado.
+- Backfill sobre las empresas demo existentes: `npm run db:retenciones` → +9
+  tipos en empresa 3 y +9 en empresa 4 (idempotente).
+- Reset limpio + seed (TRUNCATE con `TipoRetencion` incluido, secuencias de
+  `Usuario` y `Empresa` en 2): empresas 3 y 4, 890 cuentas, 26 parámetros,
+  18 tipos de retención, 309 ventas, 254 compras, 96 gastos; todas las ventas y
+  compras con retención quedaron con `retRentaPct`/`retIvaPct` (0 filas con
+  monto y sin porcentaje).
+- HTTP: `/empresa/4/contabilidad/retenciones` (200, y `?vista=ventas` /
+  `?vista=compras` 200), `/empresa/4/informes/retenciones-ventas` y
+  `-compras` 200, `ventas/crear` y `compras/crear` 200; cliente 404 en
+  `/empresa/3/contabilidad/retenciones` y 200 en
+  `/empresa/3/informes/retenciones-ventas`.
+- **E2E R2** (`/private/.../opencode/e2e/r2-e2e.mjs`, log `r2-e2e.log`):
+  **109 comprobaciones ✓, `✅ TODO OK`, `EXIT=0`, 0 errores de consola.** Cubre:
+  - catálogo base (9 tipos, 4 renta, 5 IVA, badges Base, sin botón eliminar
+    en base) y stats;
+  - crear tipo propio con código a minúsculas → guardado en mayúsculas;
+    validaciones de código duplicado y vigencia inválida; tipo con vigencia
+    vencida; crear y eliminar tipo temporal;
+  - venta: selectores de renta/IVA, IVA 15 % automático, 303 10 % sugiere
+    100.00 sobre 1000, monto editable a 99.99, 725 30 % sugiere 45.00 sobre
+    150, resumen con porcentajes y neto 1,005.01, guardado con snapshot
+    (99.99 | 10.00 | 303 | 45.00 | 30.00 | 725 | PENDIENTE) y modal «Ver» con
+    `303 · 10%` y `725 · 30%`;
+  - compra: 304 2 % sugiere 20.00, tipo propio RET-01 15 % sugiere 22.50,
+    neto 1,107.50, snapshot (20.00 | 2.00 | 304 | 22.50 | 15.00 | RET-01) y
+    modal «Ver» con tipo y porcentaje;
+  - reportes de ventas y compras: tarjetas, cantidades y totales contra SQL
+    (ventas: 92 docs, renta $2,111.34, IVA $9,096.12, total $11,207.46;
+    compras: 58 docs con retención, totales contra DB), filtro por comprobante
+    (1 documento, detalle y resumen por tipo con montos y bases), limpiar
+    filtros, informe de ventas y de compras;
+  - editar 303 de 10 % a 12 % (y restaurar) y 304 de 2 % a 2.5 % (y restaurar):
+    los documentos históricos conservan `retRentaPct` 10.00 / 2.00, los
+    totales del reporte no cambian y el reporte sigue mostrando el porcentaje
+    antiguo; impuesto bloqueado en 304 (hidden RENTA);
+  - RET-01 con 1 uso: no se elimina (alerta «1 documento(s)»), se desactiva y
+    desaparece de `compras/crear`; la compra histórica conserva 15 % y el
+    reporte de compras sigue mostrando `15% · RET-01`;
+  - venta con VIG-OLD (vigencia hasta 2025-12-31) → error de servidor «no está
+    vigente para la fecha del comprobante» y no se guarda; venta con tipo de
+    renta inyectado en el select de IVA → error «no corresponde al impuesto de
+    iva» y no se guarda;
+  - cliente: 404 en catálogo, 200 en informe de retenciones de ventas de su
+    empresa con totales que coinciden con SQL y sin acciones de edición.
+- **Regresión** (`nucleo-e2e.mjs`, log `nucleo-e2e-r2reg.log`) tras reset+seed:
+  **135 comprobaciones ✓, `✅ TODO OK`, `EXIT=0`**.
+- `npx tsc --noEmit` ✅, `npm run lint` ✅, `npm run build` ✅ (todas las rutas
+  nuevas aparecen como dinámicas `ƒ`, incluidas `contabilidad/retenciones` e
+  `informes/retenciones-ventas` / `-compras`). Servidor dev reiniciado en
+  `:3055` tras el build.
+
+### 4. Problemas encontrados y correcciones
+
+1. **Relación de `Venta` sin actualizar:** al editar `schema.prisma` quedó
+   aplicada la relación en `Compra` y en `TipoRetencion`, pero el primer
+   reemplazo en `Venta` no coincidió por indentación; `prisma validate` avisó
+   «missing an opposite relation field on the model Venta». Se agregaron
+   `retRentaTipoId`/`retRentaPct`/`retIvaTipoId`/`retIvaPct` y las relaciones
+   `retRentaTipo`/`retIvaTipo` en `Venta` y se validó antes de migrar.
+2. **Tres asserts mal escritos en el e2e R2** (no errores de la app): se
+   esperaba `f` en vez de `false` al concatenar un booleano en SQL; el neto de
+   la compra de prueba es `1150 − 20 − 22.50 = 1,107.50` (no 1,042.50); y una
+   condición contradictoria sobre `45.00`. Se corrigieron, se reseteó la base
+   con seed y la corrida completa pasó (109 ✓).
+3. **Compilación inicial lenta en dev:** las primeras visitas a las rutas
+   nuevas tardaron ~10–20 s por compilación de Turbopack; luego ~1 s. No es
+   un defecto de la app.
+4. **Convención de fechas de vigencia:** las fechas `@db.Date` se guardan como
+   medianoche UTC y la fecha del comprobante es mediodía local; para comparar
+   sin desfase de un día se normaliza la fecha del comprobante a día calendario
+   UTC (`soloDia`) antes de contrastar con `vigenciaDesde`/`vigenciaHasta`.
+
+### 5. Estado de la base demo tras la verificación
+
+- Igual que al cierre de la sesión 4 tras la regresión final:
+  - Empresa 4: 154 ventas CONTABILIZADA + 3 PENDIENTE, 132 compras
+    CONTABILIZADA, 48 gastos, 334 asientos contabilizados (+1 manual anulado),
+    1 centro de costo `ADMIN` inactivo; 9 tipos de retención base.
+  - Empresa 3: 149 ventas CONTABILIZADA + 3 PENDIENTE, 121 compras
+    CONTABILIZADA + 1 PENDIENTE, 48 gastos, 318 asientos contabilizados;
+    9 tipos de retención base.
+  - 445 cuentas y 13 parámetros por empresa; los 9 tipos base quedaron activos
+    con sus porcentajes originales.
+- Documentos con retención y porcentaje guardado:
+  - Ventas: empresa 3 → 91 docs (renta $2,076.59, IVA $9,344.57); empresa 4 →
+    91 docs (renta $2,011.35, IVA $9,051.12); todas con `retRentaPct` 1.00 y
+    `retIvaPct` 30.00.
+  - Compras: empresa 3 → 56 docs (renta $2,519.11, IVA $5,667.90); empresa 4 →
+    77 docs (renta $3,531.14, IVA $7,945.03); todas con `retRentaPct` 2.00 y
+    `retIvaPct` 30.00.
+- Los datos de prueba del e2e R2 (RET-01, VIG-OLD, venta/compra extra) se
+  limpiaron con el reset + seed previo a la regresión final.
+
+### 6. Preguntas abiertas (sin cambios, no bloquean)
+
+- **R1:** ¿RIMPE usa el mismo catálogo? ¿Exportar plan de cuentas en formato
+  Super? ¿«Configurar cuentas» incluye más parámetros contables?
+- **R2:** ¿los 9 tipos base y sus códigos/porcentajes son los que usa la
+  socia? ¿Administración completa del catálogo o solo edición de los base?
+  ¿Vigencias por año? ¿La retención de IVA depende del tipo de contribuyente
+  del proveedor (hoy se elige entre 10/20/30/70/100 %)?
+- **R3:** ¿la ventana «Ver» debe permitir imprimir/exportar a PDF?
+- **R4:** ¿SOAP automático desde el inicio o XML/CSV primero? ¿Certificado
+  `.p12` disponible? ¿Alcance de «Emitidos»? ¿«Procesado» automático o manual?
+  ¿Anulados excluidos y notas de crédito revierten el asiento?
+
+### 7. Próximo paso
+
+**R4 — Bandeja de Comprobantes SRI** (modelo del comprobante electrónico +
+ventana con pestañas/filtros + flujo Recibido → Procesado → Contabilizado;
+importación XML/CSV primero y descarga SOAP con la Fase 6). Después:
+comprobante de retención emitido/recibido y su asiento, ATS XML, formularios
+103/104 y anulados con motivo (resto de Fase 3); en paralelo **Fase 1.1–1.2**
+(parámetros de la empresa y usuarios) cuando se necesite para la demo
+comercial. Actualizar `docs/` en cada avance.
+
+---
+
+## 2026-12-22 — Sesión 6: R4 (base) implementado — Bandeja de Comprobantes SRI
+
+### 1. Decisiones tomadas
+
+- **Modelo y migración `20261222220904_comprobantes_sri`:**
+  - `ComprobanteSri` por empresa con `direccion`
+    (`RECIBIDO`/`EMITIDO`), enum `TipoComprobanteSri` (FACTURA, NOTA_CREDITO,
+    NOTA_DEBITO, COMPROBANTE_RETENCION, GUIA_REMISION, LIQUIDACION_COMPRA,
+    NOTA_VENTA), `claveAcceso` único por empresa, `numero`, `fechaEmision`,
+    RUC/razón social de emisor y receptor, `baseImponible`, `iva`, `total`,
+    enum `EstadoSri` (AUTORIZADO/ANULADO/NO_AUTORIZADO), enum `FaseComprobante`
+    (RECIBIDO/PROCESADO/CONTABILIZADO), `documentoRelacionado`, `xml` original,
+    `compraId`/`ventaId` únicos opcionales y `creoDocumento`.
+  - Relaciones opuestas en `Empresa`, `Venta` y `Compra`
+    (`comprobanteSri ComprobanteSri?`).
+- **Importación XML/CSV (fase Recibido):**
+  - `lib/comprobantes-sri.ts` (client-safe): etiquetas de tipos/estados/fases,
+    `destinoContable(direccion, tipo)` (guía y retención no generan documento;
+    liquidación de compra siempre es compra; resto según dirección).
+  - `lib/sri-xml.ts`: parser sin dependencias con regex tolerantes a namespaces.
+    Detecta el tipo por raíz (`factura`, `notaCredito`, `notaDebito`,
+    `comprobanteRetencion`, `guiaRemision`, `liquidacionCompra`, `notaVenta`) o
+    `codDoc`; extrae `infoTributaria` (razón social, RUC, clave de acceso,
+    establecimiento-punto de emisión-secuencial), receptor (comprador, sujeto
+    retenido, destinatario, proveedor), fecha (dd/mm/aaaa o ISO), base
+    (`totalSinImpuestos`/`totalBaseImponible`), IVA (suma de `totalImpuesto`
+    con código 2), total (`importeTotal`/`totalRetenido`, o base+IVA si falta),
+    `numDocModificado`/`numDocSustento` como documento relacionado y estado
+    ANULADO/NO AUTORIZADO si aparece en el XML (por defecto AUTORIZADO). Si no
+    hay clave de acceso genera `SIN-CLAVE-...`; si no hay XML (CSV) guarda
+    `xml = null`.
+  - CSV con encabezados (coma o punto y coma; alias en español/inglés):
+    tipo, claveAcceso, numero, fechaEmision, rucEmisor, razonSocialEmisor,
+    rucReceptor, razonSocialReceptor, baseImponible, iva, total, estadoSri,
+    documentoRelacionado. Devuelve un resultado por fila para no perder filas
+    válidas por errores en otras.
+  - `importarComprobantesAction`: acepta varios archivos XML/CSV y/o XML
+    pegado (máx. 2 MB por archivo); clasifica por RUC de la empresa (emisor =
+    empresa → EMITIDO; receptor = empresa → RECIBIDO; si no coincide con
+    ninguno o coincide con ambos → error); omite duplicados por clave de
+    acceso o por emisor+número+tipo+dirección; reporta importados, omitidos y
+    errores por archivo/fila.
+- **Flujo de 3 fases en `app/actions/comprobantes-sri.ts`:**
+  - **Procesar** (`RECIBIDO → PROCESADO`): rechaza no autorizados/anulados;
+    para guía/retención solo cambia a PROCESADO (archivado). Para facturas,
+    NC, ND, liquidación y nota de venta valida base > 0 y total = base + IVA;
+    valida tipos de retención con `resolverTipoRetencion` (R2, vigentes a la
+    fecha del comprobante); identifica proveedor/cliente por RUC y lo crea si
+    no existe; crea la Compra o Venta en estado **PENDIENTE** con forma de
+    pago, tipo de ingreso (ventas), sustento/deducible (compras), retenciones
+    y snapshot de porcentajes; si ya existe una Compra/Venta con el mismo
+    número la vincula (`creoDocumento = false`). Guarda el vínculo y fase.
+  - **Contabilizar** (`PROCESADO → CONTABILIZADO`): actualiza la Compra/Venta a
+    CONTABILIZADA y genera el asiento con `generarAsientoCompra` /
+    `generarAsientoVenta` dentro de la misma transacción; si falla, rollback
+    completo (comprobante sigue PROCESADO, compra sigue PENDIENTE, sin asiento)
+    y devuelve el error. El comprobante contabilizado queda bloqueado.
+  - **Volver a recibido**: solo desde PROCESADO; exige que la Compra/Venta
+    vinculada esté PENDIENTE, elimina asientos si los hubiera, elimina la
+    Compra/Venta si `creoDocumento` (si ya existía solo la desvincula) y limpia
+    el vínculo.
+  - **Anular**: bloquea contabilizados y ya anulados; si estaba procesado
+    revierte/elimina el documento pendiente y deja `estadoSri = ANULADO`,
+    fase RECIBIDO y sin vínculo. **Reactivar** pasa ANULADO → AUTORIZADO en fase
+    RECIBIDO. **Eliminar** solo en fase RECIBIDO sin documento vinculado.
+- **Notas de crédito como reverso:** se procesan como Compra/Venta con
+  `tipoComprobante = NOTA_CREDITO`; se extendió `borradorCompra` en
+  `lib/contabilidad/generador.ts` para invertir debe/haber (igual que
+  `borradorVenta`). `FormCompra` y el esquema de `crearCompraAction` ahora
+  admiten `NOTA_CREDITO` y `NOTA_DEBITO`. El documento relacionado
+  (`numDocModificado`) se conserva y se muestra.
+- **UI:**
+  - `components/importar-comprobantes-sri.tsx`: card de carga con input
+    múltiple `.xml,.csv`, `<details>` para pegar XML y ayuda de formato CSV;
+    resumen `role="status"` con importados/omitidos/errores y lista de errores.
+  - `components/acciones-comprobante-sri.tsx`: botones por fila (Procesar,
+    Contabilizar, Volver a recibido, Anular, Reactivar, Eliminar con
+    confirmación) y modal «Procesar comprobante» con identificación automática
+    del tercero, forma de pago, tipo de ingreso/sustento/deducible y retenciones
+    R2 con select y monto editable (sugerencia `base × %` y neto). Estados de
+    error con `role="alert"` (filtrado por texto en e2e por el route announcer).
+  - `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`: tarjetas (en
+    bandeja con desglose, fases Recibido/Procesado/Contabilizado), pestañas
+    Recibidos/Emitidos/Todos con contadores, filtros GET (texto, tipo, estado
+    SRI, fase), tabla con tipo/número/clave/documento relacionado, tercero,
+    montos, badges de estado SRI + «Nota de crédito», badge de fase + documento
+    vinculado y columna Ver/Acciones. Cliente en solo lectura (sin carga ni
+    acciones). Nueva entrada de menú «Comprobantes SRI» en `lib/menu.ts`.
+  - **Ver (R3 ampliada):** `vistaComprobanteSri` y campo opcional
+    `sinAsientoTexto` en `DocumentoVista`; `SinAsiento` de
+    `components/ver-documento.tsx` acepta texto propio. El modal muestra datos
+    del comprobante, estado SRI, fase, documento relacionado y vinculado,
+    origen (XML/CSV), montos y el asiento del documento vinculado (Cuadra) o
+    el texto según la fase.
+- **Seed demo:** 10 comprobantes SRI por empresa (6 recibidos y 4 emitidos;
+  facturas, NC con documento relacionado, comprobante de retención, guía de
+  remisión y factura anulada), todos en RECIBIDO, con claves de acceso demo de
+  49 dígitos únicas y sin consumir el PRNG (conteos demo previos intactos).
+  Se agregó `comprobanteSri.deleteMany()` al inicio de la limpieza del seed.
+
+### 2. Archivos creados / modificados
+
+- **Nuevos:** `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`,
+  `app/actions/comprobantes-sri.ts`,
+  `components/importar-comprobantes-sri.tsx`,
+  `components/acciones-comprobante-sri.tsx`,
+  `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`,
+  `prisma/migrations/20261222220904_comprobantes_sri/migration.sql`.
+- **Modificados:** `prisma/schema.prisma`, `prisma/seed.ts`, `lib/menu.ts`,
+  `lib/documentos.ts`, `components/ver-documento.tsx`,
+  `lib/contabilidad/generador.ts`, `app/actions/compras.ts`,
+  `components/form-compra.tsx`, documentación.
+
+### 3. Verificación
+
+- `npx prisma validate` ✅; migración `20261222220904_comprobantes_sri`
+  aplicada con `npm run db:migrate` y cliente Prisma regenerado; servidor dev
+  reiniciado tras el build.
+- Reset limpio + seed (TRUNCATE con `ComprobanteSri` incluido, secuencias de
+  `Usuario` y `Empresa` en 2): 2 empresas, 890 cuentas, 26 parámetros, 18 tipos
+  de retención, 309 ventas, 254 compras, 96 gastos y **20 comprobantes SRI**
+  (10 por empresa: 6 recibidos y 4 emitidos).
+- HTTP: `/empresa/4/comprobantes-sri` (200, también `?vista=emitidos` y
+  `?vista=todos`), cliente `/empresa/3/comprobantes-sri` 200 en solo lectura
+  (sin formulario de carga ni acciones).
+- **E2E R4** (`/private/.../opencode/e2e/r4-e2e.mjs`, log `r4-e2e.log`):
+  **104 comprobaciones ✓, `✅ TODO OK`, `EXIT=0`, 0 errores de consola.** Cubre:
+  - bandeja demo: tabs con contadores (6/4/10), tarjeta En bandeja con desglose,
+    badges Nota de crédito y Anulado, documento relacionado, anulado sin
+    Procesar, autorizado con Procesar, vistas Emitidos y Todos;
+  - filtros por tipo (NOTA_CREDITO 2 demo → 4 tras importar), estado, texto,
+    fase y búsqueda;
+  - importación de factura recibida XML → `RECIBIDO|FACTURA|002-001-000000950`
+    con fecha, RUC, razón social, base 1000, IVA 150, total 1150, estado
+    AUTORIZADO, fase RECIBIDO y XML guardado (1022 bytes); contadores 7/11;
+  - reimportación del mismo XML → 0 importados, 1 omitido, sin duplicar;
+  - XML inválido (`<otro>`) y XML de RUC ajeno → 2 errores, no se inserta;
+  - lote de 4 XML + CSV (NC emitida, NC recibida, guía, factura y CSV con una
+    fila válida y una de RUC ajeno) → 5 importados, 0 omitidos, 1 error; NC
+    clasificadas EMITIDO/RECIBIDO con `documentoRelacionado`; guía con total 0;
+    fila CSV válida (500/75/575) importada; fila ajena no insertada; total 16;
+  - flujo 950: modal identifica proveedor por RUC, 304 2 % sugiere 20.00 sobre
+    1000, 725 30 % sugiere 45.00 sobre 150, monto editable a 19.50 (neto
+    1,085.50); crea Compra PENDIENTE con snapshot
+    `1000.00|150.00|1150.00|19.50|2.00|45.00|30.00`, proveedor
+    `DISTRIBUIDORA XML S.A.` (1790012345001) creado una sola vez; modal Ver de
+    PROCESADO muestra fase, compra vinculada y explicación;
+  - flujo CSV 955: procesar sin retenciones crea Compra PENDIENTE (500/75/575);
+    con la cuenta INVENTARIO inactiva, Contabilizar muestra error, deja
+    comprobante PROCESADO y compra PENDIENTE sin asiento (rollback); al
+    reactivar la cuenta reintenta y contabiliza: asiento de 3 líneas con
+    debe=haber=575;
+  - flujo 950 contabilizado: asiento de 5 líneas
+    (INVENTARIO 1000, IVA_COMPRAS 150, PROVEEDORES 1085.50, RET_RENTA 19.50,
+    RET_IVA 45.00), comprobante bloqueado sin Procesar/Anular; modal Ver muestra
+    fase Contabilizado, compra contabilizada, asiento «Cuadra», totales y
+    líneas;
+  - NC emitida 001-001-000000951: procesar identifica cliente `CLIENTE XML
+    S.A.` (0912345678001) y muestra documento relacionado
+    `001-001-000000900`; crea Venta `NOTA_CREDITO` 200/30/230 PENDIENTE;
+    contabilizar genera asiento invertido (`CLIENTES` haber 230; `VENTAS_BIENES`
+    debe 200; `IVA_VENTAS` debe 30); badge Nota de crédito y modal Ver con
+    «Cuadra» y total 230;
+  - NC recibida 002-001-000000952: crea Compra `NOTA_CREDITO` 100/15/115 de
+    `PROVEEDOR XML S.A.`; asiento invertido (`INVENTARIO` haber 100;
+    `IVA_COMPRAS` haber 15; `PROVEEDORES` debe 115);
+  - guía 002-001-000000954: procesar la archiva sin compra/venta ni asiento
+    («Archivado (sin asiento)», sin Contabilizar);
+  - factura 953: procesar crea compra PENDIENTE; «Volver a recibido» limpia el
+    vínculo y elimina la compra creada; reprocesar y «Anular» deja
+    `ANULADO|RECIBIDO` sin vínculo y elimina la compra; sin botón Procesar;
+    «Reactivar» vuelve a AUTORIZADO y reaparece Procesar;
+  - filtros finales: fase CONTABILIZADO muestra 4 (950, 955, NC emitida, NC
+    recibida), PROCESADO 1 (guía), ANULADO 1 (factura demo 906);
+  - cliente: bandeja solo lectura (sin input de archivo ni acciones), 6 filas
+    demo, modal Ver con datos, estado Autorizado, fase Recibido, total
+    $1,380.00 y explicación sin asiento;
+  - 0 errores de consola.
+- **Regresiones** tras reset + seed:
+  - `r2-e2e.mjs`: **109 ✓, `✅ TODO OK`, `EXIT=0`** (log `r2-e2e-r4reg.log`).
+  - `nucleo-e2e.mjs`: **135 ✓, `EXIT=0`** (log `nucleo-e2e-r4reg.log`). La
+    primera corrida mostró un aviso transitorio de hidratación de React en
+    consola (salida 1 pese a 135 ✓); al repetirla sobre reset + seed pasó con
+    0 errores de consola. No se reprodujo en visitas posteriores ni en el
+    diagnóstico de páginas.
+- `npx tsc --noEmit` ✅, `npm run lint` ✅, `npm run build` ✅ (ruta
+  `comprobantes-sri` dinámica `ƒ`).
+
+### 4. Problemas encontrados y correcciones
+
+1. **Choque de nombres `ResultadoComprobanteSri`:** el tipo local de resultado
+   de acciones y el tipo del parser en `lib/sri-xml.ts` tenían el mismo nombre
+   (`TS2440`). Se importó el del parser con alias `ResultadoParseoSri`.
+2. **Aviso de React por `encType` en `<form action={fn}>`:** el formulario de
+   importación incluía `encType="multipart/form-data"`; React avisa que lo
+   sobreescribe y lo omite. Se quitó el atributo (React/Next lo maneja solo).
+3. **Selector `role="status"` del e2e chocaba con el route announcer de Next**
+   ("Rendering") y con el estado anterior de `useActionState` (el resumen
+   anterior seguía visible mientras corría la nueva importación). Se ajustó el
+   helper para esperar a que el texto del status cambie tras cada envío.
+4. **Selectores `hasText` en filas con documento relacionado:** una NC que
+   "Modifica: 002-001-000000901" hacía que la fila 903 coincidiera con el texto
+   "…901". En el e2e se filtró por el `span` exacto del número
+   (`span.font-mono.text-xs.font-medium:text-is(...)`).
+5. **Concat SQL con `NULL`:** en Postgres `'x' || NULL` da `NULL`; las
+   consultas de verificación de compras sin retención devolvían vacío. Se usó
+   `COALESCE(...::text,'')`.
+6. **Asertos del e2e sobre el modal «Ver»:** `innerText` aplica
+   `text-transform: uppercase` a los encabezados, por lo que «Asiento contable»
+   aparece como «ASIENTO CONTABLE». Se verificó con «Cuadra»/totales; y se
+   corrigió el orden esperado de líneas invertidas de las NC (el generador
+   conserva el orden de líneas y solo invierte debe/haber).
+7. **Cuenta INVENTARIO inactiva en la prueba de rollback:** la desactivación se
+   hizo por SQL sobre la cuenta asignada al uso `INVENTARIO` de la empresa 4 y
+   se restauró al final; el reintento de Contabilizar funcionó.
+
+### 5. Estado de la base demo tras la verificación
+
+- Igual que al cierre de la sesión 5 (tras la regresión final del núcleo
+  contable): empresa 4 con 154 ventas CONTABILIZADA + 3 PENDIENTE, 132 compras
+  CONTABILIZADA, 48 gastos, 334 asientos contabilizados + 1 manual anulado,
+  1 centro `ADMIN` inactivo; empresa 3 con 149 ventas CONTABILIZADA + 3
+  PENDIENTE, 121 compras CONTABILIZADA + 1 PENDIENTE, 48 gastos, 318 asientos
+  contabilizados; 445 cuentas, 13 parámetros, 9 tipos de retención base por
+  empresa.
+- Se agregaron **20 comprobantes SRI** demo (10 por empresa: 12 recibidos y 8
+  emitidos en total), todos en fase RECIBIDO y con estado AUTORIZADO salvo una
+  factura anulada por empresa; sin XML (seed) y con su documento relacionado en
+  las notas de crédito. Los datos de prueba del e2e R4 se limpiaron con el
+  reset + seed previo a las regresiones.
+
+### 6. Preguntas abiertas (sin cambios, no bloquean)
+
+- **R1:** ¿RIMPE usa el mismo catálogo? ¿Exportar plan de cuentas en formato
+  Super? ¿«Configurar cuentas» incluye más parámetros contables?
+- **R2:** ¿los 9 tipos base y sus códigos/porcentajes son los que usa la
+  socia? ¿Administración completa del catálogo o solo edición de los base?
+  ¿Vigencias por año? ¿La retención de IVA depende del tipo de contribuyente?
+- **R3:** ¿la ventana «Ver» debe permitir imprimir/exportar a PDF?
+- **R4:** ¿se acepta la carga XML/CSV primero y la descarga automática SOAP
+  después (Fase 6), o se requiere ya con certificado `.p12`/credenciales?
+  ¿La empresa emite facturación electrónica propia o solo consulta emitidos?
+  ¿Las notas de crédito deben crear un asiento de reverso (implementado) o
+  modificar el documento original? ¿Los anulados deben además impedir
+  modificaciones en compras/ventas ya vinculadas?
+
+### 7. Próximo paso
+
+**Fase 1.1–1.2** (parámetros de la empresa y gestión de usuarios) para
+completar la administración desde la UI, y en paralelo el resto de Fase 3:
+comprobante de retención como documento contable propio, ATS XML, formularios
+103/104 y anulados con motivo; la descarga automática SOAP del SRI queda para
+la Fase 6 con certificado `.p12`. Actualizar `docs/` en cada avance.
+
+---
+
+## 2026-12-22 — Sesión 7: respuestas de L. Almeida, ajuste antes de contabilizar y plan simplificado
+
+### 1. Respuestas recibidas y decisiones
+
+L. Almeida respondió a las preguntas abiertas:
+
+1. **Plan de cuentas:** «Simplificado para que se pueda modificar o agregar
+   cuentas». Decisión: plantilla **simplificada** por defecto (81 cuentas base
+   derivadas del SCVS, editables) y catálogo **SCVS completo (445)** como
+   opción ampliable; se conserva todo lo editable (renombrar, desactivar,
+   subcuentas propias).
+2. **Retenciones:** «Precargados y configurables para crear nuevos por cambios
+   tributarios». Ya cumplía R2 (9 tipos base editables/desactivables + tipos
+   propios + vigencias); sin cambios de fondo.
+3. **«Ver»:** «Comprobante y Asiento». Ya implementado en R3/R4; sin cambios.
+4. **Descarga SRI / certificado:** «Sí». Se interpreta que ya tienen
+   certificado `.p12` / quieren descarga automática; se mantiene la carga
+   XML/CSV y la descarga SOAP queda para la Fase 6 a la espera de coordinar
+   archivo `.p12`, clave, RUC y ambiente.
+5. **Procesado:** «Se ajusta cuando ya esté para contabilizar». Decisión:
+   agregar el modal **Revisar y contabilizar** para ajustar el borrador de la
+   Compra/Venta vinculada antes de contabilizar.
+
+Orden de implementación acordado con el usuario: (1) ajuste del borrador antes
+de contabilizar, (2) plan simplificado + selector/ampliación de plantilla,
+(3) SOAP del SRI cuando se coordine el certificado, (4) Fase 1.1–1.2 y resto
+de Fase 3.
+
+### 2. Ajuste del borrador antes de contabilizar
+
+- **Acción `revisarComprobanteAction`** (`app/actions/comprobantes-sri.ts`):
+  valida que el comprobante esté PROCESADO, AUTORIZADO y con Compra/Venta
+  PENDIENTE; valida tercero (proveedor/cliente de la empresa), tipos de
+  retención R2 vigentes a la fecha del comprobante, subtotal > 0, IVA >= 0 y
+  retenciones <= total. Actualiza el borrador (proveedor/cliente, subtotal,
+  IVA, total, retenciones con tipo y porcentaje snapshot, forma de pago,
+  sustento/deducible o tipo de ingreso). Según el campo `modo`:
+  - `guardar`: mantiene el comprobante en PROCESADO.
+  - `contabilizar`: además pasa la Compra/Venta a CONTABILIZADA, genera el
+    asiento y marca el comprobante CONTABILIZADO en la misma transacción; si
+    el asiento falla hace rollback total (incluido el ajuste).
+  Los datos del comprobante SRI original (base, IVA, total, clave) no cambian.
+- **UI (`components/acciones-comprobante-sri.tsx`):** botón «Revisar» (lápiz,
+  `aria-label="Revisar {numero}"`) en filas PROCESADO con borrador PENDIENTE;
+  abre el modal **Revisar y contabilizar** con todos los campos controlados y
+  precargados (select de tercero con proveedores/clientes de la empresa,
+  forma de pago, tipo de ingreso o sustento/deducible, subtotal, IVA,
+  retenciones con sugerencia `base × %` al cambiar tipo y monto editable,
+  total/neto del borrador). Dos botones submit con `name="modo"`:
+  **Guardar ajustes** (`value="guardar"`) y **Guardar y contabilizar**
+  (`value="contabilizar"`). El botón rápido «Contabilizar» se mantiene.
+- **Página (`comprobantes-sri/page.tsx`):** amplía el `include` de
+  `compra`/`venta` con los campos del borrador, arma `borrador` por fila y
+  carga proveedores/clientes para el modal.
+- **Verificación:** en `r4-e2e.mjs` se agregó el paso «Revisar y ajustar
+  borrador 950»: modal precargado (subtotal 1000, IVA 150, retRenta 19.50,
+  tipos 304/725, proveedor DISTRIBUIDORA XML S.A.), edición a 25.00, «Guardar
+  ajustes» actualiza la compra y mantiene PROCESADO, reapertura muestra 25.00,
+  edición a 19.50 y «Guardar y contabilizar» genera el asiento esperado con
+  retenciones (19.50 / 45.00) y deja el comprobante bloqueado.
+
+### 3. Plan simplificado por defecto + ampliación al SCVS completo
+
+- **Esquema y migración `20261222225706_plan_simplificado`:** enum
+  `PlanCuentasTipo` (`SIMPLIFICADO` | `COMPLETO_SCVS`) y campo
+  `Empresa.planCuentas` con default `SIMPLIFICADO`; el SQL de migración marca
+  como `COMPLETO_SCVS` a las empresas existentes con más de 100 cuentas
+  cargadas. Cliente Prisma regenerado y servidor reiniciado.
+- **Plantilla (`lib/plan-simplificado.ts`):** `CATALOGO_SIMPLIFICADO` con **81
+  cuentas base** construidas a partir de una selección curada de códigos SCVS
+  (con ancestros automáticos): efectivo/caja-bancos (10101), clientes
+  (101020502), otras cuentas por cobrar, inventario (1010306), IVA crédito
+  tributario (1010501), retención renta a clientes (1010502), activo no
+  corriente (terrenos, edificios, muebles, maquinaria, equipo de cómputo,
+  vehículos, depreciación, intangibles), pasivo corriente/no corriente
+  (proveedores 2010301, obligaciones financieras, administración tributaria
+  2010701, renta por pagar, IESS, beneficios de ley, participación
+  trabajadores, dividendos, deudas a largo plazo), patrimonio (capital,
+  reserva legal, ganancias/pérdidas acumuladas, resultado del ejercicio),
+  ingresos (4101, 4102, 4109, 4305), costos (5101 + cuenta base propia
+  `510113 COSTO DE VENTAS`) y gastos principales (sueldos, aportes IESS,
+  beneficios sociales, honorarios 520105, mantenimiento, arrendamiento
+  520109, comisiones, publicidad 520111, combustibles, seguros, transporte
+  520115, viajes, agua/energía/telecomunicaciones 520118, notarios y otros
+  gastos 520128). Incluye las 13 cuentas por defecto y las 7 cuentas de gasto
+  que usa el generador.
+- **Provisión (`lib/catalogo-cuentas.ts`):** `copiarCatalogo` genérico
+  (respeta `soloFaltantes`); `copiarPlanSimplificado`, `ampliarCatalogoScvs`
+  (agrega solo las cuentas base del SCVS completo que faltan, conserva
+  cuentas propias/nombres/estados/parámetros) y `provisionarPlanCuentas` lee
+  `Empresa.planCuentas` para elegir la plantilla. `crear-usuario.ts` acepta
+  `--plan SIMPLIFICADO|COMPLETO_SCVS` (default SIMPLIFICADO). `auth.ts` expone
+  `empresa.planCuentas`.
+- **Acción `ampliarPlanCompletoAction`** (`app/actions/cuentas-contables.ts`):
+  en transacción verifica que la empresa no esté ya en COMPLETO_SCVS, amplía
+  el catálogo y actualiza `planCuentas`; devuelve cuentas creadas.
+- **UI:** nuevo `components/plantilla-cuentas.tsx` (tarjeta que muestra la
+  plantilla actual, cuántas cuentas base tiene y el botón «Cargar plan
+  completo SCVS» con confirmación en plan simplificado). La página de Plan de
+  cuentas muestra el badge «Plan simplificado · N cuentas base» o «Catálogo
+  SCVS completo · N cuentas base»; `PlanCuentasCliente` recibe `planActual`
+  y adapta textos/badges («Cuenta base» vs «Catálogo SCVS», stats «de la
+  plantilla simplificada» vs «del catálogo SCVS completo»).
+- **Seed demo:** las empresas nuevas usan el default SIMPLIFICADO → 81 cuentas
+  base, 13 parámetros, 9 retenciones y 10 comprobantes SRI cada una (log:
+  `162 cuentas contables, 26 cuentas por defecto`). Los conteos de ventas,
+  compras, gastos y comprobantes no cambian.
+
+### 4. Archivos creados / modificados
+
+- **Nuevos:** `lib/plan-simplificado.ts`, `components/plantilla-cuentas.tsx`,
+  `prisma/migrations/20261222225706_plan_simplificado/migration.sql`.
+- **Modificados:** `prisma/schema.prisma`, `prisma/crear-usuario.ts`,
+  `prisma/provisionar-plan-cuentas.ts`, `lib/catalogo-cuentas.ts`,
+  `lib/auth.ts`, `app/actions/comprobantes-sri.ts`,
+  `app/actions/cuentas-contables.ts`, `components/acciones-comprobante-sri.tsx`,
+  `components/plan-cuentas.tsx`,
+  `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`,
+  `app/(app)/empresa/[empresa]/contabilidad/cuentas-contables/page.tsx`,
+  documentación.
+
+### 5. Verificación
+
+- `npx prisma validate` y migración `plan_simplificado` aplicada con
+  `prisma migrate deploy` + `prisma generate`.
+- Reset + seed: 2 empresas con plan SIMPLIFICADO, 81 cuentas base cada una
+  (162 en total), 13 parámetros, 9 tipos de retención, 10 comprobantes SRI,
+  309 ventas, 254 compras, 96 gastos.
+- **`plan-e2e.mjs`** (log `plan-e2e.log`): **32 comprobaciones ✓, `TODO OK`,
+  0 errores de consola**: badge/tarjeta de plan simplificado (81 cuentas),
+  cuentas clave y `510113`/gastos presentes, 13 parámetros, subcuenta propia
+  bajo 10101 creada por UI (código 1010101) sin salir del plan simplificado,
+  ampliación a SCVS completo con confirmación (447 cuentas totales = 446 base
+  + 1 propia, 446 mostradas en badge), sin duplicar 10101, cuentas propias
+  conservan nombre e id, parámetros CLIENTES/CAJA conservan su `cuentaId`,
+  siguen 13 parámetros configurados.
+- **CLI `--plan COMPLETO_SCVS`:** empresa temporal creada con 445 cuentas, 13
+  parámetros, 9 tipos de retención; eliminada al terminar.
+- **`r4-e2e.mjs`** (log `r4-e2e.log`): **116 comprobaciones ✓, `TODO OK`, 0
+  errores de consola** (incluye el nuevo flujo de revisar/ajustar borrador y
+  todo el flujo R4 sobre el plan simplificado).
+- **`r2-e2e.mjs`**: **109 ✓**; **`nucleo-e2e.mjs`**: **135 ✓** (`TODO OK`,
+  0 errores de consola), ambos tras reset + seed con el plan simplificado.
+- `npx tsc --noEmit`, `npm run lint` y `npm run build` OK.
+- Nota de entorno: la verificación final de las suites se hizo contra el build
+  de producción con `next start -p 3055` porque el servidor de desarrollo
+  (Turbopack) quedó intermitentemente lento tras borrar `node_modules/.next`
+  (respuestas de RSC de 10–20 s que hacían vencer timeouts de 15–20 s de los
+  e2e y un aviso transitorio de hidratación); con `next start` todas las
+  suites pasaron rápidas y sin errores de consola. Al terminar se dejó
+  nuevamente `next dev -p 3055` (y el estado limpio tras reset + seed).
+
+### 6. Estado limpio final de la base demo
+
+- Empresa 3 y 4: plan **SIMPLIFICADO** con 81 cuentas base, 13 cuentas por
+  defecto, 9 tipos de retención base, 10 comprobantes SRI demo cada una (fase
+  RECIBIDO, sin XML), 309 ventas, 254 compras, 96 gastos; **sin asientos ni
+  centros de costo** (se generan desde «Generar diarios» o al contabilizar).
+- Para probar el flujo completo: entrar como `contadora@demo.ec / demo1234`,
+  empresa 4, revisar Plan de cuentas (plantilla simplificada + botón de
+  ampliación), Comprobantes SRI (los 10 demo), procesar/revisar/contabilizar,
+  o usar «Generar diarios».
+
+### 7. Preguntas abiertas
+
+- **R1:** ¿RIMPE usa el mismo plan simplificado? ¿La plantilla completa debe
+  quedar como opción o solo como ampliación? ¿Exportación formato Super?
+- **R2:** validar los códigos/porcentajes base cargados y si la retención de
+  IVA depende del tipo de contribuyente del proveedor.
+- **R3:** ¿la ventana «Ver» debe permitir imprimir/exportar a PDF?
+- **R4:** confirmar que el «Sí» de la respuesta 4 implica certificado `.p12`
+  disponible y coordinar archivo, clave, RUC y ambiente para la descarga SOAP
+  (Fase 6); confirmar si «Emitidos» son propios o consultados y si las notas
+  de crédito deben crear asiento de reverso (implementado) o modificar el
+  documento original; ¿los anulados bloquean cambios en documentos vinculados?
+
+### 8. Próximo paso
+
+**Fase 1.1–1.2** (parámetros de la empresa y usuarios) para completar la
+administración desde la UI; en paralelo, resto de Fase 3 (comprobante de
+retención como documento contable propio, ATS XML, formularios 103/104,
+anulados con motivo). La descarga automática SOAP del SRI (Fase 6) se
+implementa cuando se coordine el certificado `.p12` y credenciales. Actualizar
+`docs/` en cada avance.
+
+---
+
+## 2026-12-22 — Sesión 8: Fase 1.1–1.2 — Parámetros de la empresa, usuarios y alta de empresas
+
+### 1. Decisiones tomadas
+
+- **Modelo y migración `20261222234630_parametros_usuarios`:**
+  - `Empresa`: `obligadoContabilidad`, `contribuyenteEspecial` y
+    `agenteRetencion` (booleanos, default false).
+  - `Membresia.activo` (boolean, default true): permite activar/desactivar el
+    acceso de un usuario a una empresa sin borrar al usuario ni afectar sus
+    otras empresas. `getUsuarioActual` filtra `membresias { where: { activo:
+    true } }` y `irAlInicio` del login busca membresías activas.
+- **Parámetros de la empresa (`parametros-empresa`, solo contador):**
+  - Página con formulario controlado (`components/parametros-empresa.tsx`):
+    datos generales (RUC bloqueado, régimen GENERAL/RIMPE, razón social,
+    nombre comercial), contacto y logo (correo validado, teléfono, dirección,
+    URL http/https opcional) y datos tributarios (obligado a llevar
+    contabilidad, contribuyente especial, agente de retención).
+  - Acción `actualizarParametrosEmpresaAction` (`app/actions/empresa.ts`) con
+    Zod + `requireEmpresa` (solo contador); revalida layout de la empresa y
+    `/empresas`; errores con `role="alert"` y éxito con `role="status"`.
+  - Tarjeta lateral de resumen: plantilla y cuentas base/propias, cuentas por
+    defecto configuradas (de 14), tipos de retención activos, comprobantes SRI
+    en bandeja y centros de costo, con enlaces.
+- **Usuarios (`usuarios`, solo contador):**
+  - Página con listado de membresías de la empresa (nombre con badge «Tú» y
+    aviso «Cuenta desactivada» si `Usuario.activo = false`, correo,
+    identificación, rol, acceso, acciones) y resumen de conteos.
+  - Acción `invitarUsuarioAction`: si el correo no existe crea `Usuario`
+    (clave bcrypt, mínimo 8) + `Membresia`; si ya existe **solo vincula** una
+    membresía nueva sin modificar nombre, identificación ni clave del usuario
+    (evita que un contador de otra empresa cambie contraseñas ajenas).
+    Valida duplicados de correo/identificación, usuario ya vinculado, clave
+    corta y cuenta existente desactivada.
+  - Acciones `cambiarRolMiembroAction`, `cambiarEstadoMiembroAction` y
+    `eliminarMiembroAction` con guardas: no se puede cambiar el propio rol,
+    desactivar el propio acceso ni quitarse a sí mismo; siempre debe quedar al
+    menos un contador activo en la empresa. Quitar un miembro borra solo la
+    membresía (no el usuario).
+  - Modal de invitación controlado con mensaje de éxito y errores.
+- **Empresas (`/empresas`):**
+  - Botón «Nueva empresa» + modal (`components/nueva-empresa.tsx`) visible para
+    usuarios con membresía CONTADOR o usuarios nuevos sin membresías (un
+    CLIENTE no lo ve). Campos: RUC (13 dígitos, único), razón social, nombre
+    comercial, régimen y plantilla de plan de cuentas (Simplificado 81 / SCVS
+    completo 445).
+  - Acción `crearEmpresaAction` (`app/actions/empresa.ts`): en una transacción
+    crea la empresa, ejecuta `provisionarPlanCuentas(id, tx)` (plan, 13
+    cuentas por defecto, 9 retenciones) y crea la membresía CONTADOR del
+    usuario; redirige al dashboard de la empresa nueva. Valida RUC duplicado
+    (P2002) y datos. Tarjetas de `/empresas` muestran también la plantilla del
+    plan.
+- **Seed demo:** se activan `obligadoContabilidad` y `agenteRetencion` en las
+  empresas demo y se normalizan los correos demo a slugs ASCII (sin tildes,
+  p. ej. `contacto@pacifico.com.ec`) para que sean válidos en formularios
+  `type="email"`. No cambian los conteos demo.
+- **`crear-usuario.ts`:** al reactivar/crear membresía por CLI se fuerza
+  `activo: true`.
+
+### 2. Archivos creados / modificados
+
+- **Nuevos:** `app/actions/empresa.ts`, `app/actions/usuarios.ts`,
+  `components/parametros-empresa.tsx`, `components/usuarios-empresa.tsx`,
+  `components/nueva-empresa.tsx`,
+  `app/(app)/empresa/[empresa]/parametros-empresa/page.tsx`,
+  `app/(app)/empresa/[empresa]/usuarios/page.tsx`,
+  `prisma/migrations/20261222234630_parametros_usuarios/migration.sql`.
+- **Modificados:** `prisma/schema.prisma`, `prisma/seed.ts`,
+  `prisma/crear-usuario.ts`, `lib/auth.ts`, `app/actions/auth.ts`,
+  `app/(app)/empresas/page.tsx`, documentación.
+
+### 3. Verificación
+
+- `npx tsc --noEmit`, `npm run lint` y `npm run build` OK.
+- **E2E Fase 1** (`fase1-e2e.mjs`, log `fase1-e2e.log`): **67 comprobaciones ✓,
+  `✅ TODO OK`, 0 errores de consola.** Cubre:
+  - Parámetros empresa 4: valores precargados (razón social, RUC bloqueado,
+    régimen, flags de seed), resumen de configuración (81 cuentas
+    simplificadas, 13/14 cuentas por defecto, 9 retenciones, 10 comprobantes),
+    validación de URL de logo inválida conservando el campo controlado y sin
+    cambiar la DB, guardado válido (nombre comercial, correo, teléfono,
+    dirección, logo, contribuyente especial) y persistencia tras recargar;
+    cliente recibe 404 en `/parametros-empresa` y `/usuarios`.
+  - Usuarios: listado inicial (1 contadora con badge «Tú» y controles propios
+    deshabilitados); invitar usuario nuevo CLIENTE con clave bcrypt (login real
+    del nuevo usuario, entra a empresa 4 en solo lectura sin menú de contador y
+    recibe 404 en `/usuarios`); invitar usuario existente `cliente@demo.ec`
+    por correo conservando id y `claveHash` y agregando membresía en empresa 4
+    sin tocar la de empresa 3; validaciones de duplicado en empresa, clave
+    corta e identificación repetida; cambio de rol CONTADOR→CLIENTE; desactivar
+    acceso (el usuario ya no ve la empresa al iniciar sesión y no puede crear
+    empresa), reactivar; quitar miembro (se elimina la membresía, no el
+    usuario).
+  - Empresas: alta con plan simplificado (RIMPE, 81 cuentas, 13 parámetros, 9
+    retenciones, contadora CONTADOR activa) y redirección al dashboard;
+    parámetros y usuarios de la empresa nueva; RUC duplicado rechazado; alta
+    con plan SCVS completo (445 cuentas, 13 parámetros, 9 retenciones); el
+    cliente demo no ve el botón «Nueva empresa».
+- **Regresiones** tras reset + seed sobre el build de producción (`next start`):
+  plan simplificado 32 ✓, R4 116 ✓, R2 109 ✓, núcleo contable 135 ✓ (todas
+  `✅ TODO OK`, 0 errores de consola).
+- **Problema encontrado:** los correos demo generados por el seed tenían tildes
+  (`contacto@pacífico.com.ec`), lo que hacía que `<input type="email">`
+  bloqueara el envío del formulario de Parámetros antes de llegar al servidor.
+  Se normalizaron los correos demo a ASCII en `prisma/seed.ts` (`slugCorreo`) y
+  se ajustó la prueba para validar la URL del logo (campo de texto) en lugar
+  del correo (validación nativa del navegador).
+
+### 4. Estado limpio final de la base demo
+
+- Reset + seed: empresas 3 y 4 con plan **SIMPLIFICADO** (81 cuentas base), 13
+  cuentas por defecto, 9 tipos de retención, 10 comprobantes SRI demo cada una,
+  `obligadoContabilidad` y `agenteRetencion` activos, correos demo sin tildes;
+  309 ventas, 254 compras, 96 gastos; sin asientos ni centros de costo.
+- Para probar: contadora `contadora@demo.ec / demo1234` (empresa 4) →
+  Parámetros, Usuarios y `/empresas` → Nueva empresa; cliente
+  `cliente@demo.ec / demo1234` (empresa 3) no ve Administración ni puede crear
+  empresas.
+
+### 5. Preguntas abiertas
+
+- **R1:** ¿RIMPE usa el mismo plan simplificado? ¿La plantilla completa debe
+  quedar como opción o solo como ampliación? ¿Exportación formato Super?
+- **R2:** validar códigos/porcentajes base y si la retención de IVA depende del
+  tipo de contribuyente del proveedor.
+- **R3:** ¿imprimir/exportar a PDF desde «Ver»?
+- **R4:** coordinar certificado `.p12`, clave, RUC y ambiente para la descarga
+  SOAP automática (Fase 6); confirmar «Emitidos» y si las notas de crédito
+  deben crear reverso o modificar el documento original.
+- **Administración:** ¿invitación por correo electrónico real? ¿recuperación de
+  contraseña? ¿permitir que un contador edite nombres/correo de usuarios ya
+  vinculados?
+
+### 6. Próximo paso
+
+Resto de Fase 3: comprobante de retención como documento contable propio
+(emitido/recibido) y su asiento, ATS XML, formularios 103/104 y anulados con
+motivo; descarga automática SOAP del SRI (Fase 6) cuando se coordine el
+certificado; luego resto de Fase 2 (asiento de cierre, índices financieros) e
+informes (balances, libros, listados) en Fase 4. Actualizar `docs/` en cada
+avance.

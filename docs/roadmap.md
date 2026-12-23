@@ -20,6 +20,41 @@ de qué hace cada módulo está en [`modulos.md`](./modulos.md).
 > Gastos), asiento manual con anulación, ventana «Ver» con el comprobante y su
 > asiento real, y «Asientos mayorizados» real en el dashboard. Con esto quedan
 > cerrados los criterios de aceptación de R1 y R3. Ver [`bitacora.md`](./bitacora.md).
+>
+> **R2 implementado el 22-12-2026 (Fase 3.1):** catálogo configurable de tipos
+> de retención (9 tipos base SRI + CRUD, vigencias y estado), cálculo
+> automático en Ventas y Compras con porcentaje aplicado guardado en cada
+> documento, y reportes de retención de ventas/compras que reconcilian con los
+> valores guardados. Ver [`bitacora.md`](./bitacora.md) sesión 5 y
+> [`requerimientos-cliente.md`](./requerimientos-cliente.md) R2.
+>
+> **R4 (base) implementado el 22-12-2026 (Fase 3.3):** bandeja de comprobantes
+> electrónicos «Comprobantes SRI» con modelo `ComprobanteSri`, importación
+> XML/CSV (clasificación recibido/emitido por RUC, deduplicación y reporte de
+> errores), filtros por vista/tipo/estado SRI/fase, flujo Recibido → Procesado
+> (crea/vincula Compra/Venta con retenciones R2) → Contabilizado (asiento en la
+> misma transacción), notas de crédito como asiento de reverso, anulados
+> bloqueados y ventana «Ver» con el asiento. La descarga automática SOAP del
+> SRI queda para la Fase 6. Ver [`bitacora.md`](./bitacora.md) sesión 6.
+>
+> **Ajustes por respuestas de L. Almeida (22-12-2026, sesión 7):**
+> (1) el plan de cuentas por defecto pasa a ser **simplificado** (81 cuentas
+> base derivadas del SCVS, editables; el catálogo SCVS completo de 445 queda
+> como opción ampliable desde la UI o por CLI `--plan COMPLETO_SCVS`);
+> (2) las retenciones precargadas y configurables ya cumplían R2;
+> (3) «Ver» con comprobante y asiento ya estaba;
+> (4) se confirma que tienen certificado `.p12`: la descarga SOAP queda para
+> Fase 6 a la espera de coordinar archivo/clave/ambiente;
+> (5) se agrega el modal **Revisar y contabilizar** para ajustar el borrador
+> de Compra/Venta cuando ya está listo para contabilizar. Ver
+> [`bitacora.md`](./bitacora.md) sesión 7.
+>
+> **Fase 1.1–1.2 implementada el 22-12-2026 (sesión 8):** parámetros de la
+> empresa (datos generales, contacto/logo y flags tributarios, solo contador),
+> gestión de usuarios de la empresa (listado, invitar/crear o vincular por
+> correo, cambiar rol, activar/desactivar acceso, quitar miembro) y alta de
+> empresas desde `/empresas` con provisioning transaccional. Ver
+> [`bitacora.md`](./bitacora.md) sesión 8.
 
 ## Fase 0 — Puesta en marcha ✅ (2026-12-22)
 
@@ -28,27 +63,35 @@ de qué hace cada módulo está en [`modulos.md`](./modulos.md).
 - Documentación base creada (`docs/`).
 - Ver [`bitacora.md`](./bitacora.md).
 
-## Fase 1 — Administración (base para contabilidad)
+## Fase 1 — Administración ✅ (2026-12-22, sesión 8)
 
 **Objetivo:** que el contador pueda configurar su empresa sin tocar la base.
 
-1. **Parámetros de la empresa** (`parametros-empresa`):
-   - Modelo: ampliar `Empresa` con datos tributarios (obligado a llevar
-     contabilidad, contribuyente especial, agente de retención, logo).
-   - Página de edición (solo contador) con Zod + server action.
-   - Nota: el **mapeo de cuentas por defecto** ya quedó implementado en
-     `ParametroCuenta` y se configura desde Contabilidad → Plan de cuentas →
-     pestaña «Cuentas por defecto» (R1).
-2. **Usuarios** (`usuarios`):
-   - Listado de usuarios y membresías de la empresa, invitar/crear usuario
-     `CLIENTE` o `CONTADOR`, activar/desactivar, cambiar rol.
-   - Reutilizar la lógica de `prisma/crear-usuario.ts` (hash bcrypt, upsert de
-     membresía).
-3. **Empresas** (`/empresas`):
-   - Alta de empresa desde la UI y edición de datos básicos.
+1. **Parámetros de la empresa** (`parametros-empresa`) ✅:
+   - `Empresa` ampliada con `obligadoContabilidad`, `contribuyenteEspecial` y
+     `agenteRetencion` (migración `20261222234630_parametros_usuarios`), además
+     de razón social, nombre comercial, régimen, contacto y logo.
+   - Página y formulario controlado (solo contador, 404 al cliente) con Zod +
+     server action `actualizarParametrosEmpresaAction`, validaciones (correo,
+     URL de logo) y resumen de configuración contable con enlaces.
+2. **Usuarios** (`usuarios`) ✅:
+   - `Membresia.activo` + listado de miembros de la empresa, invitación/alta de
+     usuario nuevo (bcrypt, mínimo 8) o vinculación de usuario existente por
+     correo sin cambiarle la clave, cambio de rol, activar/desactivar acceso y
+     quitar de la empresa; guardas para no cambiarse a sí mismo ni dejar la
+     empresa sin contador activo.
+3. **Empresas** (`/empresas`) ✅:
+   - Alta desde la UI (modal «Nueva empresa») con RUC único, razón social,
+     nombre comercial, régimen y plantilla de plan de cuentas; provisioning
+     transaccional del plan (81 o 445), 13 cuentas por defecto, 9 tipos de
+     retención y membresía CONTADOR; redirige al dashboard. Edición de datos
+     básicos en Parámetros. La CLI `prisma/crear-usuario.ts` sigue disponible
+     para producción (`--plan SIMPLIFICADO|COMPLETO_SCVS`).
 
-**Criterio de terminado:** un contador nuevo puede crear su empresa, editar sus
-parámetros y dar acceso de solo lectura a su cliente sin usar la CLI.
+**Criterio de terminado — cumplido (22-12-2026):** un contador nuevo puede
+crear su empresa, editar sus parámetros y dar acceso de solo lectura a su
+cliente (y luego desactivarlo) sin usar la CLI. Verificado con
+`fase1-e2e.mjs` (67 ✓, 0 errores de consola) y el resto de regresiones.
 
 ## Fase 2 — Núcleo contable (2.1–2.4 ✅ · 2.5–2.6 pendientes)
 
@@ -56,7 +99,16 @@ parámetros y dar acceso de solo lectura a su cliente sin usar la CLI.
 reales y que existan libros y saldos.
 
 1. **Plan de cuentas** (`contabilidad/cuentas-contables`) — **R1** ✅
-   **Implementado el 22-12-2026**:
+   **Implementado el 22-12-2026; plan simplificado por defecto desde el
+   22-12-2026 (sesión 7)**:
+   - Plantilla **simplificada** por defecto (`lib/plan-simplificado.ts`, 81
+     cuentas base derivadas del SCVS, incluye las 13 cuentas por defecto, las
+     cuentas de gasto del generador y `510113 COSTO DE VENTAS`), editable con
+     subcuentas propias. El catálogo SCVS completo (445) es opcional: botón
+     «Cargar plan completo SCVS» en la página (agrega solo las faltantes, sin
+     tocar cuentas propias/parámetros) o `prisma/crear-usuario.ts --plan
+     COMPLETO_SCVS`. Campo `Empresa.planCuentas` (migración
+     `20261222225706_plan_simplificado`).
    - Catálogo base **oficial completo de la Superintendencia de Compañías
      (SCVS, NIIF)** en `lib/catalogo-scvs.ts`: 445 cuentas reales (se
      excluyeron 10 filas de relleno `ELIMINADO` del PDF oficial), 33 raíces,
@@ -162,34 +214,73 @@ cuadrados). Queda pendiente el balance de comprobación como informe (Fase 4).
 **Objetivo:** cumplir con las obligaciones tributarias desde los datos ya
 registrados y automatizar la carga de comprobantes electrónicos.
 
-1. **Porcentajes de retención** (`contabilidad/retenciones`) — **R2**:
-   - Catálogo configurable (solo contador) de tipos de retención: código,
-     descripción, impuesto (`RENTA` / `IVA`), porcentaje, vigencia
-     desde/hasta, activo.
-   - Valores iniciales precargados según la tabla del SRI (bienes, servicios,
-     honorarios, arrendamiento; IVA 10/20/30/70/100 % según contribuyente).
-   - Cálculo automático en Compras y Ventas (base × porcentaje) guardando el
-     porcentaje aplicado en cada documento.
+1. **Porcentajes de retención** (`contabilidad/retenciones`) — **R2** ✅
+   **Implementado el 22-12-2026**:
+   - Modelo `TipoRetencion` (migración `20261222213557_retenciones`) con
+     código, descripción, impuesto (`RENTA` / `IVA`), porcentaje Decimal(5,2),
+     vigencia desde/hasta, activo y `esBase`; único `[empresaId, codigo]`.
+   - Provisión idempotente de **9 tipos base** referenciales del SRI
+     (`lib/catalogo-retenciones.ts`): renta 303 Honorarios 10 %, 304 Servicios
+     2 %, 307 Bienes 1 %, 309 Arrendamiento inmuebles 10 %; IVA 721/723/725/
+     727/729 con 10/20/30/70/100 %. Se ejecuta al crear empresas y con
+     `npm run db:retenciones` (o `db:plan-cuentas`) para las existentes.
+   - CRUD en `app/actions/retenciones.ts` + pantalla
+     `contabilidad/retenciones` (`components/tipos-retencion.tsx`): crear,
+     editar, activar/desactivar, eliminar; base no eliminable, usado no
+     eliminable, impuesto bloqueado si tiene usos, código único por empresa.
+   - `FormVenta` y `FormCompra` con selectores de tipo de retención de renta
+     (base subtotal) y de IVA (base IVA), cálculo automático `base × %`
+     editable, validación de pertenencia/impuesto/estado/vigencia en servidor
+     y snapshot de `retRentaTipoId`/`retIvaTipoId` + `retRentaPct`/`retIvaPct`
+     en `Venta` y `Compra` (los documentos históricos no cambian si se edita
+     el catálogo).
+   - Reportes de retenciones de ventas y compras (`components/reporte-retenciones.tsx`)
+     en las pestañas de Retenciones y en `informes/retenciones-ventas` /
+     `informes/retenciones-compras`: tarjetas, filtros por texto y fechas,
+     resumen por tipo y detalle; totales calculados sobre los valores guardados.
+   - Verificación: e2e R2 109 checks ✓, regresión 135 checks ✓, `tsc`, `lint`
+     y `build` OK. Ver [`bitacora.md`](./bitacora.md) sesión 5.
 2. **Retenciones** (`contabilidad/retenciones`):
    - Modelos de comprobante de retención (emitidas a proveedores y recibidas
      de clientes), con numeración y estado.
    - Generar retención desde una compra/venta y su asiento contable.
-   - Reportes de retenciones (ventas y compras).
-3. **Bandeja de Comprobantes SRI** (`comprobantes-sri`, nuevo) — **R4**:
-   - Modelo del comprobante electrónico: clave de acceso, tipo (factura, nota
-     de crédito, nota de débito, retención, guía, liquidación, nota de venta),
-     número, fecha, emisor/receptor, base, IVA, total, estado SRI
-     (autorizado / **anulado** / **nota de crédito**), XML y fase interna
+   - Reportes de retenciones (ventas y compras) ✅ **ya implementados con R2**
+     (pantalla de Retenciones + informes de ventas/compras).
+3. **Bandeja de Comprobantes SRI** (`comprobantes-sri`, nuevo) — **R4** ✅
+   **Base implementada el 22-12-2026** (falta descarga automática SOAP, Fase 6):
+   - Modelo `ComprobanteSri` (migración `20261222220904_comprobantes_sri`):
+     clave de acceso única por empresa, tipo (factura, nota de crédito, nota de
+     débito, retención, guía, liquidación, nota de venta), número, fecha,
+     emisor/receptor, base, IVA, total, enum `EstadoSri` (autorizado /
+     **anulado** / no autorizado), XML original, `documentoRelacionado`,
+     `compraId`/`ventaId` y fase interna
      (`RECIBIDO` → `PROCESADO` → `CONTABILIZADO`).
-   - Ventana con pestañas/filtros: recibidos y emitidos, por tipo, por estado
-     del SRI y por fase.
-   - **Recibido:** carga desde XML/CSV descargados del SRI (primera etapa) y
-     luego descarga automática por web services SOAP del SRI (Fase 6).
-   - **Procesado:** validación, identificación de proveedor/cliente, creación o
-     vínculo con la Compra/Venta, cálculo de retenciones.
-   - **Contabilizado:** genera el asiento y queda bloqueado/consultable con
-     «Ver». Anulados no se contabilizan; notas de crédito ajustan/revierten el
-     documento original.
+   - Pantalla `comprobantes-sri` (nueva entrada de menú; contador y cliente en
+     solo lectura): tarjetas por fase, pestañas Recibidos/Emitidos/Todos con
+     contadores, filtros por texto, tipo, estado SRI y fase; tabla con badges de
+     estado SRI, «Nota de crédito», fase y documento vinculado; icono «Ver».
+   - **Recibido:** importación de XML/CSV del SRI (`lib/sri-xml.ts`,
+     `components/importar-comprobantes-sri.tsx`): clasifica recibido/emitido
+     por RUC, omite duplicados y reporta errores por archivo/fila; XML pegado.
+     Incluye seed demo con 10 comprobantes por empresa. La descarga automática
+     por web services SOAP del SRI queda para la Fase 6.
+   - **Procesado:** modal con identificación/creación automática del
+     proveedor/cliente por RUC, forma de pago, tipo de ingreso/sustento/
+     deducible y retenciones R2 con cálculo automático editable; crea o vincula
+     la Compra/Venta en estado Pendiente. Guías y comprobantes de retención se
+     archivan como procesados sin asiento.
+   - **Revisar y contabilizar (sesión 7):** el contador puede ajustar el
+     borrador cuando ya está para contabilizar (tercero, subtotal, IVA,
+     retenciones, forma de pago, sustento/deducible, tipo de ingreso) con
+     «Guardar ajustes» o «Guardar y contabilizar» en una transacción; los datos
+     del comprobante SRI original no cambian.
+   - **Contabilizado:** contabiliza la Compra/Venta y genera el asiento en la
+     misma transacción (rollback si falla); queda bloqueado y consultable con
+     «Ver». Volver a Recibido revierte/elimina el documento pendiente creado;
+     Anular y Reactivar gestionan el estado SRI. Las notas de crédito se
+     procesan como Compra/Venta `NOTA_CREDITO` con asiento invertido (reverso).
+   - Verificación: e2e R4 116 checks ✓, plan simplificado 32 checks ✓;
+     regresiones R2 109 ✓ y núcleo 135 ✓.
 4. **ATS** (`contabilidad/anexo-transaccional`): generar el XML del Anexo
    Transaccional Simplificado del periodo (compras, ventas, retenciones y
    anulados) con validación de estructura.
@@ -211,8 +302,8 @@ anulados/notas de crédito se reflejan correctamente.
 - Informes que solo dependen de datos existentes (se pueden adelantar):
   `listado-facturacion`, `listado-compras`, `gastos-deducibles`.
 - Informes contables: `balances` (balance general y estado de resultados),
-  `evolucion-patrimonio`, `libros-diarios`, `retenciones-ventas`,
-  `retenciones-compras`.
+  `evolucion-patrimonio`, `libros-diarios`. (`retenciones-ventas` y
+  `retenciones-compras` ✅ ya quedaron implementados con R2.)
 - Exportación a Excel/PDF, filtros por periodo y RIDE.
 
 ## Fase 5 — Nómina
@@ -246,18 +337,23 @@ anulados/notas de crédito se reflejan correctamente.
 
 ## Siguiente paso inmediato recomendado
 
-**R1, R3 y el núcleo contable Fase 2.2–2.4 ya están implementados** (plan de
-cuentas SCVS + cuentas por defecto, centros de costo, libro diario/mayor,
-generador de diarios conectado a documentos, asiento manual y ventana «Ver»).
-El orden recomendado a partir de aquí:
+**R1, R2, R3, R4 (base), Fase 1.1–1.2 y el núcleo contable Fase 2.2–2.4 ya
+están implementados** (plan de cuentas simplificado/SCVS ampliable, porcentajes
+de retención + cálculo en ventas/compras + reportes, bandeja de comprobantes SRI
+con flujo de 3 fases y ajuste previo a contabilizar, parámetros de la empresa,
+usuarios y alta de empresas desde la UI, centros de costo, libro diario/mayor,
+generador de diarios, asiento manual y ventana «Ver»). El orden recomendado a
+partir de aquí:
 
-1. **R2 — Porcentajes de retención** (catálogo configurable + cálculo
-   automático en compras y ventas).
-2. **R4 — Bandeja de Comprobantes SRI** (modelo + ventana + flujo de 3 fases;
-   importación XML primero, descarga automática SOAP con la Fase 6).
-3. **Fase 1.1 y 1.2** (Parámetros de la empresa y Usuarios) en paralelo cuando
-   se necesite para la demo comercial.
-4. **Resto de Fase 2**: asiento de cierre e índices financieros; luego informes
-   (balances, libros, listados) en Fase 4.
+1. **Resto de Fase 3**: comprobante de retención como documento
+   (emitido/recibido) y su asiento, ATS XML, formularios 103/104 y anulados con
+   motivo. Confirmar con L. Almeida si RIMPE usa el mismo plan simplificado y
+   validar los códigos/porcentajes base de retención.
+2. **Descarga automática SOAP del SRI** con certificado `.p12` (Fase 6):
+   L. Almeida confirmó que tienen certificado; coordinar archivo `.p12`, clave,
+   RUC y ambiente (pruebas/producción) para implementarla.
+3. **Resto de Fase 2**: asiento de cierre e índices financieros; luego informes
+   (balances, libros, listados) en Fase 4; extras de administración (invitación
+   por correo, recuperación de clave, auditoría).
 
 Cada avance se registra en `bitacora.md` y se actualiza `modulos.md`.

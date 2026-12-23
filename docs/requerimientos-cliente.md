@@ -4,20 +4,34 @@ Fuente: mensajes de **L. Almeida** (WhatsApp, 22-12-2026). Estos requerimientos
 priorizan y amplían el roadmap.
 
 **Estado (22-12-2026):** **R1** (plan de cuentas SCVS + configuración de
-cuentas) y **R3** (icono «Ver» + detalle del comprobante y su asiento) están
-**implementados**, y el **núcleo contable** (Fase 2.2–2.4: centros de costo,
-libro diario/mayor, generador de diarios y asiento manual) quedó operativo — ver
-el detalle en cada sección y en [`bitacora.md`](./bitacora.md). **R2 y R4**
-siguen pendientes de implementar y conservan sus preguntas abiertas.
+cuentas), **R2** (porcentajes de retención configurables + cálculo automático
+en ventas/compras + reportes), **R3** (icono «Ver» + detalle del comprobante y
+su asiento) y **R4** (bandeja de comprobantes del SRI con importación XML/CSV y
+flujo Recibido → Procesado → Contabilizado) están **implementados**, y el
+**núcleo contable** (Fase 2.2–2.4: centros de costo, libro diario/mayor,
+generador de diarios y asiento manual) quedó operativo — ver el detalle en cada
+sección y en [`bitacora.md`](./bitacora.md). La descarga automática SOAP del
+SRI (Fase 6, con certificado `.p12`) sigue pendiente y conserva sus preguntas
+abiertas.
 
 ## Resumen
 
 | # | Requerimiento | Módulo(s) donde impacta | Fase del roadmap | Estado |
 |---|---|---|---|---|
 | R1 | Plan de cuentas en base a la Superintendencia de Compañías + configurar cuentas | Contabilidad → Plan de cuentas · Administración → Parámetros | Fase 2 | ✅ Implementado (22-12-2026) |
-| R2 | Porcentajes de retención configurables | Contabilidad → Retenciones · Compras / Ventas | Fase 3 | 📝 Pendiente |
+| R2 | Porcentajes de retención configurables | Contabilidad → Retenciones · Compras / Ventas | Fase 3 | ✅ Implementado (22-12-2026) |
 | R3 | Icono «Ver» en documentos contabilizados para confirmar el registro | Ventas, Compras, Gastos · Libro diario | Fase 2 (rápido) | ✅ Implementado (22-12-2026) |
-| R4 | Ventana de comprobantes recibidos y emitidos desde el SRI, por tipo, con estados (Anulado / Nota de Crédito) y flujo Recibido → Procesado → Contabilizado | Nuevo módulo «Comprobantes SRI» | Fases 2–3 (base) y 6 (integración SRI) | 📝 Pendiente |
+| R4 | Ventana de comprobantes recibidos y emitidos desde el SRI, por tipo, con estados (Anulado / Nota de Crédito) y flujo Recibido → Procesado → Contabilizado | Nuevo módulo «Comprobantes SRI» | Fases 2–3 (base) y 6 (integración SRI) | ✅ Base implementada (22-12-2026); SOAP automático pendiente (Fase 6) |
+
+### Respuestas de L. Almeida (22-12-2026) y qué se hizo
+
+| Pregunta | Respuesta | Decisión / implementación |
+|---|---|---|
+| 1. ¿Catálogo completo SCVS (NIIF) o simplificado? ¿RIMPE usa otro? | «Simplificado para que se pueda modificar o agregar cuentas» | **Plan simplificado** por defecto (81 cuentas base derivadas del SCVS, incluidas las 13 cuentas por defecto y las cuentas de gasto del generador; editable, con subcuentas propias). El **catálogo SCVS completo (445 cuentas)** queda como plantilla opcional: se puede cargar desde el Plan de cuentas con «Cargar plan completo SCVS» (agrega solo las que faltan, conserva cuentas propias/configuración) o al crear empresa con `--plan COMPLETO_SCVS`. **Pendiente confirmar** si RIMPE usa el mismo plan simplificado. |
+| 2. ¿Porcentajes precargados y editables o totalmente configurables? ¿Vigencia por año? | «Precargados y configurables para crear nuevos por cambios tributarios» | **Ya cumplía R2**: 9 tipos base precargados, editables y desactivables, con vigencia desde/hasta y creación de tipos propios. Sin cambios de fondo; validar con ella los códigos/porcentajes base. |
+| 3. ¿El «Ver» muestra solo el comprobante o también el asiento? | «Comprobante y Asiento» | **Ya implementado (R3/R4)**: la ventana «Ver» muestra comprobante, montos, retenciones y el asiento contable con badge «Cuadra». Sin cambios. |
+| 4. ¿Descarga automática desde el SRI o XML/CSV primero? ¿Tienen certificado `.p12`? | «Sí» | Se interpreta que **sí tienen certificado `.p12`** (o que quieren la descarga automática). La bandeja ya carga XML/CSV; la **descarga SOAP automática queda en Fase 6** a la espera de coordinar `.p12`, clave, RUC y ambiente (pruebas/producción). Confirmar la interpretación con ella. |
+| 5. ¿«Procesado» crea automáticamente la compra/venta o lo revisa el contador? | «Se ajusta cuando ya esté para contabilizar» | Implementado el **ajuste del borrador antes de contabilizar**: en la bandeja, un comprobante PROCESADO tiene «Revisar» (modal *Revisar y contabilizar*) con tercero, subtotal, IVA, retenciones R2, forma de pago, sustento/deducible o tipo de ingreso precargados y editables, y botones **Guardar ajustes** (sigue PROCESADO) o **Guardar y contabilizar** (guardar + asiento en una transacción). El borrador nace al procesar y se ajusta cuando está listo para contabilizar. |
 
 ---
 
@@ -176,9 +190,26 @@ para contabilizar automáticamente).
 Ver detalle del generador en [`modulos.md`](./modulos.md) §6.4 y la jornada de
 verificación en [`bitacora.md`](./bitacora.md).
 
+**Ajuste por respuesta de L. Almeida (22-12-2026): plan simplificado por
+defecto.** Se agregó `Empresa.planCuentas` (enum `SIMPLIFICADO` |
+`COMPLETO_SCVS`, migración `20261222225706_plan_simplificado`) y la plantilla
+`lib/plan-simplificado.ts` con **81 cuentas base** derivadas del catálogo SCVS
+(incluye las 13 cuentas por defecto, las 7 cuentas de gasto del generador y la
+cuenta base `510113 COSTO DE VENTAS`). Empresas nuevas y demo nacen con el plan
+simplificado (editable: renombrar, desactivar, crear subcuentas propias). Desde
+Contabilidad → Plan de cuentas se muestra la plantilla actual y, si es
+simplificada, el botón **«Cargar plan completo SCVS»** amplía al catálogo
+oficial de 445 cuentas agregando solo las faltantes (conserva cuentas propias,
+nombres editados, estados y `ParametroCuenta`); por CLI se elige al crear la
+empresa con `--plan SIMPLIFICADO|COMPLETO_SCVS`. Verificado con `plan-e2e.mjs`
+(32 ✓) y con el generador de asientos sobre el plan simplificado (e2e R4 116 ✓,
+R2 109 ✓, núcleo 135 ✓). **Pendiente confirmar con ella:** si RIMPE usa el mismo
+plan simplificado y si el plan completo debe quedar como opción o solo como
+ampliación.
+
 ---
 
-## R2 — Porcentajes de retención
+## R2 — Porcentajes de retención ✅ (implementado 22-12-2026)
 
 > «Los porcentajes de Retención»
 
@@ -187,41 +218,100 @@ verificación en [`bitacora.md`](./bitacora.md).
 según la tabla del SRI) que alimente el cálculo automático al registrar compras
 y ventas y al emitir comprobantes de retención.
 
-**Alcance propuesto:**
+**Alcance implementado:**
 
-1. **Catálogo de tipos de retención** configurable (solo contador):
-   - Código, descripción, impuesto (`RENTA` / `IVA`), porcentaje, vigencia
-     desde/hasta, activo.
-   - Valores iniciales precargados según la tabla vigente del SRI (por
-     ejemplo, renta: bienes, servicios, honorarios profesionales,
-     arrendamiento; IVA: 10 %, 20 %, 30 %, 70 %, 100 % según el tipo de
-     contribuyente).
-2. **Cálculo automático** de la retención en Compras (retención que emite la
-   empresa al proveedor) y en Ventas (retención que le practican a la
-   empresa), usando base × porcentaje, con opción de editarla.
-3. **Vigencia**: si cambia un porcentaje, los documentos anteriores conservan
-   el porcentaje con el que se registraron.
-4. Base para los **comprobantes de retención** (emitidos/recibidos) y para
-   ATS, 103 y 104.
+1. **Catálogo de tipos de retención** configurable (solo contador) en
+   `contabilidad/retenciones`:
+   - Modelo `TipoRetencion` (migración `20261222213557_retenciones`):
+     `empresaId`, `codigo`, `descripcion`, enum `ImpuestoRetencion`
+     (`RENTA` / `IVA`), `porcentaje` (Decimal 5,2), `vigenciaDesde`,
+     `vigenciaHasta`, `activo`, `esBase`; único `[empresaId, codigo]`.
+   - **9 tipos base precargados por empresa** (valores referenciales de la
+     tabla del SRI, editables): renta `303` Honorarios profesionales 10 %,
+     `304` Servicios 2 %, `307` Adquisición de bienes 1 %, `309`
+     Arrendamiento de bienes inmuebles 10 %; IVA `721` 10 %, `723` 20 %,
+     `725` 30 %, `727` 70 %, `729` 100 %. La provisión es idempotente
+     (`lib/catalogo-retenciones.ts`), se ejecuta al crear empresas (seed /
+     `crear-usuario.ts`) y para empresas existentes con
+     `npm run db:retenciones` (también la corre `db:plan-cuentas`).
+   - CRUD en `app/actions/retenciones.ts` (Zod + `requireEmpresa`, solo
+     `CONTADOR`): crear, editar, activar/desactivar, eliminar; código a
+     mayúsculas y único por empresa (case-insensitive); porcentaje `> 0` y
+     `<= 100`; vigencia `desde <= hasta`; el impuesto no se puede cambiar si
+     el tipo ya se usó en documentos; **los tipos base no se eliminan** (solo
+     editar/desactivar) y un tipo usado tampoco se elimina (se sugiere
+     desactivar).
+   - Pantalla `contabilidad/retenciones` (`components/tipos-retencion.tsx`):
+     pestañas **Catálogo de tipos**, **Retenciones en ventas** y
+     **Retenciones en compras**, con modal de alta/edición, estado, vigencia y
+     contador de usos. El rol `CLIENTE` recibe 404 en la página (es
+     `soloContador`), pero sí puede leer los informes de su empresa.
+2. **Cálculo automático** en Compras y Ventas:
+   - `FormVenta` y `FormCompra` muestran selectores de **tipo de retención de
+     renta** (base = subtotal) y **de IVA** (base = IVA) con los tipos activos
+     de la empresa. Al elegir un tipo se sugiere `base × porcentaje`
+     redondeado a 2 decimales; si cambia la base (subtotal/IVA) la sugerencia
+     se recalcula mientras el monto no se haya editado a mano. El usuario
+     puede **editar el monto**; el resumen muestra porcentajes, retenciones y
+     neto a cobrar/pagar.
+   - El servidor **revalida** el tipo (`lib/catalogo-retenciones.ts`):
+     pertenece a la empresa, corresponde al impuesto, está activo y está
+     vigente a la fecha del comprobante (si no, error claro y no guarda).
+     Guarda en `Venta`/`Compra`: `retRentaTipoId` / `retIvaTipoId` (FK
+     `SetNull`) y la «foto» del porcentaje aplicado `retRentaPct` /
+     `retIvaPct`. Editar o desactivar el tipo después **no altera** los
+     documentos ya registrados.
+3. **Vigencia histórica:** los documentos conservan su porcentaje aplicado
+   aunque el catálogo cambie; la ventana «Ver» (R3) muestra el tipo y el
+   porcentaje (`Retención en la fuente (renta) (303 · 10%)`).
+4. **Reportes de retenciones** (`components/reporte-retenciones.tsx`),
+   disponibles en las pestañas de Retenciones y en `informes/retenciones-ventas`
+   e `informes/retenciones-compras` (también para el cliente):
+   - Tarjetas de documentos con retención, retención de renta, retención de
+     IVA y total retenido; filtros por comprobante/tercero y rango de fechas;
+     **resumen por tipo de retención** (código, descripción, %, documentos,
+     base y monto) y detalle por documento con subtotal, IVA, montos retenidos,
+     porcentaje y tipo.
+   - Todos los totales se calculan sobre `retRenta`, `retIva`, `retRentaPct`
+     e `retIvaPct` guardados en cada documento (y los tipos enlazados), por lo
+     que **reconcilian** con el histórico aunque el catálogo se edite.
+   - El seed demo asigna tipos y porcentajes coherentes a los documentos con
+     retención (ventas: 307 1 % y 725 30 %; compras: 304 2 % y 725 30 %).
+5. Base para los **comprobantes de retención** (emitidos/recibidos), ATS, 103
+   y 104: el catálogo, los porcentajes guardados y los reportes ya están; el
+   comprobante de retención como documento y su XML quedan para la siguiente
+   iteración de Fase 3.
 
-**Dependencias:** Plan de cuentas (R1) para contabilizar las retenciones.
+**Dependencias:** Plan de cuentas (R1) para contabilizar las retenciones (el
+generador ya usa `retRenta`/`retIva` de cada documento sin cambios).
 
-**Criterios de aceptación propuestos:**
+**Criterios de aceptación — cerrados (22-12-2026):**
 
-- El contador puede ver, crear y editar tipos de retención con su porcentaje.
-- Al registrar una compra/venta el sistema sugiere la retención correcta y
-  guarda el porcentaje aplicado.
-- Los reportes de retenciones cuadran con los valores guardados.
+- El contador **ve, crea y edita** tipos de retención con su porcentaje (y
+  vigencia/estado); se verificó el catálogo base de 9 tipos y el CRUD completo
+  con validaciones (código duplicado, vigencia inválida, base no eliminable,
+  tipo usado no eliminable, impuesto bloqueado si tiene usos).
+- Al registrar una **venta o compra** el sistema sugiere la retención correcta
+  (`1000 × 10 % = 100.00`; `150 × 30 % = 45.00`; `1000 × 2 % = 20.00`;
+  `150 × 15 % = 22.50`), permite editarla (`99.99`) y **guarda el porcentaje
+  aplicado** junto con el tipo; rechaza tipos inactivos, vencidos o de otro
+  impuesto. Cambiar el porcentaje del catálogo después no modifica los
+  documentos ni los reportes históricos.
+- Los **reportes de retenciones** de ventas y compras cuadran con los valores
+  guardados en base (`retRenta`, `retIva`, `retRentaPct`, `retIvaPct`): se
+  contrastaron tarjetas, resumen por tipo, detalle y totales contra consultas
+  SQL, incluidos filtros por comprobante y fecha.
+- **Verificación:** `npx tsc --noEmit`, `npm run lint` y `npm run build` OK;
+  e2e R2 `r2-e2e.mjs`: **109 comprobaciones ✓, 0 errores de consola**; la
+  regresión `nucleo-e2e.mjs` sigue en **135 ✓**. Detalle en
+  [`bitacora.md`](./bitacora.md) sesión 5 y [`entorno-local.md`](./entorno-local.md).
 
-**Preguntas para confirmar con L. Almeida:**
-
-- ¿Los porcentajes se **precargan del SRI** y solo se editan, o el contador
-  los administra por completo?
-- ¿Necesitan manejar **vigencias por año** (los porcentajes cambian con
-  frecuencia)?
-- ¿Qué tipos de retención usan en su operación habitual?
-- ¿La retención de IVA depende del tipo de contribuyente del proveedor
-  (10/20/30/70/100 %)?
+**Respuesta de L. Almeida (22-12-2026):** «Precargados y configurables para
+crear nuevos por cambios tributarios». Coincide con lo implementado (9 tipos
+base precargados y editables/desactivables + creación de tipos propios +
+vigencias desde/hasta). Queda validar con ella los códigos y porcentajes base
+cargados (son referenciales) y si la retención de IVA depende del tipo de
+contribuyente del proveedor (hoy se elige entre 10/20/30/70/100 %).
 
 ---
 
@@ -310,7 +400,7 @@ asiento contable se completa con el Libro diario / generador de diarios
 **Pendiente:** imprimir/exportar a PDF desde la ventana (pregunta abierta con
 L. Almeida).
 
-## R4 — Ventana de comprobantes recibidos y emitidos desde el SRI
+## R4 — Ventana de comprobantes recibidos y emitidos desde el SRI ✅ (base implementada 22-12-2026)
 
 > «Hacer una ventana , donde se cargen todos los comprobantes recibidos y
 > emitidos por tipos que se automatice desde el SRI donde indique el estado /
@@ -357,30 +447,133 @@ libro diario/generador de diarios (Fase 2) y servicios web del SRI (Fase 6).
 La bandeja y su modelo de datos se pueden construir en paralelo con Fase 2
 usando importación de XML; la descarga automática SOAP llega con la Fase 6.
 
-**Criterios de aceptación propuestos:**
+**Criterios de aceptación — cerrados (22-12-2026):**
 
 - Los comprobantes recibidos y emitidos aparecen en la bandeja agrupados por
-  tipo, con su estado del SRI.
-- Un comprobante avanza Recibido → Procesado → Contabilizado y en cada fase se
-  ve en qué estado está.
-- Anulados y notas de crédito se muestran con su estado y no se contabilizan
-  como una compra/venta normal.
-- Un comprobante contabilizado se puede revisar con el icono «Ver».
+  tipo, con su estado del SRI y filtros por vista (Recibidos / Emitidos /
+  Todos), tipo, estado SRI, fase y búsqueda por número/RUC/razón social/clave.
+- Un comprobante avanza **Recibido → Procesado → Contabilizado** y en cada
+  fase se ve su estado, su documento vinculado y su asiento.
+- Anulados y notas de crédito se muestran con su estado: los anulados no se
+  pueden procesar ni contabilizar (y si se anula uno procesado se revierte su
+  compra/venta pendiente); las notas de crédito se procesan como Compra/Venta
+  `NOTA_CREDITO` y su asiento se genera invertido (ajuste/reverso), no como una
+  compra/venta normal.
+- Un comprobante contabilizado queda bloqueado y se revisa con el icono «Ver»
+  (comprobante + documento vinculado + asiento que cuadra).
 
-**Preguntas para confirmar con L. Almeida:**
+**Estado de implementación (22-12-2026) ✅**
+
+- **Modelo y migración `20261222220904_comprobantes_sri`:** `ComprobanteSri`
+  (`empresaId`, `direccion` RECIBIDO/EMITIDO, enum `TipoComprobanteSri` con
+  FACTURA, NOTA_CREDITO, NOTA_DEBITO, COMPROBANTE_RETENCION, GUIA_REMISION,
+  LIQUIDACION_COMPRA, NOTA_VENTA; `claveAcceso` único por empresa, `numero`,
+  `fechaEmision`, RUC y razón social de emisor/receptor, `baseImponible`, `iva`,
+  `total`, enum `EstadoSri` AUTORIZADO/ANULADO/NO_AUTORIZADO, enum
+  `FaseComprobante` RECIBIDO/PROCESADO/CONTABILIZADO, `documentoRelacionado`,
+  `xml` original, `compraId`/`ventaId` únicos opcionales, `creoDocumento`).
+  Relaciones opuestas en `Empresa`, `Venta` y `Compra`.
+- **Importación (Fase Recibido):** `lib/sri-xml.ts` parsea XML del SRI
+  (factura, nota de crédito/débito, comprobante de retención, guía de remisión,
+  liquidación de compra, nota de venta; tolera namespaces, fechas dd/mm/aaaa o
+  ISO, totales con `totalImpuesto` de IVA, `numDocModificado` como documento
+  relacionado, estado ANULADO/NO AUTORIZADO si viene en el XML) y CSV con
+  encabezados (coma o punto y coma). La acción
+  `importarComprobantesAction` (`app/actions/comprobantes-sri.ts`) acepta varios
+  archivos XML/CSV o XML pegado, clasifica cada comprobante como RECIBIDO o
+  EMITIDO comparando emisor/receptor con el RUC de la empresa, rechaza los que
+  no corresponden, omite duplicados (misma clave de acceso o mismo
+  emisor+número+tipo+dirección) y reporta importados/omitidos/errores por
+  archivo o fila. UI: `components/importar-comprobantes-sri.tsx`.
+- **Bandeja (`/empresa/{id}/comprobantes-sri`):** nueva entrada de menú
+  «Comprobantes SRI» (visible para contador y cliente). Tarjetas de resumen (en
+  bandeja con desglose recibidos/emitidos/anulados y conteo por fase), pestañas
+  Recibidos/Emitidos/Todos con contadores, filtros GET (texto, tipo, estado SRI,
+  fase), tabla con fecha, tipo y número + clave + documento relacionado,
+  proveedor/cliente, montos (total + base/IVA), badges de estado SRI y «Nota de
+  crédito», badge de fase con el documento vinculado, e icono «Ver». El cliente
+  ve la bandeja en solo lectura (sin carga ni acciones).
+- **Procesar (Fase Recibido → Procesado):** modal `Procesar comprobante`
+  (`components/acciones-comprobante-sri.tsx`) con identificación automática del
+  proveedor/cliente por RUC (se vincula si existe o se crea), forma de pago,
+  tipo de ingreso en ventas, sustento/deducible en compras y **retenciones R2**
+  (tipo de renta sobre la base imponible y de IVA sobre el IVA, con sugerencia
+  automática `base × %` y monto editable). Crea la Compra o Venta en estado
+  PENDIENTE (o vincula una existente con el mismo número) guardando tipo y
+  porcentaje de retención; si el comprobante es guía de remisión o comprobante
+  de retención solo se archiva como PROCESADO (sin Compra/Venta ni asiento).
+  Valida comprobante autorizado, no anulado, base > 0, total = base + IVA y
+  tipos de retención activos/vigentes.
+- **Revisar y ajustar antes de contabilizar (respuesta de L. Almeida,
+  «se ajusta cuando ya esté para contabilizar»):** los comprobantes en fase
+  PROCESADO con Compra/Venta PENDIENTE muestran el botón «Revisar» (icono
+  lápiz) que abre el modal **Revisar y contabilizar** con los datos del
+  borrador precargados y editables: proveedor/cliente, subtotal, IVA, tipo y
+  monto de retención de renta e IVA (con sugerencia automática y monto
+  editable), forma de pago, sustento y deducible (compra) o tipo de ingreso
+  (venta). Dos acciones: **Guardar ajustes** (actualiza el borrador y mantiene
+  PROCESADO) o **Guardar y contabilizar** (actualiza y contabiliza en la misma
+  transacción, con rollback si el asiento falla). Los datos del comprobante SRI
+  original (base/IVA/total/clave) no se modifican; solo el borrador de la
+  Compra/Venta vinculada. También se mantiene el botón rápido «Contabilizar»
+  cuando no hace falta ajustar.
+- **Contabilizar (Fase Procesado → Contabilizado):** contabiliza la
+  Compra/Venta vinculada y genera su asiento en la misma transacción (rollback
+  si falla: el comprobante queda PROCESADO y la compra pendiente). El
+  comprobante contabilizado queda bloqueado (sin Procesar/Anular/Eliminar).
+  «Volver a recibido» revierte un PROCESADO: elimina la Compra/Venta si la creó
+  el procesamiento (y está Pendiente) o la desvincula si ya existía. «Anular»
+  marca ANULADO y devuelve a RECIBIDO limpiando el vínculo; «Reactivar» vuelve
+  a AUTORIZADO; «Eliminar» solo en fase RECIBIDO.
+- **Notas de crédito:** se procesan como Compra/Venta con
+  `tipoComprobante = NOTA_CREDITO` y el generador invierte debe/haber (se
+  extendió `borradorCompra` en `lib/contabilidad/generador.ts`, igual que ya
+  hacía `borradorVenta`); `FormCompra` también ofrece Nota de crédito/débito.
+  Su asiento queda como reverso del documento original y se muestra con badge
+  «Nota de crédito»; el documento relacionado (`numDocModificado`) se guarda y
+  se muestra en la bandeja y en la ventana «Ver».
+- **Ventana «Ver» (R3 ampliada):** `vistaComprobanteSri` en `lib/documentos.ts`
+  reutiliza `VerDocumento` mostrando tipo, número, clave de acceso, emisor y
+  receptor, estado SRI, fase, documento relacionado, documento vinculado,
+  origen (XML/CSV), montos y el asiento del documento vinculado (con badge
+  «Cuadra») o un texto propio según la fase («recibido en la bandeja», «al
+  contabilizarlo», «archivado»).
+- **Seed demo:** 10 comprobantes SRI por empresa (6 recibidos y 4 emitidos,
+  incluyendo factura, nota de crédito con documento relacionado, comprobante de
+  retención, guía de remisión y una factura anulada), todos en fase RECIBIDO y
+  sin consumir el PRNG (los conteos demo anteriores no cambian).
+- **Verificación:** e2e R4 `r4-e2e.mjs`: **116 comprobaciones ✓, `TODO OK`, 0
+  errores de consola** (incluye revisar/ajustar borrador con «Guardar ajustes»
+  y «Guardar y contabilizar»); e2e de plan `plan-e2e.mjs`: **32 ✓**;
+  regresiones R2 (109 ✓) y núcleo contable (135 ✓) OK; `tsc`, `lint` y `build`
+  OK. Detalle en [`bitacora.md`](./bitacora.md) sesiones 6 y 7.
+
+**Preguntas para confirmar con L. Almeida (abiertas, no bloquean):**
 
 - ¿La carga debe ser **automática desde el SRI** (web services con
   certificado `.p12`) desde el inicio, o se acepta primero importar XML/CSV y
-  automatizar después?
+  automatizar después? — L. Almeida respondió «Sí» (se interpreta que sí
+  tienen certificado `.p12` / quieren descarga automática). Se implementó
+  primero **XML/CSV**; la descarga automática SOAP queda para la Fase 6 a la
+  espera de coordinar el `.p12`, su clave, RUC y ambiente (pruebas/producción).
 - ¿Ya cuentan con certificado de firma electrónica y credenciales del SRI para
-  hacer la consulta?
+  hacer la consulta? — Respuesta: «Sí»; falta recibir/coordinar el archivo
+  `.p12`, su clave y el RUC/ambiente para implementar la Fase 6.
 - «Emitidos»: ¿la empresa emite sus propios comprobantes electrónicos
-  (facturación electrónica) o solo se consultan los ya emitidos?
+  (facturación electrónica) o solo se consultan los ya emitidos? — La bandeja
+  soporta ambos (emitidos/recibidos) por importación; falta confirmar el origen.
 - En la fase **Procesado**, ¿el sistema debe crear automáticamente la
   Compra/Venta y los datos del proveedor/cliente, o es una revisión manual del
-  contador?
+  contador? — Respuesta: «Se ajusta cuando ya esté para contabilizar».
+  Implementado: al procesar se identifica/crea el tercero y se genera el
+  borrador PENDIENTE; el contador lo revisa y ajusta en el modal **Revisar y
+  contabilizar** (tercero, subtotal, IVA, retenciones, forma de pago, sustento,
+  deducible, tipo de ingreso) y luego guarda o contabiliza.
 - ¿Los **anulados** se excluyen por completo y las **notas de crédito**
-  revierten el asiento del documento original?
+  revierten el asiento del documento original? — Implementado: anulados
+  bloqueados; notas de crédito generan asiento invertido (reverso) como
+  Compra/Venta `NOTA_CREDITO`. Confirmar si además deben modificar el documento
+  original en lugar de crear un reverso.
 
 ---
 
@@ -394,9 +587,14 @@ usando importación de XML; la descarga automática SOAP llega con la Fase 6.
 3. ~~**Núcleo contable (Fase 2.2–2.4)**: centros de costo, libro diario/mayor,
    generador de diarios y asiento manual~~ ✅ **Implementado el 22-12-2026**
    (ver [`roadmap.md`](./roadmap.md) Fase 2).
-4. **R2 — Porcentajes de retención** (tabla configurable + cálculo).
-5. **R4 — Bandeja de comprobantes SRI**: primero modelo + bandeja + importación
-   XML y flujo de 3 fases; la descarga automática SOAP del SRI cuando esté la
-   Fase 6 (firmador/certificado).
+4. ~~**R2 — Porcentajes de retención**~~ ✅ **Implementado el 22-12-2026**
+   (catálogo configurable con 9 tipos base, cálculo automático en Ventas y
+   Compras con porcentaje guardado, y reportes de retención de ventas/compras;
+   ver [`modulos.md`](./modulos.md) §6.5).
+5. ~~**R4 — Bandeja de comprobantes SRI**~~ ✅ **Base implementada el
+   22-12-2026** (modelo + bandeja + importación XML/CSV + flujo de 3 fases +
+   notas de crédito como reverso); la descarga automática SOAP del SRI queda
+   para la Fase 6 (firmador/certificado).
 6. **Fase 1.1–1.2** (Parámetros de la empresa y Usuarios) y resto de la Fase 2
-   (asiento de cierre, índices financieros).
+   (asiento de cierre, índices financieros); resto de Fase 3 (comprobante de
+   retención como documento, ATS, 103/104, anulados con motivo).
