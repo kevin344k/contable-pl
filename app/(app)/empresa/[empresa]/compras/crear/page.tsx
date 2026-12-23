@@ -22,7 +22,7 @@ export default async function CrearCompraPage({
     redirect(`/empresa/${emp.id}/compras`);
   }
 
-  const [proveedores, ultima] = await Promise.all([
+  const [proveedores, ultima, tiposRetencion] = await Promise.all([
     prisma.proveedor.findMany({
       where: { empresaId: emp.id },
       orderBy: { razonSocial: "asc" },
@@ -32,6 +32,17 @@ export default async function CrearCompraPage({
       where: { empresaId: emp.id },
       orderBy: { id: "desc" },
       select: { numeroComprobante: true },
+    }),
+    prisma.tipoRetencion.findMany({
+      where: { empresaId: emp.id, activo: true },
+      orderBy: [{ impuesto: "asc" }, { codigo: "asc" }],
+      select: {
+        id: true,
+        codigo: true,
+        descripcion: true,
+        impuesto: true,
+        porcentaje: true,
+      },
     }),
   ]);
 
@@ -50,6 +61,10 @@ export default async function CrearCompraPage({
       <FormCompra
         empresaId={emp.id}
         proveedores={proveedores}
+        tiposRetencion={tiposRetencion.map((t) => ({
+          ...t,
+          porcentaje: Number(t.porcentaje),
+        }))}
         numeroSugerido={siguienteComprobante(ultima?.numeroComprobante)}
         fechaHoy={fechaInput(ahoraEcuador())}
       />

@@ -11,41 +11,106 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { money } from "@/lib/format";
+import {
+  calcularRetencion,
+  porcentajeTexto,
+  type TipoRetencionOpcion,
+} from "@/lib/retenciones";
 
 type ClienteOpcion = { id: number; razonSocial: string; identificacion: string };
 
 export function FormVenta({
   empresaId,
   clientes,
+  tiposRetencion,
   numeroSugerido,
   fechaHoy,
 }: {
   empresaId: number;
   clientes: ClienteOpcion[];
+  tiposRetencion: TipoRetencionOpcion[];
   numeroSugerido: string;
   fechaHoy: string;
 }) {
   const accion = crearVentaAction.bind(null, empresaId);
   const [estado, formAction, pendiente] = useActionState(accion, {});
 
+  const tiposRenta = tiposRetencion.filter((t) => t.impuesto === "RENTA");
+  const tiposIva = tiposRetencion.filter((t) => t.impuesto === "IVA");
+
   const [subtotal, setSubtotal] = useState("");
   const [iva, setIva] = useState("");
   const [ivaTocado, setIvaTocado] = useState(false);
+  const [retRentaTipoId, setRetRentaTipoId] = useState("0");
   const [retRenta, setRetRenta] = useState("");
+  const [retRentaManual, setRetRentaManual] = useState(false);
+  const [retIvaTipoId, setRetIvaTipoId] = useState("0");
   const [retIva, setRetIva] = useState("");
+  const [retIvaManual, setRetIvaManual] = useState(false);
 
   const nSub = Number(subtotal) || 0;
   const nIva = Number(iva) || 0;
   const nRetRenta = Number(retRenta) || 0;
   const nRetIva = Number(retIva) || 0;
   const total = nSub + nIva;
+  const neto = total - nRetRenta - nRetIva;
+
+  const tipoRentaSel =
+    tiposRenta.find((t) => String(t.id) === retRentaTipoId) ?? null;
+  const tipoIvaSel =
+    tiposIva.find((t) => String(t.id) === retIvaTipoId) ?? null;
 
   function onSubtotal(valor: string) {
     setSubtotal(valor);
+    const n = Number(valor) || 0;
+
+    let nIvaActual = nIva;
     if (!ivaTocado) {
-      const n = Number(valor) || 0;
-      setIva(n > 0 ? (Math.round(n * 0.15 * 100) / 100).toFixed(2) : "");
+      nIvaActual = n > 0 ? Math.round(n * 0.15 * 100) / 100 : 0;
+      setIva(n > 0 ? nIvaActual.toFixed(2) : "");
     }
+
+    if (tipoRentaSel && !retRentaManual) {
+      setRetRenta(
+        n > 0 ? calcularRetencion(n, tipoRentaSel.porcentaje).toFixed(2) : "",
+      );
+    }
+    if (tipoIvaSel && !retIvaManual) {
+      setRetIva(
+        nIvaActual > 0
+          ? calcularRetencion(nIvaActual, tipoIvaSel.porcentaje).toFixed(2)
+          : "",
+      );
+    }
+  }
+
+  function onIva(valor: string) {
+    setIvaTocado(true);
+    setIva(valor);
+    const n = Number(valor) || 0;
+    if (tipoIvaSel && !retIvaManual) {
+      setRetIva(
+        n > 0 ? calcularRetencion(n, tipoIvaSel.porcentaje).toFixed(2) : "",
+      );
+    }
+  }
+
+  function onTipoRenta(id: string) {
+    setRetRentaTipoId(id);
+    setRetRentaManual(false);
+    const tipo = tiposRenta.find((t) => String(t.id) === id) ?? null;
+    setRetRenta(
+      tipo && nSub > 0 ? calcularRetencion(nSub, tipo.porcentaje).toFixed(2) : "",
+    );
+  }
+
+  function onTipoIva(id: string) {
+    setRetIvaTipoId(id);
+    setRetIvaManual(false);
+    const tipo = tiposIva.find((t) => String(t.id) === id) ?? null;
+    setRetIva(
+      tipo && nIva > 0 ? calcularRetencion(nIva, tipo.porcentaje).toFixed(2) : "",
+    );
   }
 
   return (
@@ -158,15 +223,29 @@ export function FormVenta({
               inputMode="decimal"
               placeholder="0.00"
               value={iva}
-              onChange={(e) => {
-                setIvaTocado(true);
-                setIva(e.target.value);
-              }}
+              onChange={(e) => onIva(e.target.value)}
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="retRenta">Retención de renta</Label>
+            <Label htmlFor="retRentaTipoId">Tipo de retención de renta</Label>
+            <Select
+              id="retRentaTipoId"
+              name="retRentaTipoId"
+              value={retRentaTipoId}
+              onChange={(e) => onTipoRenta(e.target.value)}
+            >
+              <option value="0">Sin retención de renta</option>
+              {tiposRenta.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.codigo} · {t.descripcion} ({porcentajeTexto(t.porcentaje)})
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="retRenta">Monto retenido de renta</Label>
             <Input
               id="retRenta"
               name="retRenta"
@@ -176,12 +255,37 @@ export function FormVenta({
               inputMode="decimal"
               placeholder="0.00"
               value={retRenta}
-              onChange={(e) => setRetRenta(e.target.value)}
+              onChange={(e) => {
+                setRetRentaManual(true);
+                setRetRenta(e.target.value);
+              }}
             />
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              {tipoRentaSel
+                ? `Sugerido: ${porcentajeTexto(tipoRentaSel.porcentaje)} de ${money(nSub)} = ${money(calcularRetencion(nSub, tipoRentaSel.porcentaje))}. Puedes editarlo.`
+                : "Elige un tipo para calcularlo sobre el subtotal."}
+            </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="retIva">Retención de IVA</Label>
+            <Label htmlFor="retIvaTipoId">Tipo de retención de IVA</Label>
+            <Select
+              id="retIvaTipoId"
+              name="retIvaTipoId"
+              value={retIvaTipoId}
+              onChange={(e) => onTipoIva(e.target.value)}
+            >
+              <option value="0">Sin retención de IVA</option>
+              {tiposIva.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.codigo} · {t.descripcion} ({porcentajeTexto(t.porcentaje)})
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="retIva">Monto retenido de IVA</Label>
             <Input
               id="retIva"
               name="retIva"
@@ -191,8 +295,16 @@ export function FormVenta({
               inputMode="decimal"
               placeholder="0.00"
               value={retIva}
-              onChange={(e) => setRetIva(e.target.value)}
+              onChange={(e) => {
+                setRetIvaManual(true);
+                setRetIva(e.target.value);
+              }}
             />
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              {tipoIvaSel
+                ? `Sugerido: ${porcentajeTexto(tipoIvaSel.porcentaje)} del IVA (${money(nIva)}) = ${money(calcularRetencion(nIva, tipoIvaSel.porcentaje))}. Puedes editarlo.`
+                : "Elige un tipo para calcularlo sobre el IVA."}
+            </p>
           </div>
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -225,15 +337,28 @@ export function FormVenta({
               <span>Total</span>
               <span className="font-mono tabular-nums">{money(total)}</span>
             </div>
-            <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-              <span>Retenciones (informativo)</span>
-              <span className="font-mono tabular-nums">
-                {money(nRetRenta + nRetIva)}
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+              <span>
+                Retención de renta
+                {tipoRentaSel ? ` (${porcentajeTexto(tipoRentaSel.porcentaje)})` : ""}
               </span>
+              <span className="font-mono tabular-nums">− {money(nRetRenta)}</span>
+            </div>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>
+                Retención de IVA
+                {tipoIvaSel ? ` (${porcentajeTexto(tipoIvaSel.porcentaje)})` : ""}
+              </span>
+              <span className="font-mono tabular-nums">− {money(nRetIva)}</span>
+            </div>
+            <div className="flex justify-between border-t border-border pt-2 text-sm font-medium">
+              <span>Neto a cobrar</span>
+              <span className="font-mono tabular-nums">{money(neto)}</span>
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              El total es subtotal + IVA. Las retenciones se registran aparte y
-              se descuentan al momento del cobro.
+              El total es subtotal + IVA. Las retenciones que te aplique el
+              cliente se registran aparte como retenciones por cobrar y se
+              descuentan al momento del cobro.
             </p>
           </CardContent>
         </Card>

@@ -65,6 +65,8 @@ export default async function ComprasPage({
           telefono: true,
         },
       },
+      retRentaTipo: { select: { codigo: true, descripcion: true } },
+      retIvaTipo: { select: { codigo: true, descripcion: true } },
     },
   });
 

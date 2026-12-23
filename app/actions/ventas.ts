@@ -10,6 +10,7 @@ import {
   eliminarAsientosDeOrigen,
   generarAsientoVenta,
 } from "@/lib/contabilidad/generador";
+import { resolverTipoRetencion } from "@/lib/catalogo-retenciones";
 
 export type EstadoFormulario = { error?: string };
 export type ResultadoAccionDocumento = { error?: string };
@@ -21,6 +22,9 @@ function revalidarContabilidad(empresaId: number) {
   revalidatePath(`/empresa/${empresaId}/dashboard`);
   revalidatePath(`/empresa/${empresaId}/contabilidad/libros-diarios`);
   revalidatePath(`/empresa/${empresaId}/contabilidad/generador-diarios`);
+  revalidatePath(`/empresa/${empresaId}/contabilidad/retenciones`);
+  revalidatePath(`/empresa/${empresaId}/informes/retenciones-ventas`);
+  revalidatePath(`/empresa/${empresaId}/informes/retenciones-compras`);
 }
 
 const monto = (min = 0) =>
@@ -43,6 +47,8 @@ const ventaSchema = z.object({
   iva: monto(0),
   retRenta: monto(0),
   retIva: monto(0),
+  retRentaTipoId: z.coerce.number().int().min(0).default(0),
+  retIvaTipoId: z.coerce.number().int().min(0).default(0),
   estado: z.enum(["PENDIENTE", "CONTABILIZADA"]),
   observacion: z.string().trim().max(300).optional().default(""),
 });
@@ -84,6 +90,21 @@ export async function crearVentaAction(
     if (!cliente) return { error: "El cliente seleccionado no pertenece a esta empresa." };
   }
 
+  const tipoRenta = await resolverTipoRetencion(
+    empresaId,
+    d.retRentaTipoId,
+    "RENTA",
+    fecha,
+  );
+  if (tipoRenta.error) return { error: tipoRenta.error };
+  const tipoIva = await resolverTipoRetencion(
+    empresaId,
+    d.retIvaTipoId,
+    "IVA",
+    fecha,
+  );
+  if (tipoIva.error) return { error: tipoIva.error };
+
   const existente = await prisma.venta.findUnique({
     where: {
       empresaId_numeroComprobante: {
@@ -113,6 +134,10 @@ export async function crearVentaAction(
           total: redondear(d.subtotal + d.iva),
           retRenta: redondear(d.retRenta),
           retIva: redondear(d.retIva),
+          retRentaTipoId: tipoRenta.tipo?.id ?? null,
+          retRentaPct: tipoRenta.tipo?.porcentaje ?? null,
+          retIvaTipoId: tipoIva.tipo?.id ?? null,
+          retIvaPct: tipoIva.tipo?.porcentaje ?? null,
           estado: d.estado,
           observacion: d.observacion || null,
         },
