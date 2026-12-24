@@ -96,9 +96,9 @@ async function crearEmpresa(data: {
   });
   const tipoRetencion = (codigo: string) =>
     tiposRetencion.find((t) => t.codigo === codigo) ?? null;
-  const retBienes = tipoRetencion("307"); // renta 1% (ventas)
-  const retServicios = tipoRetencion("304"); // renta 2% (compras)
-  const retIva30 = tipoRetencion("725"); // IVA 30%
+  const retBienes = tipoRetencion("343"); // otras retenciones 1% (ventas)
+  const retServicios = tipoRetencion("344"); // otras retenciones 2% (compras)
+  const retIva30 = tipoRetencion("725"); // IVA 30% (sin casillero en el catálogo actual)
 
   const clientes = await Promise.all(
     CLIENTES.slice(0, 8).map((nombre, i) =>

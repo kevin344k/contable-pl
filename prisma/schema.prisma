@@ -398,18 +398,19 @@ model ParametroCuenta {
   @@index([cuentaId])
 }
 
-/// Catálogo configurable de tipos de retención por empresa (R2).
-/// Los tipos base (esBase = true) se precargan de la tabla referencial del SRI
-/// y se pueden editar (porcentaje, vigencia, descripción) o desactivar, pero
-/// no eliminar. Los documentos guardan el porcentaje aplicado (retRentaPct /
-/// retIvaPct) para conservar el histórico aunque el catálogo cambie.
+/// Catálogo configurable de casilleros de retención por empresa (R2).
+/// Los tipos base (esBase = true) se precargan del listado oficial de
+/// casilleros y se pueden editar o desactivar, pero no eliminar. El impuesto
+/// (RENTA/IVA) y el porcentaje pueden quedar pendientes de definir (null).
+/// Los documentos guardan el porcentaje aplicado (retRentaPct / retIvaPct)
+/// para conservar el histórico aunque el catálogo cambie.
 model TipoRetencion {
-  id            Int              @id @default(autoincrement())
+  id            Int               @id @default(autoincrement())
   empresaId     Int
   codigo        String
   descripcion   String
-  impuesto      ImpuestoRetencion
-  porcentaje    Decimal          @db.Decimal(5, 2)
+  impuesto      ImpuestoRetencion?
+  porcentaje    Decimal?          @db.Decimal(5, 2)
   vigenciaDesde DateTime?        @db.Date
   vigenciaHasta DateTime?        @db.Date
   activo        Boolean          @default(true)

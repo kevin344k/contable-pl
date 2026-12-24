@@ -38,7 +38,7 @@ export async function provisionarTiposRetencion(
       empresaId,
       codigo: r.codigo,
       descripcion: r.descripcion,
-      impuesto: r.impuesto,
+      impuesto: r.impuesto ?? null,
       porcentaje: r.porcentaje,
       activo: true,
       esBase: true,
@@ -81,19 +81,31 @@ export async function resolverTipoRetencion(
   if (!tipo) {
     return {
       tipo: null,
-      error: `El tipo de retención de ${nombreImpuesto} seleccionado no pertenece a esta empresa.`,
+      error: `El casillero de retención de ${nombreImpuesto} seleccionado no pertenece a esta empresa.`,
+    };
+  }
+  if (!tipo.impuesto) {
+    return {
+      tipo: null,
+      error: `El casillero de retención ${tipo.codigo} no tiene impuesto definido (Renta o IVA). Edítalo en Retenciones antes de usarlo.`,
     };
   }
   if (tipo.impuesto !== impuesto) {
     return {
       tipo: null,
-      error: `El tipo de retención ${tipo.codigo} no corresponde al impuesto de ${nombreImpuesto}.`,
+      error: `El casillero de retención ${tipo.codigo} no corresponde al impuesto de ${nombreImpuesto}.`,
+    };
+  }
+  if (tipo.porcentaje === null) {
+    return {
+      tipo: null,
+      error: `El casillero de retención ${tipo.codigo} no tiene porcentaje definido. Edítalo en Retenciones antes de usarlo.`,
     };
   }
   if (!tipo.activo) {
     return {
       tipo: null,
-      error: `El tipo de retención ${tipo.codigo} está inactivo. Elige otro tipo o actívalo en Retenciones.`,
+      error: `El casillero de retención ${tipo.codigo} está inactivo. Elige otro tipo o actívalo en Retenciones.`,
     };
   }
 
@@ -101,13 +113,13 @@ export async function resolverTipoRetencion(
   if (tipo.vigenciaDesde && dia < tipo.vigenciaDesde) {
     return {
       tipo: null,
-      error: `El tipo de retención ${tipo.codigo} no está vigente para la fecha del comprobante (rige desde ${tipo.vigenciaDesde.toISOString().slice(0, 10)}).`,
+      error: `El casillero de retención ${tipo.codigo} no está vigente para la fecha del comprobante (rige desde ${tipo.vigenciaDesde.toISOString().slice(0, 10)}).`,
     };
   }
   if (tipo.vigenciaHasta && dia > tipo.vigenciaHasta) {
     return {
       tipo: null,
-      error: `El tipo de retención ${tipo.codigo} no está vigente para la fecha del comprobante (rigió hasta ${tipo.vigenciaHasta.toISOString().slice(0, 10)}).`,
+      error: `El casillero de retención ${tipo.codigo} no está vigente para la fecha del comprobante (rigió hasta ${tipo.vigenciaHasta.toISOString().slice(0, 10)}).`,
     };
   }
 
