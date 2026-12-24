@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   Calculator,
@@ -122,7 +123,17 @@ export default async function LoginPage() {
             <LoginForm />
           </div>
 
-          <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            ¿No tienes cuenta?{" "}
+            <Link
+              href="/registro"
+              className="font-medium text-primary hover:underline"
+            >
+              Crear cuenta
+            </Link>
+          </p>
+
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <Check className="size-3 text-[var(--success)]" />
             Conexión cifrada · datos aislados por empresa
           </p>

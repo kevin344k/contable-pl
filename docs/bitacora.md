@@ -1441,3 +1441,32 @@ avance.
 - Verificado con `npx tsc --noEmit`, `npm run lint` y E2E Playwright (panel
   colapsado al cargar, se abre al pulsar, se mantiene el autocompletado en
   Proveedores y Clientes; 0 errores de consola).
+
+---
+
+## 2026-12-24 — Sesión 12: registro de cuenta propia y empresa vacía desde cero
+
+- **Registro público (`/registro`):** `app/registro/page.tsx`,
+  `components/registro-form.tsx` y `registroAction` (`app/actions/auth.ts`) con
+  validación Zod (nombres, identificación, correo, clave ≥ 8 y confirmación),
+  correo/identificación únicos, clave con bcrypt, inicio de sesión automático y
+  redirección a `/empresas?nueva=1`. `proxy.ts` deja público `/registro`.
+- El formulario de registro es controlado para conservar lo escrito si hay un
+  error de validación; correo e identificación duplicados muestran mensaje
+  claro.
+- **Login:** enlace «Crear cuenta»; se quitaron las credenciales demo
+  precargadas en los campos (siguen disponibles el botón «Entrar al modo
+  demo» y el recuadro de cuentas demo). Los datos demo no se tocan.
+- **Empresas (`/empresas`):** para usuarios sin empresas se muestra «Empieza
+  desde cero» con «Crear mi primera empresa»; con `?nueva=1` el modal de alta
+  se abre automáticamente. `NuevaEmpresa` admite `abrirInicial`, `etiqueta` y
+  `size`. Un contador puede seguir agregando más empresas desde el mismo botón
+  **Nueva empresa**. La empresa nueva solo provisiona catálogos base (plan de
+  cuentas, cuentas por defecto, retención) y queda con 0 movimientos.
+- **Verificación:** `npx tsc --noEmit` y `npm run lint` OK. E2E Playwright:
+  registro con validación de contraseñas, onboarding con modal automático,
+  primera empresa con 0 ventas/compras/gastos/clientes/proveedores/SRI/asientos
+  (81 cuentas, 13 parámetros, 32 retenciones), todas las rutas de la empresa
+  vacía con HTTP 200 y 0 errores de consola, segunda empresa agregada desde
+  `/empresas`, logout/login con el usuario nuevo, demo intacta y validación de
+  correo/identificación duplicados. Datos de prueba eliminados al terminar.

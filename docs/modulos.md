@@ -118,6 +118,19 @@ usuarios con acceso y sus roles.
   de la empresa nueva. Errores claros (RUC duplicado, formato). Las tarjetas
   muestran rol, régimen y plantilla del plan; los datos se editan en
   Parámetros de cada empresa.
+  - **Cuenta nueva / inicio desde cero:** si el usuario aún no tiene empresas,
+    `/empresas` muestra «Empieza desde cero» con el botón **«Crear mi primera
+    empresa»** (el modal se abre solo con `?nueva=1`, al venir del registro).
+    La empresa nueva queda **sin movimientos** (0 ventas, compras, gastos,
+    clientes, proveedores, comprobantes SRI y asientos); solo se provisionan
+    los catálogos base (plan de cuentas, 13 cuentas por defecto y tipos de
+    retención). Desde `/empresas` se pueden agregar más empresas con **Nueva
+    empresa**.
+  - **Registro público** (`/registro`): enlace «Crear cuenta» desde el login;
+    crea el usuario con bcrypt (mínimo 8 caracteres), valida correo e
+    identificación únicos, inicia sesión y redirige a `/empresas?nueva=1`
+    (cuenta vacía, sin empresas ni movimientos demo) para crear la primera
+    empresa.
 - **CLI equivalente:** `prisma/crear-usuario.ts` (para producción) con
   `--plan SIMPLIFICADO|COMPLETO_SCVS`.
 
@@ -890,8 +903,9 @@ propio; ajustes finos de notas de crédito/débito; exportación/descarga masiva
 
 | Pieza | Dónde | Estado | Para qué sirve |
 |---|---|---|---|
-| Login | `/login`, `app/actions/auth.ts`, `components/login-form.tsx` | ✅ | Correo + clave (bcrypt), botón «Entrar al modo demo», sesión JWT (`jose`) en cookie `httpOnly` de 7 días, logout. |
-| Protección optimista | `proxy.ts` | ✅ | Redirige a `/login` si no hay cookie de sesión. |
+| Login | `/login`, `app/actions/auth.ts`, `components/login-form.tsx` | ✅ | Correo + clave (bcrypt), botón «Entrar al modo demo», enlace «Crear cuenta», sesión JWT (`jose`) en cookie `httpOnly` de 7 días, logout. |
+| Registro abierto | `/registro`, `components/registro-form.tsx`, `app/actions/auth.ts` (`registroAction`) | ✅ | Crea cuenta propia (nombres, identificación, correo, clave con confirmación), valida duplicados, inicia sesión y lleva a `/empresas?nueva=1`; la cuenta empieza vacía y sin datos demo. |
+| Protección optimista | `proxy.ts` | ✅ | Redirige a `/login` si no hay cookie de sesión; `/login` y `/registro` son públicos. |
 | Auth y aislamiento | `lib/auth.ts` | ✅ | `requireUsuario()`, `requireEmpresa()`: valida membresía a la empresa de la URL y expone `esContador`. Toda acción y consulta filtra por `empresaId`. |
 | Selector de empresa | `/empresas` | ✅ | Lista las empresas del usuario con su rol y enlaza al dashboard. |
 | AppShell | `components/app-shell.tsx` | ✅ | Sidebar colapsable con el menú completo, buscador `Ctrl+K`, breadcrumb, tema claro/oscuro, selector de empresa y usuario. |

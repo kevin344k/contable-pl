@@ -17,13 +17,21 @@ import { Select } from "@/components/ui/select";
  * cuentas por defecto, los tipos de retención y la membresía CONTADOR del
  * usuario actual; luego redirige al dashboard de la empresa nueva.
  */
-export function NuevaEmpresa() {
-  const [abierto, setAbierto] = useState(false);
+export function NuevaEmpresa({
+  abrirInicial = false,
+  etiqueta = "Nueva empresa",
+  size = "sm",
+}: {
+  abrirInicial?: boolean;
+  etiqueta?: string;
+  size?: "sm" | "default";
+} = {}) {
+  const [abierto, setAbierto] = useState(abrirInicial);
   return (
     <>
-      <Button type="button" size="sm" onClick={() => setAbierto(true)}>
+      <Button type="button" size={size} onClick={() => setAbierto(true)}>
         <Plus />
-        Nueva empresa
+        {etiqueta}
       </Button>
       {abierto && <ModalNuevaEmpresa onCerrar={() => setAbierto(false)} />}
     </>

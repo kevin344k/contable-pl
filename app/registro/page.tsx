@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Calculator, ShieldCheck } from "lucide-react";
+import { getUsuarioActual } from "@/lib/auth";
+import { RegistroForm } from "@/components/registro-form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+export const metadata: Metadata = { title: "Crear cuenta" };
+
+export default async function RegistroPage() {
+  const usuario = await getUsuarioActual();
+  if (usuario) {
+    const primera = usuario.membresias[0];
+    redirect(
+      primera ? `/empresa/${primera.empresa.id}/dashboard` : "/empresas",
+    );
+  }
+
+  return (
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted/30 px-4 py-10">
+      <div className="w-full max-w-lg">
+        <div className="mb-6 flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <Calculator className="size-5" />
+          </span>
+          <div>
+            <p className="text-base font-semibold tracking-tight">Contable</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              Sistema contable · Ecuador
+            </p>
+          </div>
+        </div>
+
+        <Card className="shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl">Crea tu cuenta</CardTitle>
+            <CardDescription>
+              Empieza desde cero con tus propias empresas. Los datos de
+              demostración quedan aparte, en las cuentas demo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RegistroForm />
+          </CardContent>
+        </Card>
+
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          ¿Ya tienes cuenta?{" "}
+          <Link
+            href="/login"
+            className="font-medium text-primary hover:underline"
+          >
+            Inicia sesión
+          </Link>
+        </p>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="size-3 text-[var(--success)]" />
+          Tus empresas y movimientos quedan aislados de la demo
+        </p>
+      </div>
+    </div>
+  );
+}

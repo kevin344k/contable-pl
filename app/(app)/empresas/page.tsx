@@ -18,14 +18,21 @@ import { NuevaEmpresa } from "@/components/nueva-empresa";
 
 export const metadata: Metadata = { title: "Empresas" };
 
-export default async function EmpresasPage() {
+export default async function EmpresasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ nueva?: string }>;
+}) {
   const usuario = await requireUsuario();
+  const { nueva } = await searchParams;
+  const abrirNueva = nueva === "1";
   const totalMembresias = await prisma.membresia.count({
     where: { usuarioId: usuario.id },
   });
   const puedeCrear =
     totalMembresias === 0 ||
     usuario.membresias.some((m) => m.rol === "CONTADOR");
+  const sinEmpresas = usuario.membresias.length === 0;
 
   return (
     <div className="min-h-svh bg-background">
@@ -55,21 +62,47 @@ export default async function EmpresasPage() {
           titulo="Tus empresas"
           descripcion="Selecciona la empresa que quieres administrar o consultar."
         >
-          {puedeCrear && <NuevaEmpresa />}
+          {puedeCrear && !sinEmpresas && <NuevaEmpresa />}
         </PageHeader>
 
-        {usuario.membresias.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
-              <Building2 className="size-6 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                No tienes empresas asignadas todavía
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Pide a tu contador que te invite a tu empresa.
-              </p>
-            </CardContent>
-          </Card>
+        {sinEmpresas ? (
+          puedeCrear ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+                <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <Building2 className="size-6" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold tracking-tight">
+                    Empieza desde cero
+                  </p>
+                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                    Tu cuenta aún no tiene empresas ni movimientos. Crea tu
+                    primera empresa: se provisiona su plan de cuentas, cuentas
+                    por defecto y tipos de retención base, sin datos demo.
+                    Después podrás agregar más empresas desde aquí.
+                  </p>
+                </div>
+                <NuevaEmpresa
+                  abrirInicial={abrirNueva}
+                  etiqueta="Crear mi primera empresa"
+                  size="default"
+                />
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
+                <Building2 className="size-6 text-muted-foreground" />
+                <p className="text-sm font-medium">
+                  No tienes empresas asignadas todavía
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Pide a tu contador que te invite a tu empresa.
+                </p>
+              </CardContent>
+            </Card>
+          )
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {usuario.membresias.map((m) => (

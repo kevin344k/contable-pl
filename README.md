@@ -46,7 +46,13 @@ Contabilizado.
 
 ### Funcionando (fase 1)
 
-- **Login** con correo/clave + botón de modo demo, logout y sesión de 7 días.
+- **Login** con correo/clave + botón de modo demo y enlace **Crear cuenta**
+  (`/registro`), logout y sesión de 7 días.
+- **Registro de cuenta propia** (`/registro`): crea tu usuario y contraseña
+  (bcrypt, mínimo 8 caracteres), inicia sesión y aterriza en `/empresas` con
+  la cuenta **vacía** (sin empresas ni movimientos demo) para crear tu primera
+  empresa; desde `/empresas` puedes agregar más empresas cuando quieras. Los
+  datos demo se mantienen aparte en sus propias cuentas.
 - **Multiempresa / multi-tenant**: cada usuario tiene membresías por empresa con
   rol `CONTADOR` o `CLIENTE`. Toda consulta filtra por `empresaId` y cada
   página valida membresía y rol en servidor.
@@ -117,7 +123,9 @@ Contabilizado.
     razón social, nombre comercial, régimen y plantilla de plan de cuentas);
     crea la empresa con su plan (81 o 445 cuentas), 13 cuentas por defecto, 9
     tipos de retención y membresía CONTADOR en una transacción, y redirige al
-    dashboard.
+    dashboard. Se pueden crear tantas empresas como se necesite; un usuario
+    recién registrado ve el estado vacío con «Crear mi primera empresa» (y el
+    modal abierto automáticamente al llegar desde `/registro`).
 - **Comprobantes SRI (R4)**: bandeja en `comprobantes-sri` (nueva entrada de
   menú; contador y cliente en solo lectura) con tarjetas por fase, pestañas
   Recibidos/Emitidos/Todos, filtros por tipo/estado SRI/fase/texto; importación
@@ -145,7 +153,8 @@ Contabilizado.
 - Nómina: empleados, roles de pago, IESS, préstamos, anticipos.
 - Firmador PDF con certificado `.p12` y web services SOAP del SRI.
 - Importación de Excel/CSV, exportación a Excel/PDF, RIDE.
-- Portal público de registro, recuperación de clave, auditoría de cambios.
+- Portal público pendiente: recuperación de clave, verificación de correo y
+  auditoría de cambios (el registro público `/registro` ya está implementado).
 
 ---
 
@@ -179,6 +188,13 @@ Abre http://localhost:3000
 | Cliente (solo lectura) | `cliente@demo.ec` | `demo1234` |
 
 También puedes entrar con el botón **"Entrar al modo demo"**.
+
+### Crear tu cuenta propia (vacía)
+
+En `/registro` (o el enlace **Crear cuenta** del login) creas tu usuario y
+contraseña. La cuenta nueva no tiene empresas ni movimientos demo: al entrar se
+abre el alta de tu primera empresa y luego puedes agregar más desde
+`/empresas`. Los datos demo siguen disponibles aparte con las cuentas demo.
 
 ---
 

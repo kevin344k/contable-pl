@@ -33,8 +33,7 @@ export function LoginForm() {
             name="correo"
             type="email"
             autoComplete="email"
-            placeholder="contadora@demo.ec"
-            defaultValue="contadora@demo.ec"
+            placeholder="tucorreo@ejemplo.ec"
             required
           />
         </div>
@@ -52,7 +51,6 @@ export function LoginForm() {
             type="password"
             autoComplete="current-password"
             placeholder="••••••••"
-            defaultValue="demo1234"
             required
           />
         </div>
