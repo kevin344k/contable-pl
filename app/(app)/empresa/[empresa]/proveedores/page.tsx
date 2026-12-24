@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Truck, CircleCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { NuevoProveedorForm } from "@/components/forms-catalogo";
+  NuevoProveedorForm,
+  ProveedoresCliente,
+  type ProveedorVista,
+} from "@/components/proveedores";
 
 export const metadata: Metadata = { title: "Proveedores" };
 
@@ -30,17 +25,62 @@ export default async function ProveedoresPage({
   const { empresa: emp, esContador } = await requireEmpresa(empresa);
   if (!esContador) notFound();
 
-  const proveedores = await prisma.proveedor.findMany({
-    where: { empresaId: emp.id },
-    orderBy: { razonSocial: "asc" },
-    include: { _count: { select: { compras: true } } },
-  });
+  const [proveedores, tiposRetencion] = await Promise.all([
+    prisma.proveedor.findMany({
+      where: { empresaId: emp.id },
+      orderBy: { razonSocial: "asc" },
+      include: {
+        _count: { select: { compras: true } },
+        retencionFuente: { select: { codigo: true, descripcion: true } },
+        retencionIva: { select: { codigo: true, descripcion: true } },
+      },
+    }),
+    prisma.tipoRetencion.findMany({
+      where: { empresaId: emp.id },
+      orderBy: [{ codigo: "asc" }],
+      select: {
+        id: true,
+        codigo: true,
+        descripcion: true,
+        impuesto: true,
+        porcentaje: true,
+        activo: true,
+      },
+    }),
+  ]);
+
+  const proveedoresVista: ProveedorVista[] = proveedores.map((p) => ({
+    id: p.id,
+    tipoIdentificacion: p.tipoIdentificacion,
+    identificacion: p.identificacion,
+    razonSocial: p.razonSocial,
+    correo: p.correo,
+    telefono: p.telefono,
+    direccion: p.direccion,
+    sustento: p.sustento,
+    deducible: p.deducible,
+    tipoContribuyente: p.tipoContribuyente,
+    retencionFuenteId: p.retencionFuenteId,
+    retencionIvaId: p.retencionIvaId,
+    retencionFuente: p.retencionFuente,
+    retencionIva: p.retencionIva,
+    compras: p._count.compras,
+  }));
+
+  const tiposRetencionOpciones = tiposRetencion.map((t) => ({
+    id: t.id,
+    codigo: t.codigo,
+    descripcion: t.descripcion,
+    impuesto: t.impuesto,
+    porcentaje: t.porcentaje === null ? null : Number(t.porcentaje),
+    activo: t.activo,
+  }));
 
   return (
     <div>
       <PageHeader
         titulo="Proveedores"
-        descripcion="Catálogo de proveedores, sustento y deducibilidad."
+        descripcion="Catálogo editable de proveedores con sus datos tributarios, sustento y deducibilidad."
       />
 
       {sp.creado === "1" && (
@@ -50,80 +90,26 @@ export default async function ProveedoresPage({
         </div>
       )}
 
-      <div className={esContador ? "grid gap-4 lg:grid-cols-[1fr_330px]" : ""}>
-        <Card>
-          <CardContent className="px-0 pb-0">
-            {proveedores.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-                <div className="grid size-11 place-items-center rounded-xl bg-muted text-muted-foreground">
-                  <Truck className="size-5" />
-                </div>
-                <p className="text-sm font-medium">Aún no hay proveedores</p>
-                <p className="text-xs text-muted-foreground">
-                  Agrega tu primer proveedor para registrar compras.
-                </p>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-5">Identificación</TableHead>
-                    <TableHead>Razón social</TableHead>
-                    <TableHead>Sustento</TableHead>
-                    <TableHead>Deducible</TableHead>
-                    <TableHead className="pr-5 text-right">Compras</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {proveedores.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="pl-5">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="muted" className="font-mono">
-                            RUC
-                          </Badge>
-                          <span className="font-mono text-xs">
-                            {p.identificacion}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-[260px]">
-                        <p className="truncate text-[13px] font-medium">
-                          {p.razonSocial}
-                        </p>
-                        <p className="truncate text-[11px] text-muted-foreground">
-                          {p.correo || p.telefono || "—"}
-                        </p>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {p.sustento || "—"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={p.deducible ? "success" : "muted"}>
-                          {p.deducible ? "Sí" : "No"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="pr-5 text-right font-mono text-xs tabular-nums">
-                        {p._count.compras}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+      <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
+        <div className="min-w-0">
+          <ProveedoresCliente
+            empresaId={emp.id}
+            proveedores={proveedoresVista}
+            tiposRetencion={tiposRetencionOpciones}
+          />
+        </div>
+
+        <Card className="h-fit xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
+          <CardHeader>
+            <CardTitle>Agregar proveedor</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <NuevoProveedorForm
+              empresaId={emp.id}
+              tiposRetencion={tiposRetencionOpciones}
+            />
           </CardContent>
         </Card>
-
-        {esContador && (
-          <Card className="h-fit lg:sticky lg:top-20">
-            <CardHeader>
-              <CardTitle>Agregar proveedor</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <NuevoProveedorForm empresaId={emp.id} />
-            </CardContent>
-          </Card>
-        )}
       </div>
     </div>
   );

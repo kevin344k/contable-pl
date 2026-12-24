@@ -1,6 +1,7 @@
 import { PrismaClient, Rol, EstadoDocumento } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { provisionarPlanCuentas } from "../lib/catalogo-cuentas";
+import { SUSTENTO_TRIBUTARIO_DEFECTO } from "../lib/datos-tributarios";
 
 const prisma = new PrismaClient();
 
@@ -124,8 +125,15 @@ async function crearEmpresa(data: {
           razonSocial: nombre,
           correo: `ventas${i + 1}@${slugCorreo(nombre.split(" ")[0])}.com.ec`,
           telefono: `04 2${String(500000 + i * 911).slice(0, 6)}`,
-          sustento: "01 - Crédito tributario",
+          sustento: SUSTENTO_TRIBUTARIO_DEFECTO,
           deducible: true,
+          tipoContribuyente:
+            i % 4 === 0
+              ? "RIMPE_EMPRENDEDOR"
+              : i % 3 === 0
+                ? "PERSONA_NATURAL"
+                : "SOCIEDAD",
+          retencionFuenteId: i % 2 === 0 ? (retServicios?.id ?? null) : null,
         },
       }),
     ),
@@ -192,7 +200,7 @@ async function crearEmpresa(data: {
           proveedorId: pick(proveedores).id,
           numeroComprobante: `002-001-${String(nCompra++).padStart(9, "0")}`,
           tipoComprobante: "FACTURA",
-          sustento: "01 - Crédito tributario",
+          sustento: SUSTENTO_TRIBUTARIO_DEFECTO,
           fecha,
           subtotal,
           iva,

@@ -6,8 +6,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireEmpresa } from "@/lib/auth";
 import { generarAsientoGasto } from "@/lib/contabilidad/generador";
+import {
+  TIPOS_CONTRIBUYENTE_VALORES,
+  esSustentoCatalogo,
+  normalizarSustento,
+} from "@/lib/datos-tributarios";
 
-export type EstadoFormulario = { error?: string };
+export type EstadoFormulario = { error?: string; ok?: boolean };
+export type ResultadoProveedor = { error?: string };
 
 class ErrorNegocio extends Error {}
 
@@ -32,10 +38,95 @@ const clienteSchema = z.object({
   direccion: z.string().trim().max(200).optional().default(""),
 });
 
+const sustentoProveedorSchema = z
+  .string()
+  .trim()
+  .max(200, "El sustento tributario es demasiado largo (máximo 200 caracteres).")
+  .optional()
+  .default("")
+  .transform((v) => normalizarSustento(v))
+  .refine(
+    (v) => !v || esSustentoCatalogo(v),
+    "Selecciona un sustento tributario del catálogo.",
+  );
+
+const tipoContribuyenteSchema = z.preprocess(
+  (v) =>
+    v === null ||
+    v === undefined ||
+    (typeof v === "string" && v.trim() === "")
+      ? null
+      : typeof v === "string"
+        ? v.trim()
+        : v,
+  z
+    .enum(TIPOS_CONTRIBUYENTE_VALORES, {
+      error: "Selecciona un tipo de contribuyente válido.",
+    })
+    .nullable(),
+);
+
+const tipoRetencionProveedorSchema = z.preprocess(
+  (v) =>
+    v === null ||
+    v === undefined ||
+    (typeof v === "string" && (v.trim() === "" || v.trim() === "0")) ||
+    v === 0
+      ? null
+      : v,
+  z.coerce
+    .number({ error: "Selecciona un casillero de retención válido." })
+    .int("Selecciona un casillero de retención válido.")
+    .positive("Selecciona un casillero de retención válido.")
+    .nullable(),
+);
+
 const proveedorSchema = clienteSchema.extend({
-  sustento: z.string().trim().max(120).optional().default(""),
+  sustento: sustentoProveedorSchema,
   deducible: casilla,
+  tipoContribuyente: tipoContribuyenteSchema,
+  retencionFuenteId: tipoRetencionProveedorSchema,
+  retencionIvaId: tipoRetencionProveedorSchema,
 });
+
+const editarProveedorSchema = proveedorSchema.extend({
+  id: z.coerce
+    .number({ error: "El proveedor no es válido." })
+    .int()
+    .positive("El proveedor no es válido."),
+});
+
+async function validarRetencionesProveedor(
+  empresaId: number,
+  fuenteId: number | null,
+  ivaId: number | null,
+): Promise<string | null> {
+  if (fuenteId) {
+    const tipo = await prisma.tipoRetencion.findFirst({
+      where: { id: fuenteId, empresaId },
+      select: { codigo: true, impuesto: true },
+    });
+    if (!tipo) {
+      return "El casillero de retención en la fuente no pertenece a esta empresa.";
+    }
+    if (tipo.impuesto && tipo.impuesto !== "RENTA") {
+      return `El casillero ${tipo.codigo} es de IVA; elige uno de renta para la retención en la fuente.`;
+    }
+  }
+  if (ivaId) {
+    const tipo = await prisma.tipoRetencion.findFirst({
+      where: { id: ivaId, empresaId },
+      select: { codigo: true, impuesto: true },
+    });
+    if (!tipo) {
+      return "El casillero de retención de IVA no pertenece a esta empresa.";
+    }
+    if (tipo.impuesto && tipo.impuesto !== "IVA") {
+      return `El casillero ${tipo.codigo} es de renta; elige uno de IVA para la retención de IVA.`;
+    }
+  }
+  return null;
+}
 
 const gastoSchema = z.object({
   concepto: z.string().trim().min(2, "Ingresa el concepto del gasto"),
@@ -119,6 +210,13 @@ export async function crearProveedorAction(
   });
   if (duplicado) return { error: "Ya existe un proveedor con esa identificación." };
 
+  const errorRetenciones = await validarRetencionesProveedor(
+    empresaId,
+    d.retencionFuenteId,
+    d.retencionIvaId,
+  );
+  if (errorRetenciones) return { error: errorRetenciones };
+
   await prisma.proveedor.create({
     data: {
       empresaId,
@@ -130,11 +228,101 @@ export async function crearProveedorAction(
       direccion: d.direccion || null,
       sustento: d.sustento || null,
       deducible: d.deducible,
+      tipoContribuyente: d.tipoContribuyente,
+      retencionFuenteId: d.retencionFuenteId,
+      retencionIvaId: d.retencionIvaId,
     },
   });
 
   revalidatePath(`/empresa/${empresaId}/proveedores`);
   redirect(`/empresa/${empresaId}/proveedores?creado=1`);
+}
+
+export async function editarProveedorAction(
+  empresaId: number,
+  _prev: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const ctx = await requireEmpresa(String(empresaId));
+  if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
+
+  const parsed = editarProveedorSchema.safeParse(
+    Object.fromEntries(formData.entries()),
+  );
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+  }
+  const d = parsed.data;
+
+  const proveedor = await prisma.proveedor.findFirst({
+    where: { id: d.id, empresaId },
+    select: { id: true },
+  });
+  if (!proveedor) return { error: "El proveedor no existe en esta empresa." };
+
+  const duplicado = await prisma.proveedor.findUnique({
+    where: {
+      empresaId_identificacion: {
+        empresaId,
+        identificacion: d.identificacion,
+      },
+    },
+    select: { id: true },
+  });
+  if (duplicado && duplicado.id !== proveedor.id) {
+    return { error: "Ya existe otro proveedor con esa identificación." };
+  }
+
+  const errorRetenciones = await validarRetencionesProveedor(
+    empresaId,
+    d.retencionFuenteId,
+    d.retencionIvaId,
+  );
+  if (errorRetenciones) return { error: errorRetenciones };
+
+  await prisma.proveedor.update({
+    where: { id: proveedor.id },
+    data: {
+      tipoIdentificacion: d.tipoIdentificacion,
+      identificacion: d.identificacion,
+      razonSocial: d.razonSocial,
+      correo: d.correo || null,
+      telefono: d.telefono || null,
+      direccion: d.direccion || null,
+      sustento: d.sustento || null,
+      deducible: d.deducible,
+      tipoContribuyente: d.tipoContribuyente,
+      retencionFuenteId: d.retencionFuenteId,
+      retencionIvaId: d.retencionIvaId,
+    },
+  });
+
+  revalidatePath(`/empresa/${empresaId}/proveedores`);
+  return { ok: true };
+}
+
+export async function eliminarProveedorAction(
+  empresaId: number,
+  id: number,
+): Promise<ResultadoProveedor> {
+  const ctx = await requireEmpresa(String(empresaId));
+  if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
+
+  const proveedor = await prisma.proveedor.findFirst({
+    where: { id, empresaId },
+    include: { _count: { select: { compras: true } } },
+  });
+  if (!proveedor) return { error: "El proveedor no existe en esta empresa." };
+
+  if (proveedor._count.compras > 0) {
+    return {
+      error: `No se puede eliminar el proveedor ${proveedor.razonSocial}: tiene ${proveedor._count.compras} compra(s) asociada(s).`,
+    };
+  }
+
+  await prisma.proveedor.delete({ where: { id: proveedor.id } });
+  revalidatePath(`/empresa/${empresaId}/proveedores`);
+  return {};
 }
 
 export async function crearGastoAction(

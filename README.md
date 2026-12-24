@@ -22,7 +22,9 @@ Contabilizado.
 > catálogo de módulos ([`docs/modulos.md`](docs/modulos.md)), entorno local
 > ([`docs/entorno-local.md`](docs/entorno-local.md)), roadmap
 > ([`docs/roadmap.md`](docs/roadmap.md)), requerimientos del cliente
-> ([`docs/requerimientos-cliente.md`](docs/requerimientos-cliente.md)) y
+> ([`docs/requerimientos-cliente.md`](docs/requerimientos-cliente.md)),
+> pendientes para preguntar a la contadora
+> ([`docs/pendientes-contadora.md`](docs/pendientes-contadora.md)) y
 > bitácora de avances ([`docs/bitacora.md`](docs/bitacora.md)).
 
 ---
@@ -65,7 +67,11 @@ Contabilizado.
 - **Compras**: igual que Ventas, con proveedor, sustento tributario, forma de
   pago, deducible (si no es deducible, el IVA va al inventario) y retención
   de renta e IVA con tipo, porcentaje y cálculo automático.
-- **Gastos**, **Clientes** y **Proveedores**: listado + alta (solo contador).
+- **Gastos** y **Clientes**: listado + alta (solo contador).
+- **Proveedores**: catálogo editable (alta, edición en modal y eliminación con
+  guarda si tiene compras) con sección **Datos tributarios** (tipo de
+  contribuyente, retención en la fuente y retención de IVA) y sustento
+  tributario desplegable de 14 opciones del SRI.
   Los gastos se contabilizan automáticamente (cuenta SCVS por categoría) y
   tienen ventana «Ver».
 - **Plan de cuentas (R1)**: **plan simplificado por defecto** (81 cuentas
@@ -210,6 +216,7 @@ components/
   form-asiento-manual.tsx         Formulario de asiento manual (líneas dinámicas)
   generador-diarios.tsx           Configuración y generación de diarios
   ver-documento.tsx               Ventana «Ver» (comprobante + asiento) — R3
+  proveedores.tsx                 Catálogo editable de proveedores + datos tributarios
   tipos-retencion.tsx             CRUD del catálogo de tipos de retención (R2)
   reporte-retenciones.tsx         Reporte de retenciones ventas/compras (R2)
   importar-comprobantes-sri.tsx   Carga de XML/CSV del SRI (R4)
@@ -225,6 +232,7 @@ lib/
   catalogo-cuentas.ts             Provisión idempotente del plan por empresa
   retenciones.ts                  Tipos base SRI, cálculo base × % y formato de porcentajes (R2)
   catalogo-retenciones.ts         Provisión de tipos de retención y validación de tipo vigente (R2)
+  datos-tributarios.ts            Sustento tributario SRI (14 opciones) y tipos de contribuyente
   comprobantes-sri.ts             Tipos, estados SRI, fases y destino contable de comprobantes (R4)
   sri-xml.ts                      Parser de XML/CSV de comprobantes electrónicos del SRI (R4)
   reglas-contables.ts             Labels contables, categorías de gasto y formato de número de asiento

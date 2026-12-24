@@ -11,6 +11,7 @@ import {
   generarAsientoCompra,
 } from "@/lib/contabilidad/generador";
 import { resolverTipoRetencion } from "@/lib/catalogo-retenciones";
+import { esSustentoCatalogo, normalizarSustento } from "@/lib/datos-tributarios";
 
 export type EstadoFormulario = { error?: string };
 export type ResultadoAccionDocumento = { error?: string };
@@ -38,6 +39,18 @@ const casilla = z.preprocess(
   z.boolean(),
 );
 
+const sustentoCompraSchema = z
+  .string()
+  .trim()
+  .max(200, "El sustento tributario es demasiado largo (máximo 200 caracteres).")
+  .optional()
+  .default("")
+  .transform((v) => normalizarSustento(v))
+  .refine(
+    (v) => !v || esSustentoCatalogo(v),
+    "Selecciona un sustento tributario del catálogo.",
+  );
+
 const compraSchema = z.object({
   proveedorId: z.coerce.number().int().min(0).default(0),
   numeroComprobante: z
@@ -53,7 +66,7 @@ const compraSchema = z.object({
     "OTRO",
   ]),
   formaPago: z.enum(["CREDITO", "CAJA", "BANCO"]).default("CREDITO"),
-  sustento: z.string().trim().max(120).optional().default(""),
+  sustento: sustentoCompraSchema,
   fecha: z.string().min(10, "Selecciona una fecha"),
   subtotal: monto(0.01),
   iva: monto(0),

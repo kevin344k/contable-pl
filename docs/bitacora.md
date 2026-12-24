@@ -1332,3 +1332,46 @@ motivo; descarga automática SOAP del SRI (Fase 6) cuando se coordine el
 certificado; luego resto de Fase 2 (asiento de cierre, índices financieros) e
 informes (balances, libros, listados) en Fase 4. Actualizar `docs/` en cada
 avance.
+
+---
+
+## 2026-12-24 — Sesión 9: catálogo de retenciones actualizado y Proveedores editable
+
+### 1. Catálogo de retenciones (32 casilleros)
+
+- `RETENCIONES_BASE` (`lib/retenciones.ts`) reemplazado por los **32 casilleros**
+  del listado enviado por la contadora; `TipoRetencion.impuesto` y `porcentaje`
+  pasan a ser opcionales. Los casilleros sin porcentaje se muestran «Por
+  definir»; `332` y `332B` quedan en 0 % y `3440` en 3 % (descripción
+  «OTRAS RETENCIONES 2.75%»), pendiente de confirmar.
+- `app/actions/retenciones.ts`, `components/tipos-retencion.tsx`, páginas SRI y
+  seed adaptados; `provisionarTiposRetencion` es idempotente. Se quitó la
+  vigencia de la pantalla (la protección `esBase` se mantiene sin badge).
+- Nota [`pendientes-contadora.md`](./pendientes-contadora.md) con las preguntas
+  para la contadora, enlazada desde `README.md` y `docs/README.md`.
+
+### 2. Proveedores — edición, eliminación y datos tributarios
+
+- Modelo `Proveedor`: nuevos campos `tipoContribuyente`, `retencionFuenteId` y
+  `retencionIvaId` (FK a `TipoRetencion`, `ON DELETE SET NULL`); migración
+  `20261224164033_proveedor_datos_tributarios` (normaliza el sustento histórico
+  «01 - Crédito tributario» al catálogo de 14 opciones).
+- Catálogo `lib/datos-tributarios.ts`: 14 sustentos tributarios del SRI usados
+  por Contafácil, `normalizarSustento`, `esSustentoCatalogo` y tipos de
+  contribuyente.
+- `components/proveedores.tsx`: listado con acciones, modal de edición y
+  eliminación con confirmación y guarda (no elimina si tiene compras); sección
+  **Datos tributarios** en alta y edición (tipo de contribuyente, retención en
+  la fuente y retención de IVA desde el catálogo de la empresa, más sustento
+  tributario desplegable de 14 opciones).
+- `app/actions/catalogos.ts`: `editarProveedorAction` y
+  `eliminarProveedorAction`, validación Zod de nuevos campos, pertenencia de
+  casilleros y compatibilidad Renta/IVA.
+- **Sustento tributario** convertido a desplegable también en Compras
+  (`components/form-compra.tsx`), revisión de Comprobantes SRI
+  (`components/acciones-comprobante-sri.tsx`) y validado en los server actions
+  (`app/actions/compras.ts`, `app/actions/comprobantes-sri.ts`); seed usa el
+  valor por defecto del catálogo y asigna datos tributarios demo a proveedores.
+- Verificado con `npx tsc --noEmit`, `npm run lint` y E2E de proveedores en
+  `http://localhost:3055/empresa/5/proveedores` (alta, edición, guarda al
+  eliminar con compras y eliminación sin compras; 0 errores de consola).

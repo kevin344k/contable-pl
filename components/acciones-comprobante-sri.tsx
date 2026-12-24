@@ -38,12 +38,33 @@ import {
   porcentajeTexto,
   type TipoRetencionOpcion,
 } from "@/lib/retenciones";
+import {
+  SUSTENTO_TRIBUTARIO_DEFECTO,
+  normalizarSustento,
+  opcionesSustentoTributario,
+} from "@/lib/datos-tributarios";
 import { money } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+
+function OpcionesSustentoTributario({
+  valorActual,
+}: {
+  valorActual?: string | null;
+}) {
+  return (
+    <>
+      {opcionesSustentoTributario(valorActual).map((o) => (
+        <option key={o.valor} value={o.valor}>
+          {o.etiqueta}
+        </option>
+      ))}
+    </>
+  );
+}
 
 export type TerceroOpcion = {
   id: number;
@@ -491,11 +512,13 @@ function ModalProcesarComprobante({
                 {esCompra && (
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="sri-sustento">Sustento tributario</Label>
-                    <Input
+                    <Select
                       id="sri-sustento"
                       name="sustento"
-                      defaultValue="01 - Crédito tributario"
-                    />
+                      defaultValue={SUSTENTO_TRIBUTARIO_DEFECTO}
+                    >
+                      <OpcionesSustentoTributario />
+                    </Select>
                   </div>
                 )}
               </div>
@@ -677,7 +700,9 @@ function ModalRevisarComprobante({
   );
   const [formaPago, setFormaPago] = useState(b.formaPago || "CREDITO");
   const [tipoIngreso, setTipoIngreso] = useState(b.tipoIngreso || "BIENES");
-  const [sustento, setSustento] = useState(b.sustento || "01 - Crédito tributario");
+  const [sustento, setSustento] = useState(
+    normalizarSustento(b.sustento) || SUSTENTO_TRIBUTARIO_DEFECTO,
+  );
   const [deducible, setDeducible] = useState(b.deducible);
 
   const [subtotal, setSubtotal] = useState(b.subtotal.toFixed(2));
@@ -872,12 +897,14 @@ function ModalRevisarComprobante({
               {esCompra ? (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="sri-aj-sustento">Sustento tributario</Label>
-                  <Input
+                  <Select
                     id="sri-aj-sustento"
                     name="sustento"
                     value={sustento}
                     onChange={(e) => setSustento(e.target.value)}
-                  />
+                  >
+                    <OpcionesSustentoTributario valorActual={sustento} />
+                  </Select>
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">

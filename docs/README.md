@@ -12,6 +12,7 @@ menú lateral), con marca, código e identidad propias.
 | [`modulos.md`](./modulos.md) | Catálogo de **todos los módulos**: para qué sirve cada uno, qué hace Contafácil, qué hay implementado y qué falta. |
 | [`roadmap.md`](./roadmap.md) | Plan de implementación por fases para completar todas las funcionalidades, respetando el orden de dependencias. |
 | [`requerimientos-cliente.md`](./requerimientos-cliente.md) | Requerimientos recibidos de L. Almeida (22-12-2026): plan de cuentas Super (R1 ✅), porcentajes de retención (R2 ✅), icono «Ver» (R3 ✅) y bandeja de comprobantes del SRI (R4 ✅ base; descarga SOAP pendiente de Fase 6). |
+| [`pendientes-contadora.md`](./pendientes-contadora.md) | Cosas pendientes por confirmar con la contadora: casillero 3440, impuesto Renta/IVA, porcentajes «Por definir», vigencia y listado completo de casilleros. |
 | [`bitacora.md`](./bitacora.md) | Registro cronológico de lo que se ha hecho, problemas encontrados y decisiones tomadas. |
 
 ## Reglas del proyecto
@@ -60,12 +61,15 @@ menú lateral), con marca, código e identidad propias.
   con el comprobante, montos, retenciones (con tipo y porcentaje aplicado) y su
   asiento contable real (badge «Cuadra»); disponible también para el cliente
   sin acciones de escritura.
-- **Retenciones — R2 ✅:** catálogo configurable de tipos de retención de
-  renta e IVA (9 tipos base referenciales del SRI + CRUD, vigencias, activo,
-  guardas), cálculo automático `base × %` editable en Ventas y Compras con
-  porcentaje aplicado guardado en cada documento, y reportes de retención de
-  ventas y compras (pestañas en Retenciones e informes) que cuadran con los
-  valores guardados. Ver [`modulos.md`](./modulos.md) §6.5.
+- **Retenciones — R2 ✅:** catálogo configurable de casilleros de retención
+  (32 casilleros base del listado oficial, impuesto Renta/IVA pendiente de
+  asignar, porcentajes «Por definir» cuando no tienen valor, CRUD con guardas),
+  cálculo automático `base × %` editable en Ventas y Compras con porcentaje
+  aplicado guardado en cada documento, y reportes de retención de ventas y
+  compras (pestañas en Retenciones e informes) que cuadran con los valores
+  guardados. Pendientes a confirmar con la contadora en
+  [`pendientes-contadora.md`](./pendientes-contadora.md). Ver
+  [`modulos.md`](./modulos.md) §6.5.
 - **Informes de retención ✅:** `informes/retenciones-ventas` e
   `informes/retenciones-compras` funcionales (filtros, resumen por tipo y
   detalle); el resto de Informes sigue en cascarón.

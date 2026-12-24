@@ -209,12 +209,19 @@ model Proveedor {
   correo             String?
   telefono           String?
   direccion          String?
-  sustento           String? // sustento tributario (ej. 01 - Crédito tributario)
+  sustento           String? // sustento tributario (catálogo de 14 opciones del SRI)
   deducible          Boolean  @default(true)
+  /// Datos tributarios del proveedor: tipo de contribuyente y casilleros de
+  /// retención por defecto (en la fuente y de IVA).
+  tipoContribuyente  String?
+  retencionFuenteId  Int?
+  retencionIvaId     Int?
   createdAt          DateTime @default(now())
 
-  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  compras Compra[]
+  empresa         Empresa        @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  compras         Compra[]
+  retencionFuente TipoRetencion? @relation("ProveedorRetFuente", fields: [retencionFuenteId], references: [id], onDelete: SetNull)
+  retencionIva    TipoRetencion? @relation("ProveedorRetIva", fields: [retencionIvaId], references: [id], onDelete: SetNull)
 
   @@unique([empresaId, identificacion])
   @@index([empresaId])
@@ -418,11 +425,13 @@ model TipoRetencion {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
-  empresa      Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
-  ventasRenta  Venta[]  @relation("VentaRetRenta")
-  ventasIva    Venta[]  @relation("VentaRetIva")
-  comprasRenta Compra[] @relation("CompraRetRenta")
-  comprasIva   Compra[] @relation("CompraRetIva")
+  empresa              Empresa     @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  ventasRenta          Venta[]     @relation("VentaRetRenta")
+  ventasIva            Venta[]     @relation("VentaRetIva")
+  comprasRenta         Compra[]    @relation("CompraRetRenta")
+  comprasIva           Compra[]    @relation("CompraRetIva")
+  proveedoresRetFuente Proveedor[] @relation("ProveedorRetFuente")
+  proveedoresRetIva    Proveedor[] @relation("ProveedorRetIva")
 
   @@unique([empresaId, codigo])
   @@index([empresaId, impuesto])

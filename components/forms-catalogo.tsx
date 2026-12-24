@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import { Loader2, Plus, TriangleAlert } from "lucide-react";
 import {
   crearClienteAction,
-  crearProveedorAction,
   crearGastoAction,
 } from "@/app/actions/catalogos";
 import { Button } from "@/components/ui/button";
@@ -87,75 +86,6 @@ export function NuevoClienteForm({ empresaId }: { empresaId: number }) {
       </div>
 
       <BotonGuardar pendiente={pendiente} texto="Agregar cliente" />
-    </form>
-  );
-}
-
-export function NuevoProveedorForm({ empresaId }: { empresaId: number }) {
-  const accion = crearProveedorAction.bind(null, empresaId);
-  const [estado, formAction, pendiente] = useActionState(accion, {});
-
-  return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <ErrorForm error={estado.error} />
-
-      <div className="grid grid-cols-[110px_1fr] gap-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="prov-tipo">Tipo</Label>
-          <Select id="prov-tipo" name="tipoIdentificacion" defaultValue="RUC">
-            <option value="RUC">RUC</option>
-            <option value="CEDULA">Cédula</option>
-            <option value="PASAPORTE">Pasaporte</option>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="prov-ident">Identificación</Label>
-          <Input
-            id="prov-ident"
-            name="identificacion"
-            placeholder="1790000000001"
-            inputMode="numeric"
-            required
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="prov-razon">Razón social</Label>
-        <Input id="prov-razon" name="razonSocial" placeholder="PROVEEDOR S.A." required />
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="prov-correo">Correo</Label>
-          <Input id="prov-correo" name="correo" type="email" placeholder="ventas@…" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="prov-tel">Teléfono</Label>
-          <Input id="prov-tel" name="telefono" placeholder="04…" />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="prov-sustento">Sustento tributario</Label>
-        <Input
-          id="prov-sustento"
-          name="sustento"
-          defaultValue="01 - Crédito tributario"
-        />
-      </div>
-
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="deducible"
-          defaultChecked
-          className="size-4 rounded border-input accent-[var(--primary)]"
-        />
-        Compras deducibles por defecto
-      </label>
-
-      <BotonGuardar pendiente={pendiente} texto="Agregar proveedor" />
     </form>
   );
 }

@@ -17,6 +17,11 @@ import {
   tipoComprobanteSriLabel,
 } from "@/lib/comprobantes-sri";
 import { resolverTipoRetencion } from "@/lib/catalogo-retenciones";
+import {
+  SUSTENTO_TRIBUTARIO_DEFECTO,
+  esSustentoCatalogo,
+  normalizarSustento,
+} from "@/lib/datos-tributarios";
 import { money } from "@/lib/format";
 import {
   eliminarAsientosDeOrigen,
@@ -77,6 +82,18 @@ const casilla = z.preprocess(
   z.boolean(),
 );
 
+const sustentoSchema = z
+  .string()
+  .trim()
+  .max(200, "El sustento tributario es demasiado largo (máximo 200 caracteres).")
+  .optional()
+  .default("")
+  .transform((v) => normalizarSustento(v))
+  .refine(
+    (v) => !v || esSustentoCatalogo(v),
+    "Selecciona un sustento tributario del catálogo.",
+  );
+
 const procesarSchema = z.object({
   comprobanteId: z.coerce.number().int().positive(),
   retRentaTipoId: tipoIdSchema(),
@@ -85,7 +102,7 @@ const procesarSchema = z.object({
   retIva: montoOpcional(),
   formaPago: z.enum(["CREDITO", "CAJA", "BANCO"]).default("CREDITO"),
   tipoIngreso: z.enum(["BIENES", "SERVICIOS"]).default("BIENES"),
-  sustento: z.string().trim().max(120).optional().default(""),
+  sustento: sustentoSchema,
   deducible: casilla,
 });
 
@@ -98,7 +115,7 @@ const revisarSchema = z.object({
     .positive("Selecciona el proveedor o cliente."),
   formaPago: z.enum(["CREDITO", "CAJA", "BANCO"]).default("CREDITO"),
   tipoIngreso: z.enum(["BIENES", "SERVICIOS"]).default("BIENES"),
-  sustento: z.string().trim().max(120).optional().default(""),
+  sustento: sustentoSchema,
   deducible: casilla,
   subtotal: z.coerce
     .number({ error: "Ingresa un subtotal válido." })
@@ -444,7 +461,7 @@ export async function procesarComprobanteAction(
                 tipoIdentificacion: tipoIdentificacionPorRuc(rucProveedor),
                 identificacion: rucProveedor,
                 razonSocial: nombreProveedor,
-                sustento: "01 - Crédito tributario",
+                sustento: SUSTENTO_TRIBUTARIO_DEFECTO,
                 deducible: true,
               },
             });
@@ -456,7 +473,7 @@ export async function procesarComprobanteAction(
               numeroComprobante: actual.numero,
               tipoComprobante: tipoCompraDesdeSri(actual.tipo),
               formaPago: d.formaPago,
-              sustento: d.sustento || "01 - Crédito tributario",
+              sustento: d.sustento || SUSTENTO_TRIBUTARIO_DEFECTO,
               fecha: actual.fechaEmision,
               subtotal: base,
               iva,
@@ -725,7 +742,7 @@ export async function revisarComprobanteAction(
           data: {
             ...datosBase,
             proveedorId: d.terceroId,
-            sustento: d.sustento || "01 - Crédito tributario",
+            sustento: d.sustento || SUSTENTO_TRIBUTARIO_DEFECTO,
             deducible: d.deducible,
           },
         });

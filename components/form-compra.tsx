@@ -16,6 +16,11 @@ import {
   porcentajeTexto,
   type TipoRetencionOpcion,
 } from "@/lib/retenciones";
+import {
+  SUSTENTO_TRIBUTARIO_DEFECTO,
+  SUSTENTOS_TRIBUTARIOS,
+  etiquetaSustento,
+} from "@/lib/datos-tributarios";
 
 type ProveedorOpcion = { id: number; razonSocial: string; identificacion: string };
 
@@ -196,12 +201,17 @@ export function FormCompra({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="sustento">Sustento tributario</Label>
-            <Input
+            <Select
               id="sustento"
               name="sustento"
-              placeholder="01 - Crédito tributario"
-              defaultValue="01 - Crédito tributario"
-            />
+              defaultValue={SUSTENTO_TRIBUTARIO_DEFECTO}
+            >
+              {SUSTENTOS_TRIBUTARIOS.map((s) => (
+                <option key={s.codigo} value={etiquetaSustento(s)}>
+                  {etiquetaSustento(s)}
+                </option>
+              ))}
+            </Select>
           </div>
 
           <div className="flex flex-col gap-1.5">

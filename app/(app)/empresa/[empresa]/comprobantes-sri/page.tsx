@@ -24,6 +24,10 @@ import {
 import { VerDocumento } from "@/components/ver-documento";
 import { vistaAsiento, vistaComprobanteSri } from "@/lib/documentos";
 import {
+  SUSTENTO_TRIBUTARIO_DEFECTO,
+  normalizarSustento,
+} from "@/lib/datos-tributarios";
+import {
   ESTADOS_SRI,
   FASES_COMPROBANTE,
   TIPOS_COMPROBANTE_SRI,
@@ -316,7 +320,9 @@ export default async function ComprobantesSriPage({
             formaPago:
               c.compra?.formaPago ?? c.venta?.formaPago ?? "CREDITO",
             tipoIngreso: c.venta?.tipoIngreso ?? "BIENES",
-            sustento: c.compra?.sustento ?? "01 - Crédito tributario",
+            sustento:
+              normalizarSustento(c.compra?.sustento) ||
+              SUSTENTO_TRIBUTARIO_DEFECTO,
             deducible: c.compra?.deducible ?? true,
             subtotal: Number(c.compra?.subtotal ?? c.venta?.subtotal ?? 0),
             iva: Number(c.compra?.iva ?? c.venta?.iva ?? 0),

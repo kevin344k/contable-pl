@@ -241,8 +241,9 @@ IVA, retenciones y (a futuro) asientos y ATS.
 - **Implementado:**
   - Listado con filtros (texto/estado), totales y últimos 100 documentos.
   - Alta con: proveedor, número de comprobante, tipo (`FACTURA`,
-    `NOTA_VENTA`, `LIQUIDACION_COMPRA`, `OTRO`), sustento tributario, fecha,
-    subtotal, IVA 15 % editable, **tipo de retención de renta (base subtotal)
+    `NOTA_VENTA`, `LIQUIDACION_COMPRA`, `OTRO`), **sustento tributario** como
+    lista desplegable con las 14 opciones del catálogo SRI (`lib/datos-tributarios.ts`),
+    fecha, subtotal, IVA 15 % editable, **tipo de retención de renta (base subtotal)
     y de IVA (base IVA)** con cálculo automático `base × porcentaje` y monto
     editable, **forma de pago** (`CREDITO` → proveedores, `CAJA`, `BANCO`),
     deducible, estado y observación. Valida duplicados y proveedor de la
@@ -269,10 +270,32 @@ IVA, retenciones y (a futuro) asientos y ATS.
 
 ### 4.2 Proveedores (`proveedores`) 🔒 ✅
 
-- **Para qué sirve:** catálogo de proveedores con identificación, contacto,
-  **sustento tributario** y si es **deducible**.
-- **Implementado:** listado + alta con validación de duplicados.
-- **Pendiente:** edición, eliminación lógica, búsqueda, importación.
+- **Para qué sirve:** catálogo editable de proveedores con identificación,
+  contacto, **sustento tributario**, **datos tributarios** (tipo de
+  contribuyente, retención en la fuente y retención de IVA) y si es
+  **deducible**.
+- **Ruta:** `/empresa/{id}/proveedores`
+- **Código:** `app/(app)/empresa/[empresa]/proveedores/page.tsx`,
+  `components/proveedores.tsx`, `app/actions/catalogos.ts`,
+  `lib/datos-tributarios.ts`
+- **Implementado:**
+  - Listado con identificación, razón social/contacto, sustento, datos
+    tributarios, deducible y contador de compras.
+  - **Alta y edición** con modal (`campos` compartidos): razón social,
+    identificación, contacto, dirección, tipo de contribuyente, retención en
+    la fuente y retención de IVA (desplegables del catálogo de retenciones de
+    la empresa) y sustento tributario (desplegable de 14 opciones del SRI).
+    Valida identificación duplicada, pertenencia de casilleros y compatibilidad
+    de impuesto.
+  - **Eliminar** con confirmación y guarda: no se elimina si tiene compras
+    asociadas; se muestra el número de compras.
+  - Modelo `Proveedor` ampliado con `tipoContribuyente`,
+    `retencionFuenteId` y `retencionIvaId` (FK a `TipoRetencion`, `SetNull`);
+    migración `20261224164033_proveedor_datos_tributarios` normaliza el
+    sustento histórico al catálogo de 14 opciones.
+- **Pendiente:** búsqueda/filtros, importación, y aplicar automáticamente las
+  retenciones por defecto del proveedor en Compras (hoy los documentos eligen
+  el casillero manualmente).
 
 ---
 
