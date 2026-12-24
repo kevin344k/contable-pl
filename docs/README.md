@@ -34,7 +34,7 @@ menú lateral), con marca, código e identidad propias.
 5. **Cada avance se registra** en `docs/bitacora.md` y se actualiza el estado
    del módulo en `docs/modulos.md`.
 
-## Estado resumen (al 2026-12-22)
+## Estado resumen (al 2026-12-24)
 
 - **Funcionando (fase 1):** login, multiempresa con roles, dashboard, ventas,
   compras, gastos, clientes, proveedores, selector de empresas.
@@ -83,13 +83,22 @@ menú lateral), con marca, código e identidad propias.
   (tercero, montos, retenciones, forma de pago, sustento, tipo de ingreso)
   antes de contabilizar, notas de crédito como asiento de reverso, anulados
   bloqueados y ventana «Ver» con el asiento. La descarga automática SOAP del
-  SRI queda para la Fase 6 (L. Almeida confirmó que tienen certificado `.p12`;
-  falta coordinar archivo/clave/ambiente). Ver [`modulos.md`](./modulos.md) §12.
+  SRI queda para la Fase 6. Ver [`modulos.md`](./modulos.md) §12.
+- **Firma electrónica — certificado `.p12` y carga XML ✅ (24-12-2026):** nuevo
+  apartado en el sidebar **Firma electrónica** (solo contador) donde se sube el
+  `.p12`/`.pfx` de la empresa con su contraseña (validado con `node-forge` y
+  guardado cifrado con AES-256-GCM), se ve su titular, RUC/cédula, emisor,
+  vigencia y huella, se reemplaza o elimina, y se cargan comprobantes XML/CSV
+  del SRI en la misma pantalla. El `.p12` es la firma electrónica; la descarga
+  automática desde el SRI necesita credenciales de SRI en Línea (pendiente
+  Fase 6). Ver [`modulos.md`](./modulos.md) §9.1.
 - **Cascarón** (ruta y permisos listos, sin lógica de negocio): comprobantes de
   retención como documento, Asiento de cierre, Índices financieros y ATS;
-  Declaraciones SRI, Nómina, Firmador PDF, resto de Informes y Soporte.
+  Declaraciones SRI, Nómina, Firmador PDF (firmar/validar), resto de Informes y
+  Soporte.
 - **Siguiente paso:** ver [`requerimientos-cliente.md`](./requerimientos-cliente.md)
   y [`roadmap.md`](./roadmap.md) — resto de Fase 3 (comprobante de retención
   como documento, ATS, formularios 103/104, anulados con motivo), descarga
-  automática SOAP del SRI (Fase 6, al coordinar `.p12`) y resto de Fase 2
-  (asiento de cierre, índices financieros).
+  automática SOAP del SRI (Fase 6; el `.p12` ya se sube cifrado, faltan las
+  credenciales de SRI en Línea y el ambiente) y resto de Fase 2 (asiento de
+  cierre, índices financieros).

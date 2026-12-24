@@ -29,6 +29,7 @@ Leyenda de estados:
 | Declaraciones SRI 🔒 | 1 | 🚧 |
 | Nómina 🔒 | 8 | 🚧 |
 | Firmador PDF 🔒 | 2 | 🚧 |
+| Firma electrónica 🔒 | 1 | ✅ Certificado `.p12` cifrado + carga XML/CSV del SRI |
 | Informes | 8 | ✅ 2 (Retención ventas, Retención compras) · 🚧 6 |
 | Soporte | 1 | 🚧 |
 | Comprobantes SRI (R4) | 1 | ✅ Bandeja, importación XML/CSV y flujo Recibido → Procesado → Contabilizado |
@@ -763,6 +764,35 @@ Prisma.
 del SRI** (recepción y autorización de comprobantes electrónicos) como parte
 del alcance futuro.
 
+### 9.1 Firma electrónica (certificado .p12 y carga XML) 🔒 ✅
+
+| | |
+|---|---|
+| **Ruta** | `/empresa/{id}/firma-electronica` (entrada de menú «Firma electrónica») |
+| **Rol** | Solo contador (`CLIENTE` recibe 404 y no ve el menú) |
+| **Estado** | ✅ Funcional (24-12-2026): certificado `.p12` cifrado y carga XML/CSV; firmado de PDF y descarga automática SRI pendientes |
+| **Código** | `app/(app)/empresa/[empresa]/firma-electronica/page.tsx`, `components/firma-electronica.tsx`, `app/actions/certificado-empresa.ts`, `lib/certificado-p12.ts`, `lib/cifrado-secretos.ts` |
+| **Modelo** | `CertificadoEmpresa` (uno a uno con `Empresa`) — migración `20261224195049_certificado_empresa` |
+
+- **Subida de certificado:** el contador elige el `.p12`/`.pfx` y escribe su
+  contraseña. El servidor valida el PKCS#12 con `node-forge` (contraseña,
+  certificado y clave privada, vigencia, extensión y tamaño ≤5 MB) y extrae
+  titular, RUC/cédula, emisor, serie, huella SHA-256 y fechas de vigencia.
+- **Almacenamiento seguro:** archivo y contraseña se guardan cifrados con
+  AES-256-GCM (`lib/cifrado-secretos.ts`, clave derivada de `AUTH_SECRET`);
+  nunca se exponen a la UI. Se puede reemplazar o eliminar; la ficha muestra
+  estado (vigente / vence pronto / vencido) y avisa si la identificación del
+  certificado no coincide con el RUC de la empresa.
+- **Carga XML/CSV:** la misma página incluye el formulario de importación de
+  comprobantes del SRI (`#cargar-xml`), que alimenta la bandeja de
+  Comprobantes SRI con el mismo parser, deduplicación y flujo existentes.
+- **Nota:** el `.p12` es la firma electrónica (para firmar documentos); la
+  descarga automática desde el SRI se conectará con credenciales de SRI en
+  Línea (usuario/clave), todavía pendiente en Fase 6.
+- **Verificación:** e2e `firma-electronica-e2e.mjs` (subida, cifrado,
+  reemplazo, aviso de RUC, carga XML, eliminación, permisos de cliente y 0
+  errores de consola).
+
 ---
 
 ## 10. Informes (2 de 8 funcionales)
@@ -810,7 +840,7 @@ lógica de negocio; puede abordarse al final o enlazarse a documentación extern
 |---|---|
 | **Ruta** | `/empresa/{id}/comprobantes-sri` (entrada de menú «Comprobantes SRI», visible para contador y cliente) |
 | **Rol** | Contador (carga, procesa, contabiliza, anula, reactiva, elimina) y cliente (solo lectura + «Ver») |
-| **Estado** | ✅ Funcional (22-12-2026) — base R4; descarga automática SOAP del SRI pendiente (Fase 6) |
+| **Estado** | ✅ Funcional (22-12-2026) — base R4; descarga automática SOAP del SRI pendiente (Fase 6). La carga XML/CSV también está disponible en `firma-electronica` |
 | **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `app/actions/comprobantes-sri.ts`, `lib/comprobantes-sri.ts`, `lib/sri-xml.ts` |
 | **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` (relaciones `compraId`/`ventaId` únicos opcionales y `creoDocumento`) — migración `20261222220904_comprobantes_sri` |
 
@@ -902,9 +932,11 @@ bloqueado y consultable con «Ver»).
   contable (135 ✓). Ver [`bitacora.md`](./bitacora.md) sesiones 6 y 7.
 
 **Pendiente (Fase 6 / siguientes iteraciones):** descarga automática desde los
-web services SOAP del SRI con certificado `.p12` y credenciales (hoy la carga es
-por XML/CSV del portal); comprobantes de retención como documento contable
-propio; ajustes finos de notas de crédito/débito; exportación/descarga masiva.
+web services SOAP del SRI con credenciales de SRI en Línea (el `.p12` de firma
+electrónica ya se puede subir cifrado en `firma-electronica`; hoy la carga de
+comprobantes es por XML/CSV del portal); comprobantes de retención como
+documento contable propio; ajustes finos de notas de crédito/débito;
+exportación/descarga masiva.
 
 ---
 
@@ -918,12 +950,13 @@ propio; ajustes finos de notas de crédito/débito; exportación/descarga masiva
 | Auth y aislamiento | `lib/auth.ts` | ✅ | `requireUsuario()`, `requireEmpresa()`: valida membresía a la empresa de la URL y expone `esContador`. Toda acción y consulta filtra por `empresaId`. |
 | Selector de empresa | `/empresas` | ✅ | Lista las empresas del usuario con su rol y enlaza al dashboard. |
 | AppShell | `components/app-shell.tsx` | ✅ | Sidebar colapsable con el menú completo, buscador `Ctrl+K`, breadcrumb, tema claro/oscuro, selector de empresa y usuario. |
-| Base de datos | `prisma/schema.prisma` | ✅ | `Empresa` (con `planCuentas` y flags tributarios), `Usuario`, `Membresia` (rol + activo), `Cliente`, `Proveedor`, `Venta`, `Compra`, `Gasto`, `CuentaContable`, `ParametroCuenta`, `TipoRetencion`, `ComprobanteSri`, `CentroCosto`, `Asiento`, `AsientoDetalle`. PostgreSQL 16 + Prisma 6. Migraciones: `init`, `plan_cuentas_scvs`, `nucleo_contable`, `retenciones`, `comprobantes_sri`, `plan_simplificado`, `parametros_usuarios`. |
+| Base de datos | `prisma/schema.prisma` | ✅ | `Empresa` (con `planCuentas` y flags tributarios), `Usuario`, `Membresia` (rol + activo), `CertificadoEmpresa` (`.p12` y contraseña cifrados), `Cliente`, `Proveedor`, `Venta`, `Compra`, `Gasto`, `CuentaContable`, `ParametroCuenta`, `TipoRetencion`, `ComprobanteSri`, `CentroCosto`, `Asiento`, `AsientoDetalle`. PostgreSQL 16 + Prisma 6. Migraciones: `init`, `plan_cuentas_scvs`, `nucleo_contable`, `retenciones`, `comprobantes_sri`, `plan_simplificado`, `parametros_usuarios`, `casillero_retenciones`, `proveedor_datos_tributarios`, `certificado_empresa`. |
 | Datos demo | `prisma/seed.ts` | ✅ | Resiembra determinista: 2 empresas (cada una con la **plantilla simplificada de 81 cuentas**, 13 cuentas por defecto, 9 tipos de retención base y 10 comprobantes SRI demo; obligado a llevar contabilidad y agente de retención activos), 2 usuarios, 309 ventas, 254 compras, 96 gastos, sin asientos (se generan desde «Generar diarios» o al contabilizar). Limpia también comprobantes SRI, asientos, detalles y centros de costo al resembrar. |
 | Reglas contables | `lib/reglas-contables.ts` | ✅ | Client-safe: labels de origen/estado/forma de pago, `formatearNumeroAsiento`, categorías de gasto y `CUENTA_GASTO_POR_CATEGORIA`, usos de cuentas por defecto. |
 | Generador de asientos | `lib/contabilidad/generador.ts` | ✅ | Reglas venta/compra/gasto, validación de cuentas/centros, inserción transaccional, generación por lote, pendientes, revisión de configuración y conteo de documentos sin asiento. |
 | Vistas de documentos | `lib/documentos.ts` + `components/ver-documento.tsx` | ✅ | View-models de solo lectura (`vistaVenta`, `vistaCompra`, `vistaGasto`, `vistaComprobanteSri`, `vistaAsiento`) y ventana modal «Ver» (R3/R4) con comprobante, montos y asiento. |
 | Comprobantes SRI | `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`, `app/actions/comprobantes-sri.ts` | ✅ | Etiquetas y destino contable de comprobantes electrónicos; parser XML/CSV del SRI; importación, procesamiento, contabilización, anulación y reversión a Recibido. |
+| Firma electrónica | `lib/certificado-p12.ts`, `lib/cifrado-secretos.ts`, `app/actions/certificado-empresa.ts`, `components/firma-electronica.tsx` | ✅ | Valida el `.p12` con `node-forge`, cifra archivo/contraseña con AES-256-GCM derivado de `AUTH_SECRET`, guarda metadatos por empresa y permite subir/reemplazar/eliminar el certificado; incluye carga XML/CSV. |
 | Consulta SRI | `app/actions/sri.ts`, `lib/sri-consulta.ts`, `components/consulta-sri.tsx` | ✅ | Consulta desde el servidor la ficha pública del contribuyente (RUC o cédula como `…001`); autocompleta Proveedores y Clientes y muestra estado, régimen, contabilidad, agente de retención y actividad. |
 | Provisión plan de cuentas | `prisma/provisionar-plan-cuentas.ts` (`npm run db:plan-cuentas`) | ✅ | Copia idempotente del catálogo SCVS y de las cuentas por defecto para empresas ya existentes. |
 | Alta de usuarios reales | `prisma/crear-usuario.ts` | ✅ | CLI para crear empresa + usuario + membresía (contador o cliente) en producción. |

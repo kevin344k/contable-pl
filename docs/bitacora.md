@@ -1492,3 +1492,46 @@ avance.
   cerrado por defecto y se abre al pulsar), RUC inexistente (mensaje del SRI y
   alta manual), parámetros de la empresa nueva guardados y autocompletado de
   Clientes intacto; 0 errores de consola. Empresas de prueba eliminadas.
+
+---
+
+## 2026-12-24 — Sesión 14: subida del certificado .p12 y carga XML desde el sidebar
+
+- **Nuevo apartado en el sidebar: «Firma electrónica»** (solo contador,
+  `soloContador: true`, ruta `/empresa/{id}/firma-electronica`). Reúne dos
+  cosas en la misma pantalla: el certificado `.p12` de la empresa y la carga
+  manual de comprobantes XML/CSV del SRI (reutiliza
+  `components/importar-comprobantes-sri.tsx` con ancla `#cargar-xml`).
+- **Modelo `CertificadoEmpresa`** (uno a uno con `Empresa`, migración
+  `20261224195049_certificado_empresa`): guarda metadatos visibles (nombre de
+  archivo, titular, identificación, emisor, número de serie, huella SHA-256 y
+  vigencia) y el archivo `.p12` más su contraseña **cifrados con AES-256-GCM**
+  (`lib/cifrado-secretos.ts`, clave derivada de `AUTH_SECRET`). Nunca se
+  devuelve el contenido cifrado ni la contraseña a la UI.
+- **Validación del PKCS#12** (`lib/certificado-p12.ts`, `node-forge`): al
+  subir se comprueba la contraseña, que exista certificado y clave privada, se
+  rechazan archivos vencidos o aún no vigentes, extensiones distintas de
+  `.p12`/`.pfx` y tamaños mayores a 5 MB; se extraen titular, RUC/cédula,
+  emisor, serie y huella SHA-256.
+- **Acciones** (`app/actions/certificado-empresa.ts`): subir/reemplazar y
+  eliminar certificado, con `requireEmpresa`, rol contador y revalidación de
+  `firma-electronica` y `parametros-empresa`. En la UI
+  (`components/firma-electronica.tsx`) se muestra el estado (vigente / vence en
+  ≤30 días / vencido), los metadatos, un aviso si la identificación del
+  certificado no coincide con el RUC de la empresa y la confirmación antes de
+  eliminar. Parámetros de la empresa muestra el estado del certificado y un
+  enlace directo al apartado.
+- **Nota técnica:** el `.p12` es la **firma electrónica** (se usará para firmar
+  documentos); la descarga automática de comprobantes desde el SRI requiere
+  credenciales de **SRI en Línea** (usuario/clave) y sigue pendiente en Fase 6.
+  Se subió `experimental.serverActions.bodySizeLimit` a `12mb` para permitir
+  certificados y varios XML/CSV en una misma acción.
+- **Verificación:** `npx tsc --noEmit` y `npm run lint` OK. E2E Playwright
+  `firma-electronica-e2e.mjs` en `:3055`: link en sidebar, estado vacío,
+  rechazo de extensión inválida y de contraseña incorrecta, subida válida con
+  metadatos, cifrado AES-256-GCM verificado descifrando archivo y contraseña
+  contra la BD, integración en Parámetros, reemplazo con aviso de RUC distinto,
+  importación de XML desde la misma página (10 → 11 comprobantes en bandeja),
+  eliminación desde la UI, cliente sin link y con 404, 0 errores de consola y
+  limpieza de datos de prueba (demo intacta: 10 comprobantes por empresa, 0
+  certificados).

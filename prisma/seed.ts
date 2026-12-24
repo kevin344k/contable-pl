@@ -405,6 +405,7 @@ async function crearEmpresa(data: {
 
 async function main() {
   console.log("Limpiando datos…");
+  await prisma.certificadoEmpresa.deleteMany();
   await prisma.comprobanteSri.deleteMany();
   await prisma.asientoDetalle.deleteMany();
   await prisma.asiento.deleteMany();

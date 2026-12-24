@@ -11,8 +11,9 @@ flujo Recibido → Procesado → Contabilizado) están **implementados**, y el
 **núcleo contable** (Fase 2.2–2.4: centros de costo, libro diario/mayor,
 generador de diarios y asiento manual) quedó operativo — ver el detalle en cada
 sección y en [`bitacora.md`](./bitacora.md). La descarga automática SOAP del
-SRI (Fase 6, con certificado `.p12`) sigue pendiente y conserva sus preguntas
-abiertas.
+SRI (Fase 6) sigue pendiente; el certificado `.p12` ya se puede subir cifrado
+en el apartado **Firma electrónica** y la descarga automática requiere
+credenciales de SRI en Línea (usuario/clave).
 
 ## Resumen
 
@@ -30,7 +31,7 @@ abiertas.
 | 1. ¿Catálogo completo SCVS (NIIF) o simplificado? ¿RIMPE usa otro? | «Simplificado para que se pueda modificar o agregar cuentas» | **Plan simplificado** por defecto (81 cuentas base derivadas del SCVS, incluidas las 13 cuentas por defecto y las cuentas de gasto del generador; editable, con subcuentas propias). El **catálogo SCVS completo (445 cuentas)** queda como plantilla opcional: se puede cargar desde el Plan de cuentas con «Cargar plan completo SCVS» (agrega solo las que faltan, conserva cuentas propias/configuración) o al crear empresa con `--plan COMPLETO_SCVS`. **Pendiente confirmar** si RIMPE usa el mismo plan simplificado. |
 | 2. ¿Porcentajes precargados y editables o totalmente configurables? ¿Vigencia por año? | «Precargados y configurables para crear nuevos por cambios tributarios» | **Ya cumplía R2**: 9 tipos base precargados, editables y desactivables, con vigencia desde/hasta y creación de tipos propios. Sin cambios de fondo; validar con ella los códigos/porcentajes base. |
 | 3. ¿El «Ver» muestra solo el comprobante o también el asiento? | «Comprobante y Asiento» | **Ya implementado (R3/R4)**: la ventana «Ver» muestra comprobante, montos, retenciones y el asiento contable con badge «Cuadra». Sin cambios. |
-| 4. ¿Descarga automática desde el SRI o XML/CSV primero? ¿Tienen certificado `.p12`? | «Sí» | Se interpreta que **sí tienen certificado `.p12`** (o que quieren la descarga automática). La bandeja ya carga XML/CSV; la **descarga SOAP automática queda en Fase 6** a la espera de coordinar `.p12`, clave, RUC y ambiente (pruebas/producción). Confirmar la interpretación con ella. |
+| 4. ¿Descarga automática desde el SRI o XML/CSV primero? ¿Tienen certificado `.p12`? | «Sí» | La bandeja ya carga XML/CSV (también desde **Firma electrónica**) y se agregó la subida del certificado `.p12` cifrado por empresa. Se aclaró que el `.p12` es la firma electrónica y que la descarga automática usa credenciales de **SRI en Línea**; queda en Fase 6 a la espera de coordenar usuario/clave y ambiente (pruebas/producción). |
 | 5. ¿«Procesado» crea automáticamente la compra/venta o lo revisa el contador? | «Se ajusta cuando ya esté para contabilizar» | Implementado el **ajuste del borrador antes de contabilizar**: en la bandeja, un comprobante PROCESADO tiene «Revisar» (modal *Revisar y contabilizar*) con tercero, subtotal, IVA, retenciones R2, forma de pago, sustento/deducible o tipo de ingreso precargados y editables, y botones **Guardar ajustes** (sigue PROCESADO) o **Guardar y contabilizar** (guardar + asiento en una transacción). El borrador nace al procesar y se ajusta cuando está listo para contabilizar. |
 
 ---
@@ -419,10 +420,12 @@ flujo interno de tres fases: **Recibido → Procesado → Contabilizado**.
 
 1. **Origen de los comprobantes:**
    - Descarga automática desde los servicios web del SRI (comprobantes
-     recibidos y emitidos) usando el certificado de firma electrónica `.p12`
-     del contribuyente + su clave.
+     recibidos y emitidos) usando credenciales de **SRI en Línea**
+     (usuario/clave). El certificado `.p12` es la firma electrónica (se usa
+     para firmar documentos) y ya se puede subir cifrado por empresa en el
+     apartado **Firma electrónica**.
    - Alternativa mientras tanto: carga de XML/CSV descargados del portal del
-     SRI (misma bandeja).
+     SRI (misma bandeja, disponible también desde **Firma electrónica**).
 2. **Datos del comprobante:** clave de acceso, tipo (factura, nota de crédito,
    nota de débito, comprobante de retención, guía de remisión, liquidación de
    compra, nota de venta), número, fecha de emisión, RUC emisor y receptor,
@@ -553,15 +556,16 @@ usando importación de XML; la descarga automática SOAP llega con la Fase 6.
 
 **Preguntas para confirmar con L. Almeida (abiertas, no bloquean):**
 
-- ¿La carga debe ser **automática desde el SRI** (web services con
-  certificado `.p12`) desde el inicio, o se acepta primero importar XML/CSV y
-  automatizar después? — L. Almeida respondió «Sí» (se interpreta que sí
-  tienen certificado `.p12` / quieren descarga automática). Se implementó
-  primero **XML/CSV**; la descarga automática SOAP queda para la Fase 6 a la
-  espera de coordinar el `.p12`, su clave, RUC y ambiente (pruebas/producción).
+- ¿La carga debe ser **automática desde el SRI** desde el inicio, o se acepta
+  primero importar XML/CSV y automatizar después? — L. Almeida respondió «Sí»,
+  tienen certificado `.p12` y credenciales. Se implementó primero **XML/CSV** y
+  la subida cifrada del `.p12` (apartado **Firma electrónica**); la descarga
+  automática SOAP queda para la Fase 6 con credenciales de SRI en Línea y
+  ambiente (pruebas/producción).
 - ¿Ya cuentan con certificado de firma electrónica y credenciales del SRI para
-  hacer la consulta? — Respuesta: «Sí»; falta recibir/coordinar el archivo
-  `.p12`, su clave y el RUC/ambiente para implementar la Fase 6.
+  hacer la consulta? — Respuesta: «Sí»; el `.p12` ya se sube desde la app, falta
+  coordinar/integrar usuario y clave de SRI en Línea y el ambiente para
+  implementar la Fase 6.
 - «Emitidos»: ¿la empresa emite sus propios comprobantes electrónicos
   (facturación electrónica) o solo se consultan los ya emitidos? — La bandeja
   soporta ambos (emitidos/recibidos) por importación; falta confirmar el origen.
@@ -596,8 +600,9 @@ usando importación de XML; la descarga automática SOAP llega con la Fase 6.
    ver [`modulos.md`](./modulos.md) §6.5).
 5. ~~**R4 — Bandeja de comprobantes SRI**~~ ✅ **Base implementada el
    22-12-2026** (modelo + bandeja + importación XML/CSV + flujo de 3 fases +
-   notas de crédito como reverso); la descarga automática SOAP del SRI queda
-   para la Fase 6 (firmador/certificado).
+   notas de crédito como reverso); el certificado `.p12` ya se sube cifrado en
+   **Firma electrónica** (24-12-2026) y la descarga automática SOAP del SRI
+   queda para la Fase 6 con credenciales de SRI en Línea.
 6. **Fase 1.1–1.2** (Parámetros de la empresa y Usuarios) y resto de la Fase 2
    (asiento de cierre, índices financieros); resto de Fase 3 (comprobante de
    retención como documento, ATS, 103/104, anulados con motivo).

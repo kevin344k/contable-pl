@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, FileText, Inbox, Layers } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  Inbox,
+  Layers,
+  ShieldCheck,
+} from "lucide-react";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
@@ -50,6 +56,7 @@ export default async function ParametrosEmpresaPage({
     tiposRetencion,
     comprobantesSri,
     centrosCosto,
+    certificado,
   ] = await Promise.all([
     prisma.cuentaContable.count({
       where: { empresaId: emp.id, esBase: true },
@@ -63,6 +70,10 @@ export default async function ParametrosEmpresaPage({
     }),
     prisma.comprobanteSri.count({ where: { empresaId: emp.id } }),
     prisma.centroCosto.count({ where: { empresaId: emp.id } }),
+    prisma.certificadoEmpresa.findUnique({
+      where: { empresaId: emp.id },
+      select: { nombreArchivo: true, validoHasta: true },
+    }),
   ]);
 
   const vista: EmpresaParametrosVista = {
@@ -162,6 +173,29 @@ export default async function ParametrosEmpresaPage({
                     <span className="block font-medium">Comprobantes SRI</span>
                     <span className="block text-xs text-muted-foreground">
                       {comprobantesSri} en la bandeja
+                    </span>
+                  </span>
+                </Link>
+                <Link
+                  href={`/empresa/${emp.id}/firma-electronica`}
+                  className="flex items-start gap-2.5 rounded-lg p-2 -m-2 hover:bg-accent"
+                >
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span className="min-w-0">
+                    <span className="block font-medium">Firma electrónica</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {certificado
+                        ? `Certificado cargado (${certificado.nombreArchivo})${
+                            certificado.validoHasta
+                              ? ` · vence ${certificado.validoHasta.toLocaleDateString("es-EC", {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  timeZone: "America/Guayaquil",
+                                })}`
+                              : ""
+                          } · Cargar XML`
+                        : "Sin certificado .p12 · Cargar XML/CSV"}
                     </span>
                   </span>
                 </Link>

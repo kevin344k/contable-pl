@@ -153,6 +153,7 @@ model Empresa {
   asientos         Asiento[]
   tiposRetencion   TipoRetencion[]
   comprobantesSri  ComprobanteSri[]
+  certificado      CertificadoEmpresa?
 }
 
 model Usuario {
@@ -164,7 +165,34 @@ model Usuario {
   activo         Boolean  @default(true)
   createdAt      DateTime @default(now())
 
-  membresias Membresia[]
+  membresias           Membresia[]
+  certificadosSubidos CertificadoEmpresa[]
+}
+
+/// Certificado de firma electrónica (.p12/.pfx) que el contador sube para la
+/// empresa. El archivo y su contraseña se guardan cifrados (AES-256-GCM con
+/// una clave derivada de AUTH_SECRET); aquí solo se exponen sus metadatos.
+model CertificadoEmpresa {
+  id             Int       @id @default(autoincrement())
+  empresaId      Int       @unique
+  nombreArchivo  String
+  titular        String?
+  identificacion String?
+  emisor         String?
+  numeroSerie    String?
+  huellaSha256   String?
+  validoDesde    DateTime?
+  validoHasta    DateTime?
+  archivoCifrado String    @db.Text
+  claveCifrada   String    @db.Text
+  subidoPorId    Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  empresa   Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  subidoPor Usuario? @relation(fields: [subidoPorId], references: [id], onDelete: SetNull)
+
+  @@index([subidoPorId])
 }
 
 model Membresia {

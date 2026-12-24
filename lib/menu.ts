@@ -139,6 +139,14 @@ export const MENU: MenuGroup[] = [
       "Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI y flujo Recibido → Procesado → Contabilizado.",
   },
   {
+    label: "Firma electrónica",
+    icon: ShieldCheck,
+    slug: "firma-electronica",
+    soloContador: true,
+    descripcion:
+      "Certificado .p12 de la empresa y carga de comprobantes XML/CSV del SRI.",
+  },
+  {
     label: "Declaraciones SRI",
     icon: Landmark,
     slug: "declaraciones-sri",
@@ -203,6 +211,7 @@ export const ICONOS_MODULO: Record<string, LucideIcon> = {
   gastos: Receipt,
   retenciones: FileText,
   "comprobantes-sri": FileText,
+  "firma-electronica": ShieldCheck,
   "cuentas-contables": BookOpen,
   "centros-costos": Layers,
   "libros-diarios": BookOpen,

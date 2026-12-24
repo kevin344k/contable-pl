@@ -55,6 +55,12 @@ de qué hace cada módulo está en [`modulos.md`](./modulos.md).
 > correo, cambiar rol, activar/desactivar acceso, quitar miembro) y alta de
 > empresas desde `/empresas` con provisioning transaccional. Ver
 > [`bitacora.md`](./bitacora.md) sesión 8.
+>
+> **Autocompletado SRI y firma electrónica (24-12-2026, sesiones 10–14):**
+> autocompletado de proveedores/clientes/empresa por RUC o cédula, registro
+> público con empresa vacía y **apartado «Firma electrónica»** para subir el
+> `.p12` de la empresa (cifrado) y cargar comprobantes XML/CSV. Ver
+> [`bitacora.md`](./bitacora.md) y [`modulos.md`](./modulos.md) §9.1.
 
 ## Fase 0 — Puesta en marcha ✅ (2026-12-22)
 
@@ -320,8 +326,9 @@ anulados/notas de crédito se reflejan correctamente.
 - `firmador`: firma de PDF con certificado `.p12`.
 - `firmador/validar`: validación de firma.
 - **Descarga automática de comprobantes recibidos y emitidos** desde los web
-  services SOAP del SRI usando el certificado `.p12` (completa la fase
-  «Recibido» de R4).
+  services SOAP del SRI usando credenciales de **SRI en Línea** (usuario y
+  clave; completa la fase «Recibido» de R4). El certificado `.p12` es la firma
+  electrónica y ya puede subirse cifrado por empresa en `firma-electronica`.
 - Web services SOAP del SRI (recepción/autorización de comprobantes) y RIDE.
 
 ## Fase 7 — Endurecimiento y extras
@@ -349,9 +356,10 @@ partir de aquí:
    (emitido/recibido) y su asiento, ATS XML, formularios 103/104 y anulados con
    motivo. Confirmar con L. Almeida si RIMPE usa el mismo plan simplificado y
    validar los códigos/porcentajes base de retención.
-2. **Descarga automática SOAP del SRI** con certificado `.p12` (Fase 6):
-   L. Almeida confirmó que tienen certificado; coordinar archivo `.p12`, clave,
-   RUC y ambiente (pruebas/producción) para implementarla.
+2. **Descarga automática SOAP del SRI** (Fase 6): el certificado `.p12` ya se
+   sube cifrado en `firma-electronica`; falta coordinar/integrar credenciales
+   de **SRI en Línea** (usuario/clave) y el ambiente (pruebas/producción) para
+   implementarla.
 3. **Resto de Fase 2**: asiento de cierre e índices financieros; luego informes
    (balances, libros, listados) en Fase 4; extras de administración (invitación
    por correo, recuperación de clave, auditoría).

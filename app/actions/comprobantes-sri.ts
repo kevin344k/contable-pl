@@ -45,6 +45,7 @@ class ErrorNegocio extends Error {}
 
 function revalidar(empresaId: number) {
   revalidatePath(`/empresa/${empresaId}/comprobantes-sri`);
+  revalidatePath(`/empresa/${empresaId}/firma-electronica`);
   revalidatePath(`/empresa/${empresaId}/dashboard`);
   revalidatePath(`/empresa/${empresaId}/ventas`);
   revalidatePath(`/empresa/${empresaId}/compras`);
