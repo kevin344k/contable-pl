@@ -198,7 +198,12 @@ export default async function ComprobantesSriPage({
       where: { empresaId: emp.id, fase: "CONTABILIZADO" },
     }),
     prisma.tipoRetencion.findMany({
-      where: { empresaId: emp.id, activo: true },
+      where: {
+        empresaId: emp.id,
+        activo: true,
+        impuesto: { not: null },
+        porcentaje: { not: null },
+      },
       orderBy: [{ impuesto: "asc" }, { codigo: "asc" }],
       select: {
         id: true,
@@ -258,13 +263,19 @@ export default async function ComprobantesSriPage({
     asientos.map((a) => [`${a.origen}:${a.origenId}`, vistaAsiento(a)]),
   );
 
-  const tiposOpciones = tiposRetencion.map((t) => ({
-    id: t.id,
-    codigo: t.codigo,
-    descripcion: t.descripcion,
-    impuesto: (t.impuesto === "IVA" ? "IVA" : "RENTA") as "IVA" | "RENTA",
-    porcentaje: Number(t.porcentaje),
-  }));
+  const tiposOpciones = tiposRetencion.flatMap((t) =>
+    t.impuesto && t.porcentaje !== null
+      ? [
+          {
+            id: t.id,
+            codigo: t.codigo,
+            descripcion: t.descripcion,
+            impuesto: t.impuesto,
+            porcentaje: Number(t.porcentaje),
+          },
+        ]
+      : [],
+  );
 
   const filas = comprobantes.map((c) => {
     const vinculado = c.compra

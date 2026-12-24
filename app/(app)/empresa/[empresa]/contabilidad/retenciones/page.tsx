@@ -63,14 +63,8 @@ export default async function RetencionesPage({
       id: t.id,
       codigo: t.codigo,
       descripcion: t.descripcion,
-      impuesto: t.impuesto === "IVA" ? ("IVA" as const) : ("RENTA" as const),
-      porcentaje: Number(t.porcentaje),
-      vigenciaDesde: t.vigenciaDesde
-        ? t.vigenciaDesde.toISOString().slice(0, 10)
-        : null,
-      vigenciaHasta: t.vigenciaHasta
-        ? t.vigenciaHasta.toISOString().slice(0, 10)
-        : null,
+      impuesto: t.impuesto,
+      porcentaje: t.porcentaje === null ? null : Number(t.porcentaje),
       activo: t.activo,
       esBase: t.esBase,
       usos:
@@ -80,7 +74,10 @@ export default async function RetencionesPage({
         t._count.comprasIva,
     }))
     .sort((a, b) => {
-      if (a.impuesto !== b.impuesto) return a.impuesto === "RENTA" ? -1 : 1;
+      const orden = { RENTA: 0, IVA: 1 } as const;
+      const oa = a.impuesto ? orden[a.impuesto] : 2;
+      const ob = b.impuesto ? orden[b.impuesto] : 2;
+      if (oa !== ob) return oa - ob;
       return a.codigo.localeCompare(b.codigo);
     });
 
@@ -88,7 +85,7 @@ export default async function RetencionesPage({
     <div>
       <PageHeader
         titulo="Retenciones"
-        descripcion="Catálogo configurable de tipos de retención de renta e IVA y reporte de retenciones aplicadas en ventas y compras."
+        descripcion="Catálogo configurable de casilleros de retención y reporte de retenciones aplicadas en ventas y compras."
       />
 
       <nav
@@ -115,10 +112,10 @@ export default async function RetencionesPage({
       {vista === "catalogo" ? (
         <>
           <p className="mb-3 text-xs text-muted-foreground">
-            Los tipos marcados como «Base» se precargan con valores referenciales
-            del SRI y se pueden editar o desactivar, pero no eliminar. Al editar
-            un porcentaje, los documentos ya registrados conservan el porcentaje
-            que se les aplicó.
+            El catálogo oficial se precarga por empresa y se puede editar o
+            desactivar, pero no eliminar. Los casilleros sin porcentaje se
+            muestran como «Por definir». Al editar un porcentaje, los documentos
+            ya registrados conservan el porcentaje que se les aplicó.
           </p>
           <TiposRetencionCliente empresaId={emp.id} tipos={vistaTipos} />
         </>

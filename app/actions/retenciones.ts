@@ -16,62 +16,62 @@ function rutaRetenciones(empresaId: number) {
 const codigoSchema = z
   .string()
   .trim()
-  .min(1, "Ingresa el código del tipo de retención.")
-  .max(10, "El código es demasiado largo (máximo 10 caracteres).")
+  .min(1, "Ingresa el casillero.")
+  .max(10, "El casillero es demasiado largo (máximo 10 caracteres).")
   .regex(
     /^[A-Za-z0-9][A-Za-z0-9_-]*$/,
-    "El código solo puede tener letras, números, guiones o guion bajo (sin espacios).",
+    "El casillero solo puede tener letras, números, guiones o guion bajo (sin espacios).",
   );
 
 const descripcionSchema = z
   .string()
   .trim()
-  .min(3, "Ingresa la descripción del tipo de retención (mínimo 3 caracteres).")
+  .min(3, "Ingresa la descripción del casillero (mínimo 3 caracteres).")
   .max(150, "La descripción es demasiado larga (máximo 150 caracteres).");
 
-const porcentajeSchema = z.coerce
-  .number({ error: "Ingresa un porcentaje válido." })
-  .finite("Ingresa un porcentaje válido.")
-  .gt(0, "El porcentaje debe ser mayor a 0.")
-  .max(100, "El porcentaje no puede superar 100.");
-
-const fechaOpcionalSchema = z.preprocess(
+const porcentajeSchema = z.preprocess(
   (v) =>
-    typeof v === "string" && v.trim() === "" ? null : v,
-  z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Ingresa una fecha de vigencia válida.")
-    .nullable(),
+    v === null ||
+    v === undefined ||
+    (typeof v === "string" && v.trim() === "")
+      ? null
+      : v,
+  z.union([
+    z.null(),
+    z.coerce
+      .number({ error: "Ingresa un porcentaje válido." })
+      .finite("Ingresa un porcentaje válido.")
+      .min(0, "El porcentaje no puede ser negativo.")
+      .max(100, "El porcentaje no puede superar 100."),
+  ]),
 );
 
-const impuestoSchema = z.enum(["RENTA", "IVA"], {
-  error: "Selecciona el impuesto (Renta o IVA).",
-});
+const impuestoSchema = z.preprocess(
+  (v) =>
+    v === null ||
+    v === undefined ||
+    (typeof v === "string" && v.trim() === "")
+      ? null
+      : typeof v === "string"
+        ? v.trim().toUpperCase()
+        : v,
+  z
+    .enum(["RENTA", "IVA"], {
+      error: "Selecciona un impuesto válido (Renta o IVA).",
+    })
+    .nullable(),
+);
 
 const crearSchema = z.object({
   codigo: codigoSchema,
   descripcion: descripcionSchema,
   impuesto: impuestoSchema,
   porcentaje: porcentajeSchema,
-  vigenciaDesde: fechaOpcionalSchema,
-  vigenciaHasta: fechaOpcionalSchema,
 });
 
 const editarSchema = crearSchema.extend({
   id: z.coerce.number().int().positive(),
 });
-
-function aFechaUTC(valor: string | null) {
-  if (!valor) return null;
-  return new Date(`${valor}T00:00:00.000Z`);
-}
-
-function validarVigencia(desde: string | null, hasta: string | null) {
-  if (desde && hasta && desde > hasta) {
-    return "La vigencia «desde» no puede ser posterior a la vigencia «hasta».";
-  }
-  return null;
-}
 
 async function existeCodigo(
   empresaId: number,
@@ -130,11 +130,8 @@ export async function crearTipoRetencionAction(
   const d = parsed.data;
   const codigo = d.codigo.toUpperCase();
 
-  const errorVigencia = validarVigencia(d.vigenciaDesde, d.vigenciaHasta);
-  if (errorVigencia) return { error: errorVigencia };
-
   if (await existeCodigo(empresaId, codigo)) {
-    return { error: `Ya existe un tipo de retención con el código ${codigo}.` };
+    return { error: `Ya existe un tipo de retención con el casillero ${codigo}.` };
   }
 
   try {
@@ -144,16 +141,14 @@ export async function crearTipoRetencionAction(
         codigo,
         descripcion: d.descripcion,
         impuesto: d.impuesto,
-        porcentaje: redondear2(d.porcentaje),
-        vigenciaDesde: aFechaUTC(d.vigenciaDesde),
-        vigenciaHasta: aFechaUTC(d.vigenciaHasta),
+        porcentaje: d.porcentaje === null ? null : redondear2(d.porcentaje),
         activo: true,
         esBase: false,
       },
     });
   } catch {
     return {
-      error: "No se pudo guardar el tipo de retención. Verifica que el código no exista.",
+      error: "No se pudo guardar el tipo de retención. Verifica que el casillero no exista.",
     };
   }
 
@@ -180,9 +175,6 @@ export async function editarTipoRetencionAction(
   const d = parsed.data;
   const codigo = d.codigo.toUpperCase();
 
-  const errorVigencia = validarVigencia(d.vigenciaDesde, d.vigenciaHasta);
-  if (errorVigencia) return { error: errorVigencia };
-
   const tipo = await prisma.tipoRetencion.findFirst({
     where: { id: d.id, empresaId },
     include: INCLUDE_USOS,
@@ -190,13 +182,13 @@ export async function editarTipoRetencionAction(
   if (!tipo) return { error: "El tipo de retención no existe en esta empresa." };
 
   if (await existeCodigo(empresaId, codigo, tipo.id)) {
-    return { error: `Ya existe otro tipo de retención con el código ${codigo}.` };
+    return { error: `Ya existe otro tipo de retención con el casillero ${codigo}.` };
   }
 
   const usos = totalUsos(tipo._count);
-  if (usos > 0 && tipo.impuesto !== d.impuesto) {
+  if (usos > 0 && tipo.impuesto && tipo.impuesto !== d.impuesto) {
     return {
-      error: `No se puede cambiar el impuesto porque el tipo ya se usó en ${usos} documento(s). Los documentos conservan su porcentaje aplicado.`,
+      error: `No se puede cambiar el impuesto porque el casillero ya se usó en ${usos} documento(s). Los documentos conservan su porcentaje aplicado.`,
     };
   }
 
@@ -206,9 +198,7 @@ export async function editarTipoRetencionAction(
       codigo,
       descripcion: d.descripcion,
       impuesto: d.impuesto,
-      porcentaje: redondear2(d.porcentaje),
-      vigenciaDesde: aFechaUTC(d.vigenciaDesde),
-      vigenciaHasta: aFechaUTC(d.vigenciaHasta),
+      porcentaje: d.porcentaje === null ? null : redondear2(d.porcentaje),
     },
   });
 
@@ -261,7 +251,7 @@ export async function eliminarTipoRetencionAction(
 
   if (tipo.esBase) {
     return {
-      error: `El tipo ${tipo.codigo} es parte del catálogo base del SRI y no se puede eliminar. Puedes desactivarlo o editar su porcentaje y vigencia.`,
+      error: `El tipo ${tipo.codigo} es parte del catálogo base del SRI y no se puede eliminar. Puedes desactivarlo o editar su descripción y porcentaje.`,
     };
   }
 

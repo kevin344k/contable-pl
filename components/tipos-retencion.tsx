@@ -38,10 +38,8 @@ export type TipoRetencionVista = {
   id: number;
   codigo: string;
   descripcion: string;
-  impuesto: "RENTA" | "IVA";
-  porcentaje: number;
-  vigenciaDesde: string | null;
-  vigenciaHasta: string | null;
+  impuesto: "RENTA" | "IVA" | null;
+  porcentaje: number | null;
   activo: boolean;
   esBase: boolean;
   usos: number;
@@ -51,16 +49,8 @@ type Modal =
   | { modo: "crear" }
   | { modo: "editar"; tipo: TipoRetencionVista };
 
-function textoVigencia(t: TipoRetencionVista) {
-  if (!t.vigenciaDesde && !t.vigenciaHasta) return "Permanente";
-  if (t.vigenciaDesde && t.vigenciaHasta) {
-    return `${t.vigenciaDesde} → ${t.vigenciaHasta}`;
-  }
-  if (t.vigenciaDesde) return `Desde ${t.vigenciaDesde}`;
-  return `Hasta ${t.vigenciaHasta}`;
-}
-
-function porcentajeLegible(n: number) {
+function porcentajeLegible(n: number | null) {
+  if (n === null || n === undefined) return "Por definir";
   return `${Number.isInteger(n) ? n : String(Math.round(n * 100) / 100)}%`;
 }
 
@@ -160,12 +150,16 @@ export function TiposRetencionCliente({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-5">Código</TableHead>
-                  <TableHead>Descripción</TableHead>
+                  <TableHead className="pl-5">Casillero</TableHead>
+                  <TableHead>Descripción del casillero</TableHead>
                   <TableHead>Impuesto</TableHead>
                   <TableHead className="text-right">%</TableHead>
-                  <TableHead>Vigencia</TableHead>
-                  <TableHead className="text-right">Usos</TableHead>
+                  <TableHead
+                    className="text-right"
+                    title="Documentos de venta y compra que tienen asignado este casillero"
+                  >
+                    Usos
+                  </TableHead>
                   <TableHead>Estado</TableHead>
                   <TableHead className="pr-5 text-right">Acciones</TableHead>
                 </TableRow>
@@ -174,35 +168,38 @@ export function TiposRetencionCliente({
                 {tipos.map((t) => (
                   <TableRow key={t.id}>
                     <TableCell className="pl-5 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-medium">
-                          {t.codigo}
-                        </span>
-                        {t.esBase && (
-                          <Badge
-                            variant="outline"
-                            className="px-1.5 py-0 text-[10px]"
-                          >
-                            Base
-                          </Badge>
-                        )}
-                      </div>
+                      <span className="font-mono text-xs font-medium">
+                        {t.codigo}
+                      </span>
                     </TableCell>
-                    <TableCell className="max-w-[280px] truncate text-[13px]">
+                    <TableCell
+                      className="max-w-[360px] truncate text-[13px]"
+                      title={t.descripcion}
+                    >
                       {t.descripcion}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={t.impuesto === "RENTA" ? "default" : "secondary"}>
-                        {t.impuesto === "RENTA" ? "Renta" : "IVA"}
-                      </Badge>
+                      {t.impuesto && (
+                        <Badge
+                          variant={t.impuesto === "RENTA" ? "default" : "secondary"}
+                        >
+                          {t.impuesto === "RENTA" ? "Renta" : "IVA"}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs tabular-nums">
-                      {porcentajeLegible(t.porcentaje)}
+                      {t.porcentaje === null ? (
+                        <span className="font-sans text-muted-foreground">
+                          {porcentajeLegible(t.porcentaje)}
+                        </span>
+                      ) : (
+                        porcentajeLegible(t.porcentaje)
+                      )}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">
-                      {textoVigencia(t)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">
+                    <TableCell
+                      className="text-right font-mono text-xs tabular-nums text-muted-foreground"
+                      title="Documentos de venta y compra vinculados a este casillero"
+                    >
                       {t.usos}
                     </TableCell>
                     <TableCell>
@@ -297,7 +294,7 @@ function ModalTipoRetencion({
     {} as EstadoTipoRetencion,
   );
   const tituloId = useId();
-  const impuestoBloqueado = Boolean(tipo && tipo.usos > 0);
+  const impuestoBloqueado = Boolean(tipo && tipo.usos > 0 && tipo.impuesto);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -333,7 +330,7 @@ function ModalTipoRetencion({
             <p className="mt-0.5 text-xs text-muted-foreground">
               {esEdicion
                 ? "Los documentos ya registrados conservan el porcentaje aplicado."
-                : "Código, impuesto y porcentaje para calcular retenciones en ventas y compras."}
+                : "Casillero, impuesto y porcentaje para calcular retenciones en ventas y compras."}
             </p>
           </div>
           <button
@@ -363,7 +360,7 @@ function ModalTipoRetencion({
 
           <div className="grid gap-3.5 sm:grid-cols-[140px_1fr]">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tr-codigo">Código</Label>
+              <Label htmlFor="tr-codigo">Casillero</Label>
               <Input
                 id="tr-codigo"
                 name="codigo"
@@ -377,12 +374,12 @@ function ModalTipoRetencion({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tr-descripcion">Descripción</Label>
+              <Label htmlFor="tr-descripcion">Descripción del casillero</Label>
               <Input
                 id="tr-descripcion"
                 name="descripcion"
                 defaultValue={tipo?.descripcion ?? ""}
-                placeholder="Ej. Adquisición de bienes"
+                placeholder="Ej. PREDOMINA LA MANO DE OBRA"
                 maxLength={150}
                 autoComplete="off"
                 required
@@ -390,8 +387,8 @@ function ModalTipoRetencion({
             </div>
           </div>
           <p className="-mt-2 text-[11px] text-muted-foreground">
-            El código se guarda en mayúsculas (letras, números, guiones o guion
-            bajo).
+            El casillero se guarda en mayúsculas (letras, números, guiones o
+            guion bajo).
           </p>
 
           <div className="grid gap-3.5 sm:grid-cols-2">
@@ -399,8 +396,13 @@ function ModalTipoRetencion({
               <Label htmlFor="tr-impuesto">Impuesto</Label>
               {impuestoBloqueado && tipo ? (
                 <>
-                  <input type="hidden" name="impuesto" value={tipo.impuesto} />
-                  <Select id="tr-impuesto" value={tipo.impuesto} disabled>
+                  <input
+                    type="hidden"
+                    name="impuesto"
+                    value={tipo.impuesto ?? ""}
+                  />
+                  <Select id="tr-impuesto" value={tipo.impuesto ?? ""} disabled>
+                    <option value="">Sin definir</option>
                     <option value="RENTA">Renta</option>
                     <option value="IVA">IVA</option>
                   </Select>
@@ -412,8 +414,9 @@ function ModalTipoRetencion({
                 <Select
                   id="tr-impuesto"
                   name="impuesto"
-                  defaultValue={tipo?.impuesto ?? "RENTA"}
+                  defaultValue={tipo?.impuesto ?? ""}
                 >
+                  <option value="">Sin definir</option>
                   <option value="RENTA">Renta</option>
                   <option value="IVA">IVA</option>
                 </Select>
@@ -426,40 +429,18 @@ function ModalTipoRetencion({
                 name="porcentaje"
                 type="number"
                 step="0.01"
-                min="0.01"
+                min="0"
                 max="100"
                 inputMode="decimal"
-                defaultValue={tipo ? String(tipo.porcentaje) : ""}
-                placeholder="Ej. 1"
-                required
+                defaultValue={
+                  tipo && tipo.porcentaje !== null
+                    ? String(tipo.porcentaje)
+                    : ""
+                }
+                placeholder="Por definir"
               />
             </div>
           </div>
-
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tr-desde">Vigencia desde (opcional)</Label>
-              <Input
-                id="tr-desde"
-                name="vigenciaDesde"
-                type="date"
-                defaultValue={tipo?.vigenciaDesde ?? ""}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="tr-hasta">Vigencia hasta (opcional)</Label>
-              <Input
-                id="tr-hasta"
-                name="vigenciaHasta"
-                type="date"
-                defaultValue={tipo?.vigenciaHasta ?? ""}
-              />
-            </div>
-          </div>
-          <p className="-mt-2 text-[11px] text-muted-foreground">
-            Sin fechas, el tipo está vigente de forma permanente. Solo se podrá
-            aplicar en comprobantes cuya fecha esté dentro de la vigencia.
-          </p>
 
           <div className="mt-1 flex items-center justify-end gap-2">
             <Button

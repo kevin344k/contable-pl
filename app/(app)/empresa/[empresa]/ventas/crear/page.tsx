@@ -34,7 +34,12 @@ export default async function CrearVentaPage({
       select: { numeroComprobante: true },
     }),
     prisma.tipoRetencion.findMany({
-      where: { empresaId: emp.id, activo: true },
+      where: {
+        empresaId: emp.id,
+        activo: true,
+        impuesto: { not: null },
+        porcentaje: { not: null },
+      },
       orderBy: [{ impuesto: "asc" }, { codigo: "asc" }],
       select: {
         id: true,
@@ -61,10 +66,19 @@ export default async function CrearVentaPage({
       <FormVenta
         empresaId={emp.id}
         clientes={clientes}
-        tiposRetencion={tiposRetencion.map((t) => ({
-          ...t,
-          porcentaje: Number(t.porcentaje),
-        }))}
+        tiposRetencion={tiposRetencion.flatMap((t) =>
+          t.impuesto && t.porcentaje !== null
+            ? [
+                {
+                  id: t.id,
+                  codigo: t.codigo,
+                  descripcion: t.descripcion,
+                  impuesto: t.impuesto,
+                  porcentaje: Number(t.porcentaje),
+                },
+              ]
+            : [],
+        )}
         numeroSugerido={siguienteComprobante(ultima?.numeroComprobante)}
         fechaHoy={fechaInput(ahoraEcuador())}
       />
