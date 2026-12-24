@@ -319,7 +319,7 @@ en cascarón.
 
 | Item | Slug | Estado | Para qué sirve (Contafácil) | Depende de |
 |---|---|---|---|---|
-| Retenciones | `contabilidad/retenciones` | ✅ | **Catálogo configurable de tipos de retención de renta e IVA** (código, descripción, impuesto, porcentaje, vigencia, activo) con 9 tipos base del SRI (requerimiento R2), cálculo automático en Ventas/Compras y **reportes de retención de ventas y compras**. Pendiente: comprobante de retención como documento y exportación. | Plan de cuentas, Compras/Ventas |
+| Retenciones | `contabilidad/retenciones` | ✅ | **Catálogo configurable de casilleros de retención** (casillero, descripción del casillero, impuesto, porcentaje, activo) con 32 casilleros base precargados (impuesto pendiente y porcentajes «Por definir» cuando el listado no tiene valor), cálculo automático en Ventas/Compras y **reportes de retención de ventas y compras**. Pendiente: comprobante de retención como documento y exportación. | Plan de cuentas, Compras/Ventas |
 | Plan de cuentas | `contabilidad/cuentas-contables` | ✅ | Catálogo jerárquico de cuentas de la empresa **basado en el catálogo oficial completo de la SCVS** (requerimiento R1): código, nombre, tipo, naturaleza, sección, si es imputable y **configuración de cuentas por defecto**. Base de todo asiento y balance. | — |
 | Centros de costo | `contabilidad/centros-costos` | ✅ | Dimensiones opcionales para imputar ingresos y gastos por área, sucursal o proyecto. | Plan de cuentas |
 | Libro diario | `contabilidad/libros-diarios` | ✅ | Asientos contables (fecha, número, concepto, detalle debe/haber cuadrado, estado) y su mayorización; libro mayor por cuenta; asiento manual y anulación. | Plan de cuentas |
@@ -588,23 +588,27 @@ clientes le aplican (ventas), y consultar cuánto se retuvo por tipo y periodo.
 
 **Qué hay implementado:**
 
-- **Catálogo base + CRUD:** 9 tipos precargados por empresa (valores
-  referenciales del SRI, editables): renta `303` Honorarios 10 %, `304`
-  Servicios 2 %, `307` Bienes 1 %, `309` Arrendamiento de inmuebles 10 %; IVA
-  `721` 10 %, `723` 20 %, `725` 30 %, `727` 70 %, `729` 100 %. El contador
-  puede crear tipos propios (código único por empresa, se guarda en
-  mayúsculas), editar descripción/impuesto/porcentaje/vigencias, activar o
+- **Catálogo base + CRUD:** 32 casilleros precargados por empresa desde el
+  listado oficial (editables), con encabezados «Casillero» y «Descripción del
+  casillero». El impuesto (`RENTA`/`IVA`) queda sin definir (`null`, celda
+  vacía) hasta asignarlo y los casilleros sin porcentaje quedan en `null` y se
+  muestran como «Por definir» (los `0.00 %` se guardan como `0`). El contador
+  puede crear tipos propios (casillero único por empresa, se guarda en
+  mayúsculas), editar descripción/impuesto/porcentaje, activar o
   desactivar y eliminar tipos propios sin uso. Los tipos base no se eliminan;
   un tipo usado en documentos no se elimina (se desactiva) y no se le puede
-  cambiar el impuesto. Validaciones: porcentaje `> 0` y `<= 100`, vigencia
-  `desde <= hasta`. Al editar un porcentaje, los documentos ya registrados
-  conservan su porcentaje aplicado (snapshot en `retRentaPct`/`retIvaPct`).
+  cambiar el impuesto si ya tenía uno asignado. Validaciones: porcentaje
+  `>= 0` y `<= 100` (o vacío). Al editar un
+  porcentaje, los documentos ya registrados conservan su porcentaje aplicado
+  (snapshot en `retRentaPct`/`retIvaPct`). La migración
+  `20261224000233_casillero_retenciones` hizo `impuesto` y `porcentaje`
+  opcionales y actualizó/provisionó el catálogo base en las empresas.
 - **Integración con formularios:** `FormVenta` y `FormCompra` listan los tipos
   activos; al elegir uno sugieren `base × porcentaje` (renta sobre subtotal,
   IVA sobre el IVA) y recalculan al cambiar la base mientras el monto no se
   haya editado a mano; el monto puede editarse. El resumen muestra porcentaje,
   retención y neto a cobrar/pagar. El servidor valida pertenencia a la empresa,
-  impuesto correcto, estado activo y vigencia a la fecha del comprobante, y
+  impuesto correcto y estado activo, y
   guarda el tipo y el porcentaje aplicado. La ventana «Ver» (R3) muestra el
   tipo y el porcentaje en la etiqueta de cada retención.
 - **Reportes:** pestañas en Retenciones y páginas

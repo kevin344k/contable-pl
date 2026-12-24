@@ -222,25 +222,28 @@ y ventas y al emitir comprobantes de retención.
 
 1. **Catálogo de tipos de retención** configurable (solo contador) en
    `contabilidad/retenciones`:
-   - Modelo `TipoRetencion` (migración `20261222213557_retenciones`):
-     `empresaId`, `codigo`, `descripcion`, enum `ImpuestoRetencion`
-     (`RENTA` / `IVA`), `porcentaje` (Decimal 5,2), `vigenciaDesde`,
-     `vigenciaHasta`, `activo`, `esBase`; único `[empresaId, codigo]`.
-   - **9 tipos base precargados por empresa** (valores referenciales de la
-     tabla del SRI, editables): renta `303` Honorarios profesionales 10 %,
-     `304` Servicios 2 %, `307` Adquisición de bienes 1 %, `309`
-     Arrendamiento de bienes inmuebles 10 %; IVA `721` 10 %, `723` 20 %,
-     `725` 30 %, `727` 70 %, `729` 100 %. La provisión es idempotente
+   - Modelo `TipoRetencion` (migración `20261222213557_retenciones` y
+     `20261224000233_casillero_retenciones`): `empresaId`, `codigo` (casillero),
+     `descripcion`, `ImpuestoRetencion` (`RENTA` / `IVA`, opcional),
+     `porcentaje` (Decimal 5,2 opcional), `vigenciaDesde`, `vigenciaHasta`,
+     `activo`, `esBase`; único `[empresaId, codigo]`.
+   - **32 casilleros base precargados por empresa** (listado oficial enviado
+     por la contadora, editables): `302`, `303`, `303A`, `304`, `304A`, `307`,
+     `308`, `309`, `310`, `311`, `312`, `312A`, `312C`, `314`, `319`, `320`,
+     `322`, `323`, `323Q`, `324`, `332`, `332B`, `333`, `334`, `343`, `343B`,
+     `344`, `3440`, `346`, `501`, `349` y `3481`. El impuesto queda vacío
+     (`null`) para asignarlo luego y los casilleros sin porcentaje se muestran
+     como «Por definir». La provisión es idempotente
      (`lib/catalogo-retenciones.ts`), se ejecuta al crear empresas (seed /
      `crear-usuario.ts`) y para empresas existentes con
      `npm run db:retenciones` (también la corre `db:plan-cuentas`).
    - CRUD en `app/actions/retenciones.ts` (Zod + `requireEmpresa`, solo
-     `CONTADOR`): crear, editar, activar/desactivar, eliminar; código a
-     mayúsculas y único por empresa (case-insensitive); porcentaje `> 0` y
-     `<= 100`; vigencia `desde <= hasta`; el impuesto no se puede cambiar si
-     el tipo ya se usó en documentos; **los tipos base no se eliminan** (solo
-     editar/desactivar) y un tipo usado tampoco se elimina (se sugiere
-     desactivar).
+     `CONTADOR`): crear, editar, activar/desactivar, eliminar; casillero en
+     mayúsculas y único por empresa (case-insensitive); porcentaje `>= 0` y
+     `<= 100` (o vacío); vigencia `desde <= hasta`; el impuesto no se puede
+     cambiar si ya estaba asignado y el tipo ya se usó en documentos; **los
+     tipos base no se eliminan** (solo editar/desactivar) y un tipo usado
+     tampoco se elimina (se sugiere desactivar).
    - Pantalla `contabilidad/retenciones` (`components/tipos-retencion.tsx`):
      pestañas **Catálogo de tipos**, **Retenciones en ventas** y
      **Retenciones en compras**, con modal de alta/edición, estado, vigencia y

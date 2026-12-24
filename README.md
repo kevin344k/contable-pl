@@ -84,10 +84,12 @@ Contabilizado.
 - **Generar diarios**: revisión de configuración (13 cuentas por defecto + 7
   categorías de gasto), pendientes y generación en lote de los asientos de
   ventas, compras y gastos contabilizados. Solo contador.
-- **Retenciones (R2)**: catálogo configurable de tipos de retención de renta e
-  IVA (código, descripción, impuesto, porcentaje, vigencia desde/hasta,
-  activo; 9 tipos base referenciales del SRI precargados y editables; crear,
-  editar, activar/desactivar y eliminar con guardas). Solo contador; el cliente
+- **Retenciones (R2)**: catálogo configurable de casilleros de retención
+  (casillero, descripción del casillero, impuesto, porcentaje, activo;
+  32 casilleros base precargados y editables; crear,
+  editar, activar/desactivar y eliminar con guardas). El impuesto queda sin
+  definir hasta asignarlo y los casilleros sin porcentaje se muestran como
+  «Por definir». Solo contador; el cliente
   recibe 404 en el catálogo. Reportes de retenciones de ventas y compras con
   filtros, resumen por tipo y detalle, también en `informes/retenciones-ventas`
   e `informes/retenciones-compras` (legibles por el cliente).
@@ -457,9 +459,9 @@ docker compose -f docker-compose.compartido.yml run --rm contable-migrate \
 | `npm run dev` | Desarrollo en http://localhost:3000 |
 | `npm run build` | Build de producción |
 | `npm run db:migrate` | Migraciones en desarrollo |
-| `npm run db:seed` | Resiembra los datos demo (incluye la plantilla simplificada de 81 cuentas base, 13 cuentas por defecto, 9 tipos de retención base y 10 comprobantes SRI demo por empresa) |
-| `npm run db:plan-cuentas` | Completa el plan de cuentas SCVS, las cuentas por defecto y los tipos de retención base en empresas existentes (idempotente) |
-| `npm run db:retenciones` | Completa solo los tipos de retención base en empresas existentes (idempotente) |
+| `npm run db:seed` | Resiembra los datos demo (incluye la plantilla simplificada de 81 cuentas base, 13 cuentas por defecto, 32 casilleros de retención base y 10 comprobantes SRI demo por empresa) |
+| `npm run db:plan-cuentas` | Completa el plan de cuentas SCVS, las cuentas por defecto y los casilleros de retención base en empresas existentes (idempotente) |
+| `npm run db:retenciones` | Completa solo los casilleros de retención base en empresas existentes (idempotente) |
 | `npm run db:studio` | Explorador visual de la base |
 | `./deploy.sh` | Despliegue/actualización en el VPS |
 
