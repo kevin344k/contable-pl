@@ -1427,3 +1427,17 @@ avance.
   / `PERSONA_NATURAL`, pasaporte sin consulta, edición con consulta manual,
   alta/edición/eliminación de proveedor de prueba y autocompletado en Clientes;
   0 errores de consola.
+
+---
+
+## 2026-12-24 — Sesión 11: panel de datos del SRI colapsable
+
+- El panel «Datos cargados del SRI» (`components/consulta-sri.tsx`) pasó a ser
+  un `<details>` cerrado por defecto: muestra solo una fila compacta con el
+  título, el badge de estado (ACTIVO/PASIVO) y un chevron; al pulsarla se abre
+  la ficha con nombre comercial, contribuyente/régimen, contabilidad, agente
+  de retención y la actividad económica completa (sin `line-clamp`). Cada
+  nueva consulta (otro RUC/cédula) vuelve a iniciar cerrada.
+- Verificado con `npx tsc --noEmit`, `npm run lint` y E2E Playwright (panel
+  colapsado al cargar, se abre al pulsar, se mantiene el autocompletado en
+  Proveedores y Clientes; 0 errores de consola).

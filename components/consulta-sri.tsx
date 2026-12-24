@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ChevronDown,
   CircleCheck,
   Loader2,
   RefreshCw,
@@ -148,68 +149,73 @@ function DatosSriResumen({
 }) {
   const activo = datos.estado === "ACTIVO";
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex flex-col gap-1.5 rounded-lg border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_8%,transparent)] px-2.5 py-2 text-[11px]"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1 font-medium text-[var(--success)]">
-          <CircleCheck className="size-3.5 shrink-0" />
-          Datos cargados del SRI
-        </p>
-        <Badge
-          variant={activo ? "success" : "warning"}
-          className="px-1.5 text-[10px]"
-        >
-          {datos.estado || "SIN ESTADO"}
-        </Badge>
-      </div>
+    <div role="status" aria-live="polite" className="text-[11px]">
+      <details className="group rounded-lg border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_8%,transparent)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-1 font-medium text-[var(--success)]">
+            <CircleCheck className="size-3.5 shrink-0" />
+            Datos cargados del SRI
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <Badge
+              variant={activo ? "success" : "warning"}
+              className="px-1.5 text-[10px]"
+            >
+              {datos.estado || "SIN ESTADO"}
+            </Badge>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180"
+            />
+          </span>
+        </summary>
 
-      {tipoIdentificacion === "CEDULA" && (
-        <p className="text-muted-foreground">
-          Cédula consultada con RUC{" "}
-          <span className="font-mono text-foreground">{datos.ruc}</span>.
-        </p>
-      )}
+        <div className="flex flex-col gap-1.5 border-t border-[color-mix(in_oklch,var(--success)_25%,transparent)] px-2.5 py-2">
+          {tipoIdentificacion === "CEDULA" && (
+            <p className="text-muted-foreground">
+              Cédula consultada con RUC{" "}
+              <span className="font-mono text-foreground">{datos.ruc}</span>.
+            </p>
+          )}
 
-      {datos.nombreComercial && (
-        <p className="truncate text-foreground" title={datos.nombreComercial}>
-          <span className="text-muted-foreground">Nombre comercial:</span>{" "}
-          {datos.nombreComercial}
-        </p>
-      )}
+          {datos.nombreComercial && (
+            <p className="break-words text-foreground">
+              <span className="text-muted-foreground">Nombre comercial:</span>{" "}
+              {datos.nombreComercial}
+            </p>
+          )}
 
-      <p className="text-foreground">
-        <span className="text-muted-foreground">Contribuyente:</span>{" "}
-        {datos.tipoContribuyente
-          ? tipoContribuyenteLabel(datos.tipoContribuyente)
-          : datos.tipoContribuyenteSri || "—"}
-        {datos.regimen ? ` · Régimen: ${datos.regimen}` : ""}
-      </p>
+          <p className="text-foreground">
+            <span className="text-muted-foreground">Contribuyente:</span>{" "}
+            {datos.tipoContribuyente
+              ? tipoContribuyenteLabel(datos.tipoContribuyente)
+              : datos.tipoContribuyenteSri || "—"}
+            {datos.regimen ? ` · Régimen: ${datos.regimen}` : ""}
+          </p>
 
-      <p className="text-foreground">
-        <span className="text-muted-foreground">Contabilidad:</span>{" "}
-        {datos.obligadoLlevarContabilidad ? "Obligado" : "No obligado"}
-        {" · "}
-        <span className="text-muted-foreground">Agente de retención:</span>{" "}
-        {datos.agenteRetencion ? "Sí" : "No"}
-        {datos.contribuyenteEspecial ? " · Contribuyente especial" : ""}
-      </p>
+          <p className="text-foreground">
+            <span className="text-muted-foreground">Contabilidad:</span>{" "}
+            {datos.obligadoLlevarContabilidad ? "Obligado" : "No obligado"}
+            {" · "}
+            <span className="text-muted-foreground">
+              Agente de retención:
+            </span>{" "}
+            {datos.agenteRetencion ? "Sí" : "No"}
+            {datos.contribuyenteEspecial ? " · Contribuyente especial" : ""}
+          </p>
 
-      {datos.actividadEconomica && (
-        <p
-          className="line-clamp-2 text-muted-foreground"
-          title={datos.actividadEconomica}
-        >
-          <span className="text-foreground">Actividad:</span>{" "}
-          {datos.actividadEconomica}
-        </p>
-      )}
+          {datos.actividadEconomica && (
+            <p className="break-words text-muted-foreground">
+              <span className="text-foreground">Actividad:</span>{" "}
+              {datos.actividadEconomica}
+            </p>
+          )}
 
-      <p className="text-muted-foreground">
-        Puedes corregir los campos completados manualmente.
-      </p>
+          <p className="text-muted-foreground">
+            Puedes corregir los campos completados manualmente.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
@@ -285,6 +291,7 @@ export function PanelConsultaSri({
 
       {consulta?.estado === "ok" && (
         <DatosSriResumen
+          key={consulta.datos.ruc}
           datos={consulta.datos}
           tipoIdentificacion={tipoIdentificacion}
         />

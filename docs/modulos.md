@@ -219,7 +219,8 @@ el ATS.
   desde el servidor (`app/actions/sri.ts`, `lib/sri-consulta.ts`,
   `components/consulta-sri.tsx`) y completa razón social y dirección (la
   cédula se consulta como RUC `…001`). Muestra estado, régimen, obligado a
-  llevar contabilidad, agente de retención y actividad; permite reintentar con
+  llevar contabilidad, agente de retención y actividad en un panel desplegable
+  («Datos cargados del SRI», cerrado por defecto); permite reintentar con
   «Consultar SRI» y corregir manualmente si el SRI no responde o no encuentra
   el número. `PASAPORTE` no consulta.
 - **Pendiente:** edición, eliminación lógica, búsqueda/filtros, importación
@@ -300,9 +301,10 @@ IVA, retenciones y (a futuro) asientos y ATS.
     al completar RUC o cédula consulta desde el servidor los endpoints públicos
     del SRI (sin token ni CORS) y completa razón social, dirección de la
     matriz y tipo de contribuyente mapeado al catálogo interno (`RIMPE` tiene
-    prioridad sobre `PERSONA NATURAL`/`SOCIEDAD`). Panel informativo con
-    estado, régimen, obligado a llevar contabilidad, agente de retención,
-    contribuyente especial y actividad; botón «Consultar SRI», cédula
+    prioridad sobre `PERSONA NATURAL`/`SOCIEDAD`). Panel informativo desplegable
+    («Datos cargados del SRI», cerrado por defecto y con la actividad completa
+    al abrirlo) con estado, régimen, obligado a llevar contabilidad, agente de
+    retención, contribuyente especial y actividad; botón «Consultar SRI», cédula
     consultada como RUC `…001` y `PASAPORTE` sin consulta. Si el SRI no
     responde o no encuentra el número, conserva lo escrito y permite completar
     manualmente. La acción valida membresía, empresa y rol contador.
