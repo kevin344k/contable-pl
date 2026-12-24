@@ -2,6 +2,7 @@ import "server-only";
 
 import forge from "node-forge";
 import { createHash } from "node:crypto";
+import { normalizarIdentificacionCertificado } from "./certificado-identificacion";
 
 export type DatosCertificadoP12 = {
   titular: string | null;
@@ -49,13 +50,6 @@ function buscarAtributo(
   return null;
 }
 
-function normalizarIdentificacion(raw: string | null): string | null {
-  if (!raw) return null;
-  const digitos = raw.replace(/\D/g, "");
-  if (digitos.length === 13 || digitos.length === 10) return digitos;
-  return raw.slice(0, 40);
-}
-
 function detectarIdentificacion(
   atributos: forge.pki.CertificateField[],
 ): string | null {
@@ -65,7 +59,7 @@ function detectarIdentificacion(
     "organizationidentifier",
     "2.5.4.97",
   ]);
-  const normalizada = normalizarIdentificacion(atributo);
+  const normalizada = normalizarIdentificacionCertificado(atributo);
   if (normalizada) return normalizada;
 
   const texto = atributos

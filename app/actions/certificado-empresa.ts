@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { leerCertificadoP12 } from "@/lib/certificado-p12";
+import { identificacionCertificadoCoincide } from "@/lib/certificado-identificacion";
 import { cifrarSecreto } from "@/lib/cifrado-secretos";
 
 export type EstadoCertificadoEmpresa = {
@@ -144,8 +145,10 @@ export async function subirCertificadoEmpresaAction(
   const rucEmpresa = ctx.empresa.identificacion.replace(/\D/g, "");
   const idCertificado = (d.identificacion ?? "").replace(/\D/g, "");
   const aviso =
-    idCertificado && rucEmpresa && idCertificado !== rucEmpresa
-      ? ` La identificación del certificado (${idCertificado}) no coincide con el RUC de la empresa (${rucEmpresa}); verifica que sea la firma correcta.`
+    idCertificado &&
+    rucEmpresa &&
+    !identificacionCertificadoCoincide(idCertificado, rucEmpresa)
+      ? ` El certificado pertenece a ${d.titular ?? "el firmante"} (identificación ${idCertificado}) y no coincide con el RUC de la empresa (${rucEmpresa}). Es normal si es la firma electrónica personal del representante legal; verifica que sea la firma correcta.`
       : "";
 
   return {

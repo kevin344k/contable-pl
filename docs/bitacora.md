@@ -1535,3 +1535,17 @@ avance.
   eliminación desde la UI, cliente sin link y con 404, 0 errores de consola y
   limpieza de datos de prueba (demo intacta: 10 comprobantes por empresa, 0
   certificados).
+
+### Ajuste posterior (mismo día): identificación de certificados personales
+
+- Los certificados de persona natural de Ecuador pueden traer en
+  `serialNumber` la cédula seguida de un identificador (p. ej.
+  `0956109920-290926081057`). Antes se mostraba todo como identificación y el
+  aviso contra el RUC de la empresa resultaba confuso. Se agregó
+  `lib/certificado-identificacion.ts` para extraer RUC (13 dígitos) o cédula
+  (10 dígitos), se normaliza también al mostrar certificados ya guardados y se
+  aclaró el aviso: el certificado pertenece al firmante (representante legal)
+  y no al RUC de la empresa. Se considera coincidente la cédula con su RUC
+  `${cedula}001`.
+- Verificado con `npx tsc --noEmit`, `npm run lint` y la E2E de Firma
+  electrónica completa OK.

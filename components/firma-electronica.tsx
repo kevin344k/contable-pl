@@ -24,6 +24,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fechaCorta } from "@/lib/format";
+import {
+  identificacionCertificadoCoincide,
+  normalizarIdentificacionCertificado,
+} from "@/lib/certificado-identificacion";
 
 export type CertificadoEmpresaVista = {
   nombreArchivo: string;
@@ -114,10 +118,13 @@ export function FirmaElectronica({
     ? estadoVigencia(certificado.validoHasta)
     : null;
 
-  const idCertificado = (certificado?.identificacion ?? "").replace(/\D/g, "");
+  const idCertificado =
+    normalizarIdentificacionCertificado(certificado?.identificacion) ?? "";
   const rucLimpio = empresaRuc.replace(/\D/g, "");
   const identificacionNoCoincide = Boolean(
-    idCertificado && rucLimpio && idCertificado !== rucLimpio,
+    idCertificado &&
+      rucLimpio &&
+      !identificacionCertificadoCoincide(idCertificado, rucLimpio),
   );
 
   return (
@@ -149,16 +156,20 @@ export function FirmaElectronica({
               {identificacionNoCoincide && (
                 <div
                   role="status"
-                  className="mt-3 flex items-start gap-2 rounded-lg border border-[color-mix(in_oklch,var(--warning)_40%,transparent)] bg-[color-mix(in_oklch,var(--warning)_12%,transparent)] px-3 py-2.5 text-xs text-foreground"
+                  className="mt-3 flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2.5 text-xs text-foreground"
                 >
-                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-[color-mix(in_oklch,var(--warning)_75%,black)] dark:text-[var(--warning)]" />
+                  <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
                   <span>
-                    La identificación del certificado (
-                    <span className="font-mono">{idCertificado}</span>) no
+                    El certificado pertenece a{" "}
+                    <span className="font-medium">
+                      {certificado.titular || "el firmante"}
+                    </span>{" "}
+                    (identificación{" "}
+                    <span className="font-mono">{idCertificado}</span>) y no
                     coincide con el RUC de la empresa (
-                    <span className="font-mono">{rucLimpio}</span>). Puede ser
-                    la firma del representante legal; verifica que sea la
-                    correcta.
+                    <span className="font-mono">{rucLimpio}</span>). Es normal
+                    si es la firma electrónica personal del representante
+                    legal; verifica que sea la firma correcta.
                   </span>
                 </div>
               )}
@@ -181,7 +192,7 @@ export function FirmaElectronica({
                     Identificación (RUC / cédula)
                   </dt>
                   <dd className="mt-0.5 font-mono font-medium">
-                    {certificado.identificacion || "No informada"}
+                    {idCertificado || "No informada"}
                   </dd>
                 </div>
                 <div>
