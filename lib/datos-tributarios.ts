@@ -149,3 +149,69 @@ export function tipoContribuyenteLabel(valor: string | null | undefined) {
     TIPOS_CONTRIBUYENTE.find((t) => t.valor === valor)?.etiqueta ?? valor
   );
 }
+
+/** Datos públicos de un contribuyente devueltos por la consulta del SRI. */
+export type DatosSri = {
+  ruc: string;
+  razonSocial: string;
+  nombreComercial: string | null;
+  estado: string;
+  tipoContribuyenteSri: string;
+  tipoContribuyente: TipoContribuyenteValor | null;
+  regimen: string;
+  actividadEconomica: string | null;
+  direccion: string | null;
+  obligadoLlevarContabilidad: boolean;
+  agenteRetencion: boolean;
+  contribuyenteEspecial: boolean;
+  fechaInicioActividades: string | null;
+};
+
+function normalizarTexto(valor: string | null | undefined) {
+  return (valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+}
+
+/**
+ * Traduce el tipo de contribuyente/régimen que devuelve el SRI al catálogo
+ * interno del proveedor. Si el régimen es RIMPE se prioriza esa categoría.
+ */
+export function tipoContribuyenteDesdeSri(
+  tipoSri: string | null | undefined,
+  regimenSri?: string | null,
+): TipoContribuyenteValor | null {
+  const tipo = normalizarTexto(tipoSri);
+  const regimen = normalizarTexto(regimenSri);
+  const texto = `${regimen} ${tipo}`;
+
+  if (texto.includes("RIMPE")) {
+    if (texto.includes("POPULAR") || texto.includes("NEGOCIO")) {
+      return "RIMPE_NEGOCIO_POPULAR";
+    }
+    if (texto.includes("EMPRENDEDOR")) return "RIMPE_EMPRENDEDOR";
+  }
+
+  if (!tipo && !regimen) return null;
+  if (tipo.includes("PERSONA NATURAL")) return "PERSONA_NATURAL";
+  if (tipo.includes("SOCIEDAD")) return "SOCIEDAD";
+  if (tipo.includes("PUBLIC")) return "ENTIDAD_PUBLICA";
+  if (
+    tipo.includes("SIN FINES") ||
+    tipo.includes("FUNDACION") ||
+    tipo.includes("ASOCIACION") ||
+    tipo.includes("ORGANIZACION")
+  ) {
+    return "ORGANIZACION_SIN_FINES_LUCRO";
+  }
+  if (
+    tipo.includes("EXTRANJERO") ||
+    tipo.includes("EXTERIOR") ||
+    tipo.includes("NO RESIDENTE")
+  ) {
+    return "EXTRANJERO";
+  }
+  return tipo ? "OTRO" : null;
+}

@@ -214,6 +214,14 @@ el ATS.
 - **Implementado:** listado + alta (solo contador) con validación de
   identificación duplicada por empresa. Tipos: `RUC`, `CEDULA`, `PASAPORTE`,
   `CONSUMIDOR_FINAL`.
+- **Autocompletado desde el SRI:** al completar un RUC (13 dígitos) o una
+  cédula (10 dígitos) el formulario consulta la ficha pública del contribuyente
+  desde el servidor (`app/actions/sri.ts`, `lib/sri-consulta.ts`,
+  `components/consulta-sri.tsx`) y completa razón social y dirección (la
+  cédula se consulta como RUC `…001`). Muestra estado, régimen, obligado a
+  llevar contabilidad, agente de retención y actividad; permite reintentar con
+  «Consultar SRI» y corregir manualmente si el SRI no responde o no encuentra
+  el número. `PASAPORTE` no consulta.
 - **Pendiente:** edición, eliminación lógica, búsqueda/filtros, importación
   desde Excel, datos adicionales para facturación electrónica.
 
@@ -277,6 +285,7 @@ IVA, retenciones y (a futuro) asientos y ATS.
 - **Ruta:** `/empresa/{id}/proveedores`
 - **Código:** `app/(app)/empresa/[empresa]/proveedores/page.tsx`,
   `components/proveedores.tsx`, `app/actions/catalogos.ts`,
+  `app/actions/sri.ts`, `lib/sri-consulta.ts`, `components/consulta-sri.tsx`,
   `lib/datos-tributarios.ts`
 - **Implementado:**
   - Listado con identificación, razón social/contacto, sustento, datos
@@ -287,6 +296,16 @@ IVA, retenciones y (a futuro) asientos y ATS.
     la empresa) y sustento tributario (desplegable de 14 opciones del SRI).
     Valida identificación duplicada, pertenencia de casilleros y compatibilidad
     de impuesto.
+  - **Autocompletado desde el SRI** en alta y edición (también en Clientes):
+    al completar RUC o cédula consulta desde el servidor los endpoints públicos
+    del SRI (sin token ni CORS) y completa razón social, dirección de la
+    matriz y tipo de contribuyente mapeado al catálogo interno (`RIMPE` tiene
+    prioridad sobre `PERSONA NATURAL`/`SOCIEDAD`). Panel informativo con
+    estado, régimen, obligado a llevar contabilidad, agente de retención,
+    contribuyente especial y actividad; botón «Consultar SRI», cédula
+    consultada como RUC `…001` y `PASAPORTE` sin consulta. Si el SRI no
+    responde o no encuentra el número, conserva lo escrito y permite completar
+    manualmente. La acción valida membresía, empresa y rol contador.
   - **Eliminar** con confirmación y guarda: no se elimina si tiene compras
     asociadas; se muestra el número de compras.
   - Modelo `Proveedor` ampliado con `tipoContribuyente`,
@@ -880,6 +899,7 @@ propio; ajustes finos de notas de crédito/débito; exportación/descarga masiva
 | Generador de asientos | `lib/contabilidad/generador.ts` | ✅ | Reglas venta/compra/gasto, validación de cuentas/centros, inserción transaccional, generación por lote, pendientes, revisión de configuración y conteo de documentos sin asiento. |
 | Vistas de documentos | `lib/documentos.ts` + `components/ver-documento.tsx` | ✅ | View-models de solo lectura (`vistaVenta`, `vistaCompra`, `vistaGasto`, `vistaComprobanteSri`, `vistaAsiento`) y ventana modal «Ver» (R3/R4) con comprobante, montos y asiento. |
 | Comprobantes SRI | `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`, `app/actions/comprobantes-sri.ts` | ✅ | Etiquetas y destino contable de comprobantes electrónicos; parser XML/CSV del SRI; importación, procesamiento, contabilización, anulación y reversión a Recibido. |
+| Consulta SRI | `app/actions/sri.ts`, `lib/sri-consulta.ts`, `components/consulta-sri.tsx` | ✅ | Consulta desde el servidor la ficha pública del contribuyente (RUC o cédula como `…001`); autocompleta Proveedores y Clientes y muestra estado, régimen, contabilidad, agente de retención y actividad. |
 | Provisión plan de cuentas | `prisma/provisionar-plan-cuentas.ts` (`npm run db:plan-cuentas`) | ✅ | Copia idempotente del catálogo SCVS y de las cuentas por defecto para empresas ya existentes. |
 | Alta de usuarios reales | `prisma/crear-usuario.ts` | ✅ | CLI para crear empresa + usuario + membresía (contador o cliente) en producción. |
 | Despliegue | `Dockerfile`, `docker-compose*.yml`, `Caddyfile`, `deploy*.sh` | ✅ | VPS con Docker Compose, Caddy (HTTPS automático), backups `pg_dump` diarios y modo «compartido» para convivir con otro proyecto en el mismo VPS. |

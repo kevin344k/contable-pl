@@ -1375,3 +1375,55 @@ avance.
 - Verificado con `npx tsc --noEmit`, `npm run lint` y E2E de proveedores en
   `http://localhost:3055/empresa/5/proveedores` (alta, edición, guarda al
   eliminar con compras y eliminación sin compras; 0 errores de consola).
+
+---
+
+## 2026-12-24 — Sesión 10: autocompletado con el SRI en Proveedores y Clientes
+
+### 1. Consulta server-side al SRI
+
+- Endpoints públicos oficiales del SRI (sin token): `ConsolidadoContribuyente/obtenerPorNumerosRuc`
+  y `Establecimiento/consultarPorNumeroRuc`. Se consultan desde el servidor
+  (`lib/sri-consulta.ts`) con timeout de 9 s, `cache: "no-store"` y cabeceras
+  de navegador; evita CORS y no depende de la UI con reCAPTCHA.
+- Normalización: **RUC** de 13 dígitos directo; **Cédula** de 10 dígitos como
+  RUC `${cedula}001`; `PASAPORTE` no consulta. La dirección y el nombre
+  comercial se toman del establecimiento matriz (`matriz === "SI"`).
+- `HTTP 204`/respuesta vacía → «no encontrado»; timeout, HTTP de error o JSON
+  inválido → mensaje claro que orienta a reintentar o completar manualmente.
+- `tipoContribuyenteDesdeSri` traduce el tipo/régimen del SRI al catálogo
+  interno (`SOCIEDAD`, `PERSONA NATURAL`, RIMPE con prioridad, entidad pública,
+  organización sin fines de lucro, extranjero, otro).
+- `app/actions/sri.ts` (`consultarSriAction`): valida con Zod, exige
+  `requireEmpresa` y rol contador antes de consultar.
+
+### 2. Autocompletado en Proveedores y Clientes
+
+- `components/consulta-sri.tsx`: hook `useConsultaSri` con consulta automática
+  al completar la longitud del tipo (debounce de 450 ms), cancelación de
+  respuestas obsoletas, botón «Consultar SRI» / «Actualizar SRI» y panel
+  informativo con estado, régimen, obligado a llevar contabilidad, agente de
+  retención, contribuyente especial y actividad. `PanelConsultaSri` oculto para
+  pasaporte; `normalizarEntradaIdentificacion` limita y adapta el valor al
+  cambiar de tipo.
+- `components/proveedores.tsx`: `CamposProveedor` controlado en identificación,
+  razón social, dirección y tipo de contribuyente; autocompleta en alta y
+  edición (la edición no consulta sola al abrir, solo al pulsar el botón).
+- `components/forms-catalogo.tsx`: `NuevoClienteForm` controlado y con la misma
+  consulta; completa razón social y dirección.
+- Si el SRI no encuentra el número o falla, no se pisan los datos escritos y
+  los campos siguen siendo editables/guardables; el alta/edición y las guardas
+  existentes se mantienen.
+
+### 3. Verificación
+
+- `npx tsc --noEmit` y `npm run lint` sin errores.
+- Manejo de errores de `lib/sri-consulta.ts` probado con casos simulados
+  (timeout, HTTP 500, JSON inválido, 204, formatos inválidos y pasaporte) y
+  cédula real normalizada a `0102114840001`.
+- E2E Playwright en `:3055`: RUC real `0190485943001` (razón social, dirección
+  matriz, `SOCIEDAD`, estado/régimen/agente de retención), RUC inexistente
+  (conserva lo escrito), cédula real `0102114840` → `DAVILA CORDERO JUAN PABLO`
+  / `PERSONA_NATURAL`, pasaporte sin consulta, edición con consulta manual,
+  alta/edición/eliminación de proveedor de prueba y autocompletado en Clientes;
+  0 errores de consola.

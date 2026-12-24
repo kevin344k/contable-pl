@@ -24,6 +24,11 @@ import {
   type EstadoFormulario,
   type ResultadoProveedor,
 } from "@/app/actions/catalogos";
+import {
+  PanelConsultaSri,
+  normalizarEntradaIdentificacion,
+  useConsultaSri,
+} from "@/components/consulta-sri";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -132,14 +137,43 @@ function opcionesRetencion(
 }
 
 function CamposProveedor({
+  empresaId,
   proveedor,
   tiposRetencion,
 }: {
+  empresaId: number;
   proveedor?: ProveedorVista | null;
   tiposRetencion: TipoRetencionProveedorOpcion[];
 }) {
   const uid = useId();
   const id = (campo: string) => `${uid}-${campo}`;
+
+  const [tipoIdentificacion, setTipoIdentificacion] = useState(
+    proveedor?.tipoIdentificacion ?? "RUC",
+  );
+  const [identificacion, setIdentificacion] = useState(
+    proveedor?.identificacion ?? "",
+  );
+  const [razonSocial, setRazonSocial] = useState(
+    proveedor?.razonSocial ?? "",
+  );
+  const [direccion, setDireccion] = useState(proveedor?.direccion ?? "");
+  const [tipoContribuyente, setTipoContribuyente] = useState(
+    proveedor?.tipoContribuyente ?? "",
+  );
+
+  const consultaSri = useConsultaSri({
+    empresaId,
+    tipoIdentificacion,
+    identificacion,
+    onDatos: (datos) => {
+      setRazonSocial(datos.razonSocial);
+      if (datos.direccion) setDireccion(datos.direccion);
+      if (datos.tipoContribuyente) {
+        setTipoContribuyente(datos.tipoContribuyente);
+      }
+    },
+  });
 
   const sustentoInicial = proveedor
     ? normalizarSustento(proveedor.sustento) || SUSTENTO_TRIBUTARIO_DEFECTO
@@ -165,7 +199,14 @@ function CamposProveedor({
           <Select
             id={id("tipo")}
             name="tipoIdentificacion"
-            defaultValue={proveedor?.tipoIdentificacion ?? "RUC"}
+            value={tipoIdentificacion}
+            onChange={(e) => {
+              const nuevoTipo = e.target.value;
+              setTipoIdentificacion(nuevoTipo);
+              setIdentificacion((valor) =>
+                normalizarEntradaIdentificacion(nuevoTipo, valor),
+              );
+            }}
           >
             <option value="RUC">RUC</option>
             <option value="CEDULA">Cédula</option>
@@ -177,13 +218,45 @@ function CamposProveedor({
           <Input
             id={id("ident")}
             name="identificacion"
-            placeholder="1790000000001"
-            inputMode="numeric"
-            defaultValue={proveedor?.identificacion ?? ""}
+            placeholder={
+              tipoIdentificacion === "CEDULA"
+                ? "1712345678"
+                : tipoIdentificacion === "PASAPORTE"
+                  ? "Pasaporte"
+                  : "1790000000001"
+            }
+            inputMode={
+              tipoIdentificacion === "PASAPORTE" ? "text" : "numeric"
+            }
+            value={identificacion}
+            onChange={(e) =>
+              setIdentificacion(
+                normalizarEntradaIdentificacion(
+                  tipoIdentificacion,
+                  e.target.value,
+                ),
+              )
+            }
+            maxLength={
+              tipoIdentificacion === "PASAPORTE"
+                ? 20
+                : tipoIdentificacion === "RUC"
+                  ? 13
+                  : 10
+            }
+            autoComplete="off"
+            className="font-mono"
             required
           />
         </div>
       </div>
+
+      <PanelConsultaSri
+        consulta={consultaSri.consulta}
+        onConsultar={consultaSri.consultar}
+        habilitada={consultaSri.habilitada}
+        tipoIdentificacion={tipoIdentificacion}
+      />
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id("razon")}>Razón social</Label>
@@ -191,7 +264,10 @@ function CamposProveedor({
           id={id("razon")}
           name="razonSocial"
           placeholder="PROVEEDOR S.A."
-          defaultValue={proveedor?.razonSocial ?? ""}
+          value={razonSocial}
+          onChange={(e) => setRazonSocial(e.target.value)}
+          maxLength={200}
+          autoComplete="off"
           required
         />
       </div>
@@ -224,7 +300,10 @@ function CamposProveedor({
           id={id("dir")}
           name="direccion"
           placeholder="Opcional"
-          defaultValue={proveedor?.direccion ?? ""}
+          value={direccion}
+          onChange={(e) => setDireccion(e.target.value)}
+          maxLength={200}
+          autoComplete="off"
         />
       </div>
 
@@ -242,7 +321,8 @@ function CamposProveedor({
             <Select
               id={id("contribuyente")}
               name="tipoContribuyente"
-              defaultValue={proveedor?.tipoContribuyente ?? ""}
+              value={tipoContribuyente}
+              onChange={(e) => setTipoContribuyente(e.target.value)}
             >
               <option value="">Selecciona…</option>
               {TIPOS_CONTRIBUYENTE.map((t) => (
@@ -348,7 +428,10 @@ export function NuevoProveedorForm({
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <ErrorForm error={estado.error} />
-      <CamposProveedor tiposRetencion={tiposRetencion} />
+      <CamposProveedor
+        empresaId={empresaId}
+        tiposRetencion={tiposRetencion}
+      />
       <Button type="submit" disabled={pendiente} className="w-full">
         {pendiente ? <Loader2 className="animate-spin" /> : <Plus />}
         {pendiente ? "Guardando…" : "Agregar proveedor"}
@@ -624,6 +707,7 @@ function ModalEditarProveedor({
           )}
 
           <CamposProveedor
+            empresaId={empresaId}
             proveedor={proveedor}
             tiposRetencion={tiposRetencion}
           />

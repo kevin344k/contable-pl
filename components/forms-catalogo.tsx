@@ -6,6 +6,11 @@ import {
   crearClienteAction,
   crearGastoAction,
 } from "@/app/actions/catalogos";
+import {
+  PanelConsultaSri,
+  normalizarEntradaIdentificacion,
+  useConsultaSri,
+} from "@/components/consulta-sri";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +44,21 @@ export function NuevoClienteForm({ empresaId }: { empresaId: number }) {
   const accion = crearClienteAction.bind(null, empresaId);
   const [estado, formAction, pendiente] = useActionState(accion, {});
 
+  const [tipoIdentificacion, setTipoIdentificacion] = useState("RUC");
+  const [identificacion, setIdentificacion] = useState("");
+  const [razonSocial, setRazonSocial] = useState("");
+  const [direccion, setDireccion] = useState("");
+
+  const consultaSri = useConsultaSri({
+    empresaId,
+    tipoIdentificacion,
+    identificacion,
+    onDatos: (datos) => {
+      setRazonSocial(datos.razonSocial);
+      if (datos.direccion) setDireccion(datos.direccion);
+    },
+  });
+
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <ErrorForm error={estado.error} />
@@ -46,7 +66,18 @@ export function NuevoClienteForm({ empresaId }: { empresaId: number }) {
       <div className="grid grid-cols-[110px_1fr] gap-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cli-tipo">Tipo</Label>
-          <Select id="cli-tipo" name="tipoIdentificacion" defaultValue="RUC">
+          <Select
+            id="cli-tipo"
+            name="tipoIdentificacion"
+            value={tipoIdentificacion}
+            onChange={(e) => {
+              const nuevoTipo = e.target.value;
+              setTipoIdentificacion(nuevoTipo);
+              setIdentificacion((valor) =>
+                normalizarEntradaIdentificacion(nuevoTipo, valor),
+              );
+            }}
+          >
             <option value="RUC">RUC</option>
             <option value="CEDULA">Cédula</option>
             <option value="PASAPORTE">Pasaporte</option>
@@ -57,16 +88,58 @@ export function NuevoClienteForm({ empresaId }: { empresaId: number }) {
           <Input
             id="cli-ident"
             name="identificacion"
-            placeholder="0990000000001"
-            inputMode="numeric"
+            placeholder={
+              tipoIdentificacion === "CEDULA"
+                ? "1712345678"
+                : tipoIdentificacion === "PASAPORTE"
+                  ? "Pasaporte"
+                  : "1790000000001"
+            }
+            inputMode={
+              tipoIdentificacion === "PASAPORTE" ? "text" : "numeric"
+            }
+            value={identificacion}
+            onChange={(e) =>
+              setIdentificacion(
+                normalizarEntradaIdentificacion(
+                  tipoIdentificacion,
+                  e.target.value,
+                ),
+              )
+            }
+            maxLength={
+              tipoIdentificacion === "PASAPORTE"
+                ? 20
+                : tipoIdentificacion === "RUC"
+                  ? 13
+                  : 10
+            }
+            autoComplete="off"
+            className="font-mono"
             required
           />
         </div>
       </div>
 
+      <PanelConsultaSri
+        consulta={consultaSri.consulta}
+        onConsultar={consultaSri.consultar}
+        habilitada={consultaSri.habilitada}
+        tipoIdentificacion={tipoIdentificacion}
+      />
+
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="cli-razon">Razón social</Label>
-        <Input id="cli-razon" name="razonSocial" placeholder="EMPRESA S.A." required />
+        <Input
+          id="cli-razon"
+          name="razonSocial"
+          placeholder="EMPRESA S.A."
+          value={razonSocial}
+          onChange={(e) => setRazonSocial(e.target.value)}
+          maxLength={200}
+          autoComplete="off"
+          required
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -82,7 +155,15 @@ export function NuevoClienteForm({ empresaId }: { empresaId: number }) {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="cli-dir">Dirección</Label>
-        <Input id="cli-dir" name="direccion" placeholder="Opcional" />
+        <Input
+          id="cli-dir"
+          name="direccion"
+          placeholder="Opcional"
+          value={direccion}
+          onChange={(e) => setDireccion(e.target.value)}
+          maxLength={200}
+          autoComplete="off"
+        />
       </div>
 
       <BotonGuardar pendiente={pendiente} texto="Agregar cliente" />

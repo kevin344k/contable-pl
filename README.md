@@ -67,11 +67,14 @@ Contabilizado.
 - **Compras**: igual que Ventas, con proveedor, sustento tributario, forma de
   pago, deducible (si no es deducible, el IVA va al inventario) y retención
   de renta e IVA con tipo, porcentaje y cálculo automático.
-- **Gastos** y **Clientes**: listado + alta (solo contador).
+- **Gastos** y **Clientes**: listado + alta (solo contador); Clientes
+  autocompleta razón social y dirección desde el SRI al ingresar RUC o cédula.
 - **Proveedores**: catálogo editable (alta, edición en modal y eliminación con
   guarda si tiene compras) con sección **Datos tributarios** (tipo de
   contribuyente, retención en la fuente y retención de IVA) y sustento
-  tributario desplegable de 14 opciones del SRI.
+  tributario desplegable de 14 opciones del SRI; **autocompleta desde el SRI**
+  razón social, dirección, tipo de contribuyente y ficha informativa al
+  ingresar RUC o cédula.
   Los gastos se contabilizan automáticamente (cuenta SCVS por categoría) y
   tienen ventana «Ver».
 - **Plan de cuentas (R1)**: **plan simplificado por defecto** (81 cuentas
@@ -202,7 +205,7 @@ app/
     informes/retenciones-ventas/     Reporte de retenciones en ventas (R2)
     informes/retenciones-compras/    Reporte de retenciones en compras (R2)
     [...seccion]/                 Páginas de los módulos aún en cascarón
-  actions/                        Server actions (auth, empresa, usuarios, ventas, compras, catálogos, cuentas-contables, centros-costos, asientos, retenciones, comprobantes-sri)
+  actions/                        Server actions (auth, empresa, usuarios, ventas, compras, catálogos, sri, cuentas-contables, centros-costos, asientos, retenciones, comprobantes-sri)
 components/
   app-shell.tsx                   Sidebar + header + buscador + tema
   ui/                             Button, Card, Input, Table, Badge…
@@ -217,6 +220,7 @@ components/
   generador-diarios.tsx           Configuración y generación de diarios
   ver-documento.tsx               Ventana «Ver» (comprobante + asiento) — R3
   proveedores.tsx                 Catálogo editable de proveedores + datos tributarios
+  consulta-sri.tsx                Hook/panel de consulta y autocompletado desde el SRI
   tipos-retencion.tsx             CRUD del catálogo de tipos de retención (R2)
   reporte-retenciones.tsx         Reporte de retenciones ventas/compras (R2)
   importar-comprobantes-sri.tsx   Carga de XML/CSV del SRI (R4)
@@ -233,6 +237,7 @@ lib/
   retenciones.ts                  Tipos base SRI, cálculo base × % y formato de porcentajes (R2)
   catalogo-retenciones.ts         Provisión de tipos de retención y validación de tipo vigente (R2)
   datos-tributarios.ts            Sustento tributario SRI (14 opciones) y tipos de contribuyente
+  sri-consulta.ts                 Consulta server-side de la ficha pública del contribuyente (RUC/cédula)
   comprobantes-sri.ts             Tipos, estados SRI, fases y destino contable de comprobantes (R4)
   sri-xml.ts                      Parser de XML/CSV de comprobantes electrónicos del SRI (R4)
   reglas-contables.ts             Labels contables, categorías de gasto y formato de número de asiento
