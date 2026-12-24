@@ -1,7 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { requireEmpresa } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { requireEmpresa, requireUsuario } from "@/lib/auth";
 import {
   consultarContribuyenteSri,
   type ResultadoConsultaSri,
@@ -39,4 +40,48 @@ export async function consultarSriAction(
     parsed.data.tipoIdentificacion,
     parsed.data.identificacion,
   );
+}
+
+const consultaEmpresaSchema = z.object({
+  identificacion: z
+    .string()
+    .trim()
+    .regex(/^\d{13}$/, "El RUC debe tener 13 dígitos para consultar el SRI."),
+});
+
+/**
+ * Consulta la ficha pública del SRI para autocompletar el alta de una empresa
+ * desde /empresas. No requiere empresa existente: basta una sesión activa con
+ * permiso para crear empresas (contador o usuario aún sin membresías).
+ */
+export async function consultarSriParaEmpresaAction(
+  identificacion: string,
+): Promise<ResultadoConsultaSri> {
+  const usuario = await requireUsuario();
+  const totalMembresias = await prisma.membresia.count({
+    where: { usuarioId: usuario.id },
+  });
+  const puedeCrear =
+    totalMembresias === 0 ||
+    usuario.membresias.some((m) => m.rol === "CONTADOR");
+  if (!puedeCrear) {
+    return {
+      ok: false,
+      motivo: "error",
+      mensaje: "Solo un usuario contador puede consultar datos para crear empresas.",
+    };
+  }
+
+  const parsed = consultaEmpresaSchema.safeParse({ identificacion });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      motivo: "error",
+      mensaje:
+        parsed.error.issues[0]?.message ??
+        "Ingresa un RUC válido para consultar el SRI.",
+    };
+  }
+
+  return consultarContribuyenteSri("RUC", parsed.data.identificacion);
 }

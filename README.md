@@ -121,11 +121,14 @@ Contabilizado.
     contador activo.
   - **Empresas** (`/empresas`): botón **Nueva empresa** para contadores (RUC,
     razón social, nombre comercial, régimen y plantilla de plan de cuentas);
-    crea la empresa con su plan (81 o 445 cuentas), 13 cuentas por defecto, 9
-    tipos de retención y membresía CONTADOR en una transacción, y redirige al
-    dashboard. Se pueden crear tantas empresas como se necesite; un usuario
-    recién registrado ve el estado vacío con «Crear mi primera empresa» (y el
-    modal abierto automáticamente al llegar desde `/registro`).
+    al ingresar el RUC de 13 dígitos consulta el SRI y autocompleta razón
+    social, nombre comercial, régimen y datos tributarios/dirección (panel
+    «Datos cargados del SRI» desplegable). Crea la empresa con su plan (81 o
+    445 cuentas), 13 cuentas por defecto, 9 tipos de retención y membresía
+    CONTADOR en una transacción, y redirige al dashboard. Se pueden crear
+    tantas empresas como se necesite; un usuario recién registrado ve el estado
+    vacío con «Crear mi primera empresa» (y el modal abierto automáticamente al
+    llegar desde `/registro`).
 - **Comprobantes SRI (R4)**: bandeja en `comprobantes-sri` (nueva entrada de
   menú; contador y cliente en solo lectura) con tarjetas por fase, pestañas
   Recibidos/Emitidos/Todos, filtros por tipo/estado SRI/fase/texto; importación

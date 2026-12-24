@@ -6,6 +6,11 @@ import {
   crearEmpresaAction,
   type EstadoCrearEmpresa,
 } from "@/app/actions/empresa";
+import {
+  PanelConsultaSri,
+  normalizarEntradaIdentificacion,
+  useConsultaSri,
+} from "@/components/consulta-sri";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,6 +56,23 @@ function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
   const [regimen, setRegimen] = useState("GENERAL");
   const [planCuentas, setPlanCuentas] = useState("SIMPLIFICADO");
 
+  const consultaSri = useConsultaSri({
+    empresaId: null,
+    tipoIdentificacion: "RUC",
+    identificacion,
+    onDatos: (datos) => {
+      setRazonSocial(datos.razonSocial);
+      setNombreComercial(datos.nombreComercial ?? "");
+      setRegimen(
+        datos.regimen.toUpperCase().includes("RIMPE") ? "RIMPE" : "GENERAL",
+      );
+    },
+  });
+  const datosSri =
+    consultaSri.consulta?.estado === "ok"
+      ? consultaSri.consulta.datos
+      : null;
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onCerrar();
@@ -93,6 +115,31 @@ function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
         </div>
 
         <form action={formAction} className="flex flex-col gap-3.5 px-5 py-4">
+          {datosSri && (
+            <>
+              <input
+                type="hidden"
+                name="direccion"
+                value={datosSri.direccion ?? ""}
+              />
+              <input
+                type="hidden"
+                name="obligadoContabilidad"
+                value={datosSri.obligadoLlevarContabilidad ? "true" : "false"}
+              />
+              <input
+                type="hidden"
+                name="contribuyenteEspecial"
+                value={datosSri.contribuyenteEspecial ? "true" : "false"}
+              />
+              <input
+                type="hidden"
+                name="agenteRetencion"
+                value={datosSri.agenteRetencion ? "true" : "false"}
+              />
+            </>
+          )}
+
           {estado.error && (
             <div
               role="alert"
@@ -109,7 +156,11 @@ function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
               id="emp-new-ruc"
               name="identificacion"
               value={identificacion}
-              onChange={(e) => setIdentificacion(e.target.value)}
+              onChange={(e) =>
+                setIdentificacion(
+                  normalizarEntradaIdentificacion("RUC", e.target.value),
+                )
+              }
               placeholder="0990000000001"
               inputMode="numeric"
               maxLength={13}
@@ -119,9 +170,17 @@ function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
               required
             />
             <p className="text-[11px] text-muted-foreground">
-              13 dígitos, sin espacios ni guiones.
+              13 dígitos, sin espacios ni guiones. Al completarlo se consulta el
+              SRI y se llenan los datos de la empresa.
             </p>
           </div>
+
+          <PanelConsultaSri
+            consulta={consultaSri.consulta}
+            onConsultar={consultaSri.consultar}
+            habilitada={consultaSri.habilitada}
+            tipoIdentificacion="RUC"
+          />
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="emp-new-razon">Razón social</Label>

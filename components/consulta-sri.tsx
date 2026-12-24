@@ -8,7 +8,10 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
-import { consultarSriAction } from "@/app/actions/sri";
+import {
+  consultarSriAction,
+  consultarSriParaEmpresaAction,
+} from "@/app/actions/sri";
 import { Badge } from "@/components/ui/badge";
 import {
   tipoContribuyenteLabel,
@@ -42,7 +45,8 @@ export function useConsultaSri({
   identificacion,
   onDatos,
 }: {
-  empresaId: number;
+  /** `null` = alta de empresa: consulta con permiso de sesión, sin empresa aún. */
+  empresaId: number | null;
   tipoIdentificacion: string;
   identificacion: string;
   onDatos: (datos: DatosSri) => void;
@@ -75,7 +79,10 @@ export function useConsultaSri({
       const idPeticion = ++peticionRef.current;
       setConsulta({ clave: claveSolicitada, estado: "cargando" });
       try {
-        const resultado = await consultarSriAction(empresaId, tipo, docs);
+        const resultado =
+          empresaId === null
+            ? await consultarSriParaEmpresaAction(docs)
+            : await consultarSriAction(empresaId, tipo, docs);
         if (
           peticionRef.current !== idPeticion ||
           claveRef.current !== claveSolicitada

@@ -118,6 +118,15 @@ usuarios con acceso y sus roles.
   de la empresa nueva. Errores claros (RUC duplicado, formato). Las tarjetas
   muestran rol, régimen y plantilla del plan; los datos se editan en
   Parámetros de cada empresa.
+  - **Autocompletado desde el SRI:** al completar el RUC (13 dígitos) el modal
+    consulta `consultarSriParaEmpresaAction` (`app/actions/sri.ts`, con sesión
+    activa y permiso de creación de empresas, sin empresa previa) y llena
+    razón social, nombre comercial (si el SRI lo trae), régimen (`RIMPE` si
+    corresponde; si no, general) y guarda además dirección, obligado a llevar
+    contabilidad, contribuyente especial y agente de retención de la ficha del
+    SRI. Muestra el panel desplegable «Datos cargados del SRI» (cerrado por
+    defecto, con botón «Consultar SRI» para reintentar); si el RUC no existe o
+    el SRI falla, permite completar manualmente sin bloquear el alta.
   - **Cuenta nueva / inicio desde cero:** si el usuario aún no tiene empresas,
     `/empresas` muestra «Empieza desde cero» con el botón **«Crear mi primera
     empresa»** (el modal se abre solo con `?nueva=1`, al venir del registro).

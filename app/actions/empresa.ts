@@ -145,6 +145,15 @@ const crearEmpresaSchema = z.object({
   planCuentas: z.enum(["SIMPLIFICADO", "COMPLETO_SCVS"], {
     error: "Selecciona la plantilla de plan de cuentas.",
   }),
+  direccion: z
+    .string()
+    .trim()
+    .max(250, "La dirección es demasiado larga (máximo 250 caracteres).")
+    .optional()
+    .default(""),
+  obligadoContabilidad: casilla,
+  contribuyenteEspecial: casilla,
+  agenteRetencion: casilla,
 });
 
 /**
@@ -197,6 +206,10 @@ export async function crearEmpresaAction(
             nombreComercial: d.nombreComercial || null,
             regimen: d.regimen,
             planCuentas: d.planCuentas,
+            direccion: d.direccion || null,
+            obligadoContabilidad: d.obligadoContabilidad,
+            contribuyenteEspecial: d.contribuyenteEspecial,
+            agenteRetencion: d.agenteRetencion,
           },
           select: { id: true },
         });

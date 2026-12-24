@@ -1470,3 +1470,25 @@ avance.
   vacía con HTTP 200 y 0 errores de consola, segunda empresa agregada desde
   `/empresas`, logout/login con el usuario nuevo, demo intacta y validación de
   correo/identificación duplicados. Datos de prueba eliminados al terminar.
+
+
+---
+
+## 2026-12-24 — Sesión 13: autocompletado SRI al crear empresa
+
+- **Alta de empresa desde `/empresas`:** al ingresar el RUC de 13 dígitos se
+  consulta automáticamente el SRI (`consultarSriParaEmpresaAction` en
+  `app/actions/sri.ts`, válido para usuarios con sesión y permiso de alta:
+  contador o sin membresías) y se completa razón social, nombre comercial,
+  régimen (`RIMPE` o general) y, al crear, dirección y flags tributarios
+  (`obligadoContabilidad`, `contribuyenteEspecial`, `agenteRetencion`).
+  `crearEmpresaAction` acepta y guarda esos campos opcionales.
+- Se reutiliza el hook/panel `consulta-sri.tsx` (`empresaId: null` usa la nueva
+  acción); panel «Datos cargados del SRI» desplegable, cerrado por defecto,
+  con «Consultar SRI» y fallback manual. El input de RUC normaliza a dígitos.
+- **Verificación:** `npx tsc --noEmit`, `npm run lint` y E2E Playwright con RUC
+  real `0993412658001` (autocompleta `PRODUCTIVITY LABS S.A.S.`,
+  `PRODUCTIVITY LABS`, RIMPE, dirección y obligado a contabilidad; panel
+  cerrado por defecto y se abre al pulsar), RUC inexistente (mensaje del SRI y
+  alta manual), parámetros de la empresa nueva guardados y autocompletado de
+  Clientes intacto; 0 errores de consola. Empresas de prueba eliminadas.
