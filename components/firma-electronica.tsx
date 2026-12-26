@@ -458,20 +458,30 @@ export function FirmaElectronica({
             <p className="mt-3">
               El certificado <span className="font-mono">.p12</span> es tu{" "}
               <strong>firma electrónica</strong>: sirve para firmar comprobantes
-              y documentos. Para traer automáticamente los comprobantes desde el
-              SRI se usan las credenciales de <strong>SRI en Línea</strong>{" "}
-              (usuario/clave).
+              y documentos. Para acceder a{" "}
+              <strong>SRI en Línea</strong> se usan las credenciales
+              (usuario/clave) que puedes guardar y verificar en la sección{" "}
+              <a
+                href="#credenciales-sri"
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                Credenciales de SRI en Línea
+              </a>
+              .
             </p>
             <p className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-[11px]">
-              Mientras conectamos la descarga automática con el SRI, puedes
-              subir los XML o CSV en la sección{" "}
+              La consulta masiva de comprobantes recibidos en el portal del SRI
+              utiliza un captcha invisible que requiere un navegador real, por
+              lo que la descarga automática desde el servidor no es posible sin
+              esa validación. Mientras tanto, puedes descargar los XML/CSV
+              desde SRI en Línea y subirlos en{" "}
               <a
                 href="#cargar-xml"
                 className="font-medium text-primary underline-offset-2 hover:underline"
               >
                 Cargar comprobantes XML/CSV
-              </a>{" "}
-              de abajo; se importan a la misma bandeja de Comprobantes SRI.
+              </a>
+              ; se importan a la misma bandeja de Comprobantes SRI.
             </p>
           </CardContent>
         </Card>

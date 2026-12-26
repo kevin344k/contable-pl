@@ -764,15 +764,15 @@ Prisma.
 del SRI** (recepción y autorización de comprobantes electrónicos) como parte
 del alcance futuro.
 
-### 9.1 Firma electrónica (certificado .p12 y carga XML) 🔒 ✅
+### 9.1 Firma electrónica (certificado .p12, credenciales SRI y carga XML) 🔒 ✅
 
 | | |
 |---|---|
 | **Ruta** | `/empresa/{id}/firma-electronica` (entrada de menú «Firma electrónica») |
 | **Rol** | Solo contador (`CLIENTE` recibe 404 y no ve el menú) |
-| **Estado** | ✅ Funcional (24-12-2026): certificado `.p12` cifrado y carga XML/CSV; firmado de PDF y descarga automática SRI pendientes |
-| **Código** | `app/(app)/empresa/[empresa]/firma-electronica/page.tsx`, `components/firma-electronica.tsx`, `app/actions/certificado-empresa.ts`, `lib/certificado-p12.ts`, `lib/cifrado-secretos.ts` |
-| **Modelo** | `CertificadoEmpresa` (uno a uno con `Empresa`) — migración `20261224195049_certificado_empresa` |
+| **Estado** | ✅ Funcional (26-12-2026): certificado `.p12` cifrado, credenciales de SRI en Línea cifradas + verificación de acceso y carga XML/CSV; firmado de PDF y descarga masiva automática del portal SRI pendientes |
+| **Código** | `app/(app)/empresa/[empresa]/firma-electronica/page.tsx`, `components/firma-electronica.tsx`, `components/credenciales-sri.tsx`, `app/actions/certificado-empresa.ts`, `app/actions/sri-credenciales.ts`, `lib/certificado-p12.ts`, `lib/sri-en-linea.ts`, `lib/cifrado-secretos.ts` |
+| **Modelo** | `CertificadoEmpresa` y `CredencialSri` (uno a uno con `Empresa`) — migraciones `20261224195049_certificado_empresa` y `20261226000000_credenciales_sri` |
 
 - **Subida de certificado:** el contador elige el `.p12`/`.pfx` y escribe su
   contraseña. El servidor valida el PKCS#12 con `node-forge` (contraseña,
@@ -783,12 +783,27 @@ del alcance futuro.
   nunca se exponen a la UI. Se puede reemplazar o eliminar; la ficha muestra
   estado (vigente / vence pronto / vencido) y avisa si la identificación del
   certificado no coincide con el RUC de la empresa.
+- **Credenciales de SRI en Línea:** sección `#credenciales-sri` con usuario
+  (RUC/cédula/pasaporte), C.I. adicional opcional y clave. La clave se guarda
+  cifrada con AES-256-GCM (`CredencialSri`); solo el contador puede guardar,
+  actualizar, probar o eliminar. El botón **Probar conexión** inicia sesión en
+  el portal oficial de SRI en Línea desde el servidor (flujo OpenID Connect de
+  Keycloak, con la transformación MD5+SHA-512 que usa el formulario del SRI) y
+  registra la última conexión o el error sin exponer la clave.
 - **Carga XML/CSV:** la misma página incluye el formulario de importación de
   comprobantes del SRI (`#cargar-xml`), que alimenta la bandeja de
   Comprobantes SRI con el mismo parser, deduplicación y flujo existentes.
-- **Nota:** el `.p12` es la firma electrónica (para firmar documentos); la
-  descarga automática desde el SRI se conectará con credenciales de SRI en
-  Línea (usuario/clave), todavía pendiente en Fase 6.
+- **Nota sobre descarga automática:** el `.p12` es la firma electrónica (para
+  firmar documentos) y no autentica en SRI en Línea. La consulta masiva de
+  comprobantes recibidos del portal usa un captcha invisible (reCAPTCHA
+  Enterprise) que exige un navegador real, y el SRI no publica un web service
+  para listar recibidos/emitidos; por eso la descarga automática desde el
+  servidor queda pendiente de un flujo asistido (extensión/navegador o
+  proveedor autorizado). Las credenciales ya quedan listas y verificadas.
+- **Botón «Sincronizar con SRI»:** en el encabezado de **Comprobantes SRI**
+  (solo contador) verifica el acceso con las credenciales guardadas y abre una
+  guía de descarga asistida (abrir SRI en Línea, bajar XML/CSV y cargarlos en
+  la bandeja).
 - **Verificación:** e2e `firma-electronica-e2e.mjs` (subida, cifrado,
   reemplazo, aviso de RUC, carga XML, eliminación, permisos de cliente y 0
   errores de consola).

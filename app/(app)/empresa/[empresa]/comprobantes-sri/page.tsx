@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ImportarComprobantesSri } from "@/components/importar-comprobantes-sri";
+import { SincronizarSriButton } from "@/components/sincronizar-sri";
 import {
   AccionesComprobanteSri,
   type ComprobanteSriAccionInput,
@@ -233,6 +234,11 @@ export default async function ComprobantesSriPage({
       : Promise.resolve([]),
   ]);
 
+  const credencialSri = await prisma.credencialSri.findUnique({
+    where: { empresaId: emp.id },
+    select: { id: true },
+  });
+
   const compraIds = comprobantes
     .map((c) => c.compraId)
     .filter((v): v is number => v !== null);
@@ -372,7 +378,14 @@ export default async function ComprobantesSriPage({
       <PageHeader
         titulo="Comprobantes SRI"
         descripcion="Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI, flujo Recibido → Procesado → Contabilizado y revisión del asiento contable."
-      />
+      >
+        {esContador && (
+          <SincronizarSriButton
+            empresaId={emp.id}
+            tieneCredenciales={Boolean(credencialSri)}
+          />
+        )}
+      </PageHeader>
 
       {esContador ? (
         <ImportarComprobantesSri empresaId={emp.id} />

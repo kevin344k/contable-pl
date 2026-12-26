@@ -154,6 +154,7 @@ model Empresa {
   tiposRetencion   TipoRetencion[]
   comprobantesSri  ComprobanteSri[]
   certificado      CertificadoEmpresa?
+  credencialSri    CredencialSri?
 }
 
 model Usuario {
@@ -167,6 +168,7 @@ model Usuario {
 
   membresias           Membresia[]
   certificadosSubidos CertificadoEmpresa[]
+  credencialesSriSubidas CredencialSri[]
 }
 
 /// Certificado de firma electrónica (.p12/.pfx) que el contador sube para la
@@ -185,6 +187,28 @@ model CertificadoEmpresa {
   validoHasta    DateTime?
   archivoCifrado String    @db.Text
   claveCifrada   String    @db.Text
+  subidoPorId    Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  empresa   Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  subidoPor Usuario? @relation(fields: [subidoPorId], references: [id], onDelete: SetNull)
+
+  @@index([subidoPorId])
+}
+
+/// Credenciales de SRI en Línea (usuario/clave) de la empresa para consultas
+/// y descargas automáticas. La clave se guarda cifrada (AES-256-GCM); aquí solo
+/// se exponen metadatos y el resultado de la última verificación de acceso.
+model CredencialSri {
+  id             Int       @id @default(autoincrement())
+  empresaId      Int       @unique
+  usuario        String
+  ciAdicional    String?
+  claveCifrada   String    @db.Text
+  activo         Boolean   @default(true)
+  ultimaConexion DateTime?
+  ultimoError    String?   @db.Text
   subidoPorId    Int?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt

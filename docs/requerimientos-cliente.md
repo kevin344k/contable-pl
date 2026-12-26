@@ -563,9 +563,14 @@ usando importación de XML; la descarga automática SOAP llega con la Fase 6.
   automática SOAP queda para la Fase 6 con credenciales de SRI en Línea y
   ambiente (pruebas/producción).
 - ¿Ya cuentan con certificado de firma electrónica y credenciales del SRI para
-  hacer la consulta? — Respuesta: «Sí»; el `.p12` ya se sube desde la app, falta
-  coordinar/integrar usuario y clave de SRI en Línea y el ambiente para
-  implementar la Fase 6.
+  hacer la consulta? — Respuesta: «Sí». Implementado (26-12-2026): el `.p12`
+  se sube cifrado y las credenciales de SRI en Línea (usuario, C.I. adicional
+  y clave) se guardan cifradas por empresa en **Firma electrónica**, con
+  verificación de acceso contra el portal oficial. La descarga masiva
+  automática de comprobantes recibidos sigue pendiente porque el portal del
+  SRI usa un captcha invisible que requiere navegador real y no existe un web
+  service público para listar recibidos/emitidos; se mantiene la carga XML/CSV
+  mientras se define un flujo asistido (extensión/navegador) o proveedor.
 - «Emitidos»: ¿la empresa emite sus propios comprobantes electrónicos
   (facturación electrónica) o solo se consultan los ya emitidos? — La bandeja
   soporta ambos (emitidos/recibidos) por importación; falta confirmar el origen.
