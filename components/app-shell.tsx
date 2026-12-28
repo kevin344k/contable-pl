@@ -14,7 +14,6 @@ import {
   LogOut,
   Building2,
   X,
-  Lock,
   Landmark,
   CornerDownLeft,
 } from "lucide-react";
@@ -379,36 +378,6 @@ export function AppShell({
           })}
         </ul>
       </nav>
-
-      {!colapsado && (
-        <div className="border-t border-sidebar-border p-3">
-          <div className="rounded-lg bg-sidebar-accent/50 px-3 py-2.5">
-            <div className="flex items-center gap-2 text-xs font-medium">
-              {esContador ? (
-                <>
-                  <span className="size-1.5 rounded-full bg-[var(--success)]" />
-                  {esContador ? "Contador" : "Cliente"} ·{" "}
-                  {esContabilidad
-                    ? "Plan Contabilidad"
-                    : "Facturador Electrónico"}
-                </>
-              ) : (
-                <>
-                  <Lock className="size-3 text-muted-foreground" />
-                  Cliente · solo lectura
-                </>
-              )}
-            </div>
-            <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-              {esContador
-                ? esContabilidad
-                  ? "Puedes crear, editar y contabilizar documentos."
-                  : "Facturación electrónica y configuración SRI."
-                : "Visualizas la información de tu empresa sin editarla."}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 
