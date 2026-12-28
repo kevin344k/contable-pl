@@ -58,11 +58,11 @@ export const MENU: MenuGroup[] = [
     descripcion: "Resumen del mes, KPIs y vencimientos.",
   },
   {
-    label: "Facturación",
+    label: "Facturador Electrónico",
     icon: Receipt,
     slug: "facturacion",
     descripcion:
-      "Emisión de facturas electrónicas del SRI, RIDE y estado de autorización.",
+      "Facturador Electrónico by EasyContab: emisión de facturas SRI, RIDE y estado de autorización.",
   },
   {
     label: "Administración",

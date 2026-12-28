@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calculator, ShieldCheck } from "lucide-react";
+import { Landmark, ShieldCheck } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
 import { RegistroForm } from "@/components/registro-form";
 import {
@@ -35,16 +35,16 @@ export default async function RegistroPage({
       <div className="w-full max-w-lg">
         <div className="mb-6 flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <Calculator className="size-5" />
+            <Landmark className="size-5" />
           </span>
           <div>
-            <p className="text-base font-semibold tracking-tight">
-              {plan === "FACTURADOR" ? "Facturador" : "Contable"}
+            <p className="font-serif text-lg font-semibold tracking-tight">
+              EasyContab
             </p>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
               {plan === "FACTURADOR"
-                ? "Facturación electrónica SRI · Ecuador"
-                : "Sistema contable · Ecuador"}
+                ? "Facturador Electrónico by EasyContab"
+                : "Facturación electrónica y contabilidad · Ecuador"}
             </p>
           </div>
         </div>
@@ -54,8 +54,8 @@ export default async function RegistroPage({
             <CardTitle className="text-xl">Crea tu cuenta</CardTitle>
             <CardDescription>
               {plan === "FACTURADOR"
-                ? "Empieza con tu empresa en el plan Facturador y emite facturas electrónicas autorizadas por el SRI. Puedes pasar a Contabilidad cuando quieras."
-                : "Empieza desde cero con tus propias empresas. Los datos de demostración quedan aparte, en las cuentas demo."}
+                ? "Empieza con el Facturador Electrónico by EasyContab y emite facturas autorizadas por el SRI. Puedes pasar al plan Contabilidad cuando quieras."
+                : "Empieza desde cero con tus propias empresas en EasyContab. Los datos de demostración quedan aparte, en las cuentas demo."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -74,7 +74,7 @@ export default async function RegistroPage({
         </p>
         <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
           <ShieldCheck className="size-3 text-[var(--success)]" />
-          Tus empresas y movimientos quedan aislados de la demo
+          EasyContab · Tus empresas y movimientos quedan aislados de la demo
         </p>
       </div>
     </div>

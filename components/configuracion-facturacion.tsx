@@ -36,7 +36,9 @@ export function ConfiguracionFacturacion({
     <details className="mb-4 rounded-xl border border-border bg-card text-card-foreground shadow-xs">
       <summary className="flex cursor-pointer select-none list-none items-center gap-2.5 px-4 py-3 text-sm font-medium hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
         <Settings2 className="size-4 text-primary" />
-        <span className="flex-1">Configuración de facturación SRI</span>
+        <span className="flex-1">
+          Configuración SRI · Facturador Electrónico
+        </span>
         <span className="text-[11px] font-normal text-muted-foreground">
           {config.ambienteSri === "2" ? "Producción" : "Pruebas"} ·{" "}
           {config.establecimientoSri}-{config.puntoEmisionSri} · RUC{" "}

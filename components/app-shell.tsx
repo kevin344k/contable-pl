@@ -15,7 +15,7 @@ import {
   Building2,
   X,
   Lock,
-  Calculator,
+  Landmark,
   CornerDownLeft,
 } from "lucide-react";
 import { MENU, menuPlano, rutaEmpresa, type MenuItem } from "@/lib/menu";
@@ -208,20 +208,26 @@ export function AppShell({
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
         <Link
-          href={`/empresa/${empresa.id}/dashboard`}
+          href={
+            esContabilidad
+              ? `/empresa/${empresa.id}/dashboard`
+              : `/empresa/${empresa.id}/facturacion`
+          }
           onClick={cerrarMenus}
           className="flex items-center gap-2.5 overflow-hidden"
         >
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Calculator className="size-4" />
+            <Landmark className="size-4" />
           </span>
           {!colapsado && (
             <span className="flex flex-col leading-none">
-              <span className="text-sm font-semibold tracking-tight">
-                Contable
+              <span className="font-serif text-base font-semibold tracking-tight">
+                EasyContab
               </span>
-              <span className="mt-0.5 text-[10px] font-medium text-muted-foreground uppercase">
-                Ecuador
+              <span className="mt-1 text-[9px] font-medium tracking-wide text-muted-foreground uppercase">
+                {esContabilidad
+                  ? "Contabilidad · Ecuador"
+                  : "Facturador Electrónico"}
               </span>
             </span>
           )}
@@ -380,7 +386,9 @@ export function AppShell({
                 <>
                   <span className="size-1.5 rounded-full bg-[var(--success)]" />
                   {esContador ? "Contador" : "Cliente"} ·{" "}
-                  {esContabilidad ? "Plan Contabilidad" : "Plan Facturador"}
+                  {esContabilidad
+                    ? "Plan Contabilidad"
+                    : "Facturador Electrónico"}
                 </>
               ) : (
                 <>
@@ -560,7 +568,7 @@ export function AppShell({
                     <p className="mt-1 text-[10px] text-muted-foreground">
                       {esContador ? "Contador" : "Cliente"} ·{" "}
                       {empresa.nombreComercial || empresa.razonSocial} ·{" "}
-                      {esContabilidad ? "Contabilidad" : "Facturador"}
+                      {esContabilidad ? "Contabilidad" : "Facturador Electrónico"}
                     </p>
                   </div>
                   <form action={logoutAction} className="pt-1">

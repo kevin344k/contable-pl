@@ -1626,3 +1626,23 @@ avance.
 - **E2E actualizado:** certificado de otro RUC muestra aviso, la emisión falla
   antes de crear factura o consumir secuencial, y el flujo del plan Facturador y
   empresa demo siguen OK con 0 errores de consola.
+
+---
+
+## 2026-12-28 — Sesión 16: identidad visual EasyContab y Facturador Electrónico
+
+- **Marca:** la plataforma pasa a llamarse **EasyContab**; el módulo de
+  facturación se presenta como **Facturador Electrónico by EasyContab** en
+  landing `/facturador`, login, registro, `/empresas`, sidebar, páginas de
+  Facturación y metadatos.
+- **Tipografía formal:** se reemplazó Geist Sans por **Source Sans 3** para
+  cuerpo/UI y **Source Serif 4** para títulos y marca (`app/layout.tsx` +
+  `app/globals.css`); se conserva Geist Mono para números/códigos.
+- **Paleta formal:** azul marino institucional como `--primary` y naranja
+  sobrio como `--secondary` (usado en badges, foco, acentos y detalles), con
+  fondos marfil cálidos, bordes neutros y tema oscuro equivalente. Se
+  actualizó el panel de login a azul marino con acento naranja.
+- **Verificación local:** `npx tsc --noEmit`, `npm run lint` y comprobación
+  Playwright de `/facturador`, `/login` y `/empresa/5/facturacion` (fonts
+  Source Sans 3 / Source Serif 4 aplicadas, colores cargados, 0 errores de
+  consola). Cambios locales sin desplegar aún al VPS.

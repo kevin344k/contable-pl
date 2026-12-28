@@ -29,7 +29,7 @@ import {
 } from "@/lib/certificado-identificacion";
 import { fechaCorta, money } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Facturación electrónica" };
+export const metadata: Metadata = { title: "Facturador Electrónico" };
 
 const ESTADO_BADGE: Record<
   string,
@@ -135,11 +135,14 @@ export default async function FacturacionPage({
   return (
     <div>
       <PageHeader
-        titulo="Facturación electrónica"
-        descripcion="Emite facturas al SRI, da seguimiento a su autorización y descarga el RIDE y el XML."
+        titulo="Facturador Electrónico"
+        descripcion="Facturador Electrónico by EasyContab · Emite facturas al SRI, da seguimiento a su autorización y descarga el RIDE y el XML."
       >
-        <Badge variant={emp.plan === "FACTURADOR" ? "secondary" : "outline"}>
-          {emp.plan === "FACTURADOR" ? "Plan Facturador" : "Plan Contabilidad"}
+        <Badge variant="secondary">by EasyContab</Badge>
+        <Badge variant={emp.plan === "FACTURADOR" ? "outline" : "outline"}>
+          {emp.plan === "FACTURADOR"
+            ? "Plan Facturador Electrónico"
+            : "Plan Contabilidad"}
         </Badge>
         {esContador && (
           <Link

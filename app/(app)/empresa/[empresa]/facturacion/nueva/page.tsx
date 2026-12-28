@@ -63,7 +63,7 @@ export default async function NuevaFacturaElectronicaPage({
     <div>
       <PageHeader
         titulo="Nueva factura electrónica"
-        descripcion={`Emite una factura autorizada por el SRI para ${emp.razonSocial}.`}
+        descripcion={`Facturador Electrónico by EasyContab · Emite una factura autorizada por el SRI para ${emp.razonSocial}.`}
       >
         <Link
           href={`/empresa/${emp.id}/facturacion`}

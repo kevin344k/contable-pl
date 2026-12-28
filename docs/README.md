@@ -1,6 +1,6 @@
-# Documentación de Contable
+# Documentación de EasyContab
 
-Sistema contable multiempresa para contadores del Ecuador. La navegación y los
+EasyContab — sistema de facturación electrónica y contabilidad multiempresa para el Ecuador. La navegación y los
 flujos siguen la estructura de **Contafácil** (ver `lib/menu.ts`, que replica su
 menú lateral), con marca, código e identidad propias.
 

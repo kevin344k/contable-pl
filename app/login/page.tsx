@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Calculator,
+  Landmark,
   ShieldCheck,
   BarChart3,
   BookOpen,
@@ -41,26 +41,32 @@ export default async function LoginPage() {
   if (usuario) {
     const primera = usuario.membresias[0];
     redirect(
-      primera ? `/empresa/${primera.empresa.id}/dashboard` : "/empresas",
+      primera
+        ? primera.empresa.plan === "FACTURADOR"
+          ? `/empresa/${primera.empresa.id}/facturacion`
+          : `/empresa/${primera.empresa.id}/dashboard`
+        : "/empresas",
     );
   }
 
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       {/* Panel de marca */}
-      <div className="relative hidden overflow-hidden bg-[oklch(0.24_0.055_262)] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <div className="relative hidden overflow-hidden bg-[oklch(0.22_0.04_260)] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,oklch(0.55_0.17_255/0.55),transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,oklch(0.6_0.15_200/0.35),transparent_60%)]"
+          className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,oklch(0.42_0.075_255/0.6),transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,oklch(0.64_0.155_52/0.38),transparent_62%)]"
         />
         <div className="relative flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
-            <Calculator className="size-5" />
+          <span className="grid size-10 place-items-center rounded-xl bg-secondary text-secondary-foreground shadow-sm">
+            <Landmark className="size-5" />
           </span>
           <div>
-            <p className="text-base font-semibold tracking-tight">Contable</p>
-            <p className="text-[11px] text-white/60 uppercase tracking-wider">
-              Sistema contable · Ecuador
+            <p className="font-serif text-lg font-semibold tracking-tight">
+              EasyContab
+            </p>
+            <p className="text-[11px] text-white/65 uppercase tracking-wider">
+              Facturación electrónica y contabilidad · Ecuador
             </p>
           </div>
         </div>
@@ -92,8 +98,8 @@ export default async function LoginPage() {
         </div>
 
         <p className="relative text-[11px] text-white/45">
-          © {new Date().getFullYear()} Contable · Hecho para contadores
-          ecuatorianos
+          © {new Date().getFullYear()} EasyContab · Facturación electrónica y
+          contabilidad
         </p>
       </div>
 
@@ -102,12 +108,14 @@ export default async function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Calculator className="size-5" />
+              <Landmark className="size-5" />
             </span>
             <div>
-              <p className="text-base font-semibold tracking-tight">Contable</p>
+              <p className="font-serif text-lg font-semibold tracking-tight">
+                EasyContab
+              </p>
               <p className="text-[11px] text-muted-foreground">
-                Sistema contable · Ecuador
+                Facturador Electrónico by EasyContab
               </p>
             </div>
           </div>

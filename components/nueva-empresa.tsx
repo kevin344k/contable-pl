@@ -130,10 +130,12 @@ function ModalNuevaEmpresa({
         <form action={formAction} className="flex flex-col gap-3.5 px-5 py-4">
           <input type="hidden" name="plan" value={planInicial} />
           {planInicial === "FACTURADOR" && (
-            <p className="rounded-lg border border-primary/25 bg-primary/8 px-3 py-2 text-[11px] leading-relaxed text-foreground">
-              Plan <span className="font-medium">Facturador</span>: emisión de
-              facturas electrónicas y RIDE. Podrás agregar Contabilidad como
-              plan superior cuando lo necesites.
+            <p className="rounded-lg border border-secondary/40 bg-accent px-3 py-2 text-[11px] leading-relaxed text-accent-foreground">
+              <span className="font-semibold">
+                Facturador Electrónico by EasyContab
+              </span>
+              : emisión de facturas electrónicas y RIDE. Podrás agregar
+              Contabilidad como plan superior cuando lo necesites.
             </p>
           )}
           {datosSri && (
@@ -259,10 +261,10 @@ function ModalNuevaEmpresa({
 
           <p className="rounded-lg bg-muted/60 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
             <Building2 className="mr-1 inline size-3.5 align-text-bottom" />
-            Al crear la empresa se provisionan su plan de cuentas según la
-            plantilla elegida, 13 cuentas por defecto y 9 tipos de retención
-            base. Quedarás como contador de la empresa y podrás completar sus
-            parámetros y usuarios.
+            En EasyContab, al crear la empresa se provisionan su plan de cuentas
+            según la plantilla elegida, 13 cuentas por defecto y 9 tipos de
+            retención base. Quedarás como contador de la empresa y podrás
+            completar sus parámetros y usuarios.
           </p>
 
           <div className="mt-1 flex items-center justify-end gap-2">

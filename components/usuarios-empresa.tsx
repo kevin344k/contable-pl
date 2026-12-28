@@ -462,7 +462,7 @@ function ModalInvitarUsuario({
               required
             />
             <p className="text-[11px] text-muted-foreground">
-              Si el correo ya existe en Contable, se vincula el usuario
+              Si el correo ya existe en EasyContab, se vincula el usuario
               existente a esta empresa sin modificar su clave ni sus otros
               accesos.
             </p>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Calculator,
+  Landmark,
   ArrowRight,
   Building2,
   LogOut,
@@ -41,9 +41,11 @@ export default async function EmpresasPage({
       <header className="border-b border-border bg-card/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Calculator className="size-4" />
+            <Landmark className="size-4" />
           </span>
-          <span className="text-sm font-semibold tracking-tight">Contable</span>
+          <span className="font-serif text-base font-semibold tracking-tight">
+            EasyContab
+          </span>
           <span className="ml-auto text-xs text-muted-foreground">
             {usuario.nombres}
           </span>

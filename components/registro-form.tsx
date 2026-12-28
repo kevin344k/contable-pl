@@ -118,7 +118,7 @@ export function RegistroForm({
         <span className="font-medium text-foreground">vacía</span> y separada de
         los datos demo. Al entrar podrás crear tu primera empresa
         {plan === "FACTURADOR"
-          ? " en el plan Facturador y emitir facturas electrónicas."
+          ? " con el Facturador Electrónico by EasyContab y emitir facturas autorizadas por el SRI."
           : " (con su plan de cuentas, cuentas por defecto y tipos de retención base)"}{" "}
         y agregar más empresas cuando quieras desde{" "}
         <span className="font-medium text-foreground">Empresas</span>.

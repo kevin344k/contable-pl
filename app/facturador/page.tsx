@@ -6,6 +6,7 @@ import {
   Check,
   Calculator,
   FileText,
+  Landmark,
   Receipt,
   ShieldCheck,
   Sparkles,
@@ -17,9 +18,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Facturador electrónico SRI",
+  title: { absolute: "Facturador Electrónico by EasyContab" },
   description:
-    "Emite facturas electrónicas autorizadas por el SRI desde el celular o la computadora. Plan Facturador y plan Contabilidad.",
+    "Facturador Electrónico by EasyContab: emite facturas electrónicas autorizadas por el SRI desde el celular o la computadora. Plan Facturador Electrónico y plan Contabilidad.",
 };
 
 const BENEFICIOS = [
@@ -51,8 +52,8 @@ const BENEFICIOS = [
 
 const PLANES = [
   {
-    nombre: "Facturador",
-    ideal: "Para emprender y facturar electrónicamente",
+    nombre: "Facturador Electrónico",
+    ideal: "by EasyContab · Para emprender y facturar electrónicamente",
     destacado: true,
     items: [
       "Facturas electrónicas SRI",
@@ -67,7 +68,7 @@ const PLANES = [
     ideal: "Para llevar contabilidad completa",
     destacado: false,
     items: [
-      "Todo lo del plan Facturador",
+      "Todo lo del Facturador Electrónico",
       "Ventas, compras y gastos",
       "Plan de cuentas y libro diario",
       "Retenciones y asientos automáticos",
@@ -86,12 +87,17 @@ export default async function FacturadorLandingPage() {
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4">
           <Link href="/facturador" className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Receipt className="size-4" />
+              <Landmark className="size-4" />
             </span>
-            <span className="text-sm font-semibold tracking-tight">
-              Facturador
+            <span className="flex flex-col leading-none">
+              <span className="font-serif text-base font-semibold tracking-tight">
+                EasyContab
+              </span>
+              <span className="mt-0.5 hidden text-[9px] font-medium tracking-wide text-muted-foreground uppercase sm:block">
+                Facturador Electrónico by EasyContab
+              </span>
             </span>
-            <Badge variant="secondary" className="hidden sm:inline-flex">
+            <Badge variant="secondary" className="hidden md:inline-flex">
               SRI Ecuador
             </Badge>
           </Link>
@@ -130,12 +136,12 @@ export default async function FacturadorLandingPage() {
 
       <main>
         <section className="relative overflow-hidden border-b border-border">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45rem_22rem_at_20%_-20%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45rem_22rem_at_20%_-20%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_70%),radial-gradient(30rem_18rem_at_95%_5%,color-mix(in_oklch,var(--secondary)_16%,transparent),transparent_70%)]" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24">
             <div>
-              <Badge variant="outline" className="mb-4">
+              <Badge variant="secondary" className="mb-4">
                 <Sparkles className="size-3" />
-                Facturación electrónica · Ecuador
+                Facturador Electrónico by EasyContab
               </Badge>
               <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
                 Emite facturas electrónicas autorizadas por el SRI, sin
@@ -143,8 +149,10 @@ export default async function FacturadorLandingPage() {
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Sube tu certificado, conecta tu empresa y factura desde el
-                celular o la computadora. Empieza con el plan{" "}
-                <span className="font-medium text-foreground">Facturador</span>{" "}
+                celular o la computadora. Empieza con el{" "}
+                <span className="font-medium text-foreground">
+                  Facturador Electrónico by EasyContab
+                </span>{" "}
                 y pasa a{" "}
                 <span className="font-medium text-foreground">Contabilidad</span>{" "}
                 cuando tu negocio lo necesite.
@@ -281,7 +289,7 @@ export default async function FacturadorLandingPage() {
                           {plan.nombre === "Contabilidad" ? (
                             <Calculator className="size-4 text-primary" />
                           ) : (
-                            <Receipt className="size-4 text-primary" />
+                            <Receipt className="size-4 text-secondary" />
                           )}
                           {plan.nombre}
                         </h3>
@@ -289,7 +297,9 @@ export default async function FacturadorLandingPage() {
                           {plan.ideal}
                         </p>
                       </div>
-                      {plan.destacado && <Badge>Recomendado para empezar</Badge>}
+                      {plan.destacado && (
+                        <Badge variant="secondary">Recomendado para empezar</Badge>
+                      )}
                     </div>
                     <ul className="mt-5 flex flex-1 flex-col gap-2.5">
                       {plan.items.map((item) => (
@@ -326,7 +336,7 @@ export default async function FacturadorLandingPage() {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-8 text-xs text-muted-foreground">
-        <p>Facturador electrónico · Ecuador</p>
+        <p>EasyContab · Facturador Electrónico · Ecuador</p>
         <Link href="/login" className="hover:text-foreground">
           Acceso a contabilidad y facturación
         </Link>

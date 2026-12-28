@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Geist_Mono,
+  Source_Sans_3,
+  Source_Serif_4,
+} from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sourceSans = Source_Sans_3({
+  variable: "--font-source-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -15,11 +26,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Contable — Sistema contable para contadores del Ecuador",
-    template: "%s · Contable",
+    default: "EasyContab — Facturación electrónica y contabilidad del Ecuador",
+    template: "%s · EasyContab",
   },
   description:
-    "Sistema contable para contadores del Ecuador. Gestiona ventas, compras, retenciones y la información de todas tus empresas en un solo lugar.",
+    "EasyContab: plataforma de facturación electrónica y contabilidad para empresas y contadores del Ecuador. Incluye el Facturador Electrónico by EasyContab.",
 };
 
 export default async function RootLayout({
@@ -32,7 +43,7 @@ export default async function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
+      className={`${sourceSans.variable} ${sourceSerif.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
     >
       <body className="min-h-full">{children}</body>
     </html>
