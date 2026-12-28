@@ -10,6 +10,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Dependencias de producción + desarrollo (para compilar)
 FROM base AS deps
 COPY package.json package-lock.json ./
+COPY scripts ./scripts
 RUN npm ci
 
 # Build de Next.js

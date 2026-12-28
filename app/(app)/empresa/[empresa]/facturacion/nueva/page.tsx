@@ -7,6 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { FormFacturaElectronica } from "@/components/form-factura-electronica";
+import {
+  identificacionCertificadoCoincide,
+  rucDeCertificado,
+} from "@/lib/certificado-identificacion";
 import { fechaInput } from "@/lib/format";
 import { ahoraEcuador } from "@/lib/tiempo";
 
@@ -40,10 +44,20 @@ export default async function NuevaFacturaElectronicaPage({
         ambienteSri: true,
         establecimientoSri: true,
         puntoEmisionSri: true,
-        certificado: { select: { id: true } },
+        certificado: { select: { id: true, identificacion: true, titular: true } },
       },
     }),
   ]);
+  const certNoCoincide = Boolean(
+    empresaConfig?.certificado &&
+      !identificacionCertificadoCoincide(
+        empresaConfig.certificado.identificacion,
+        emp.identificacion,
+      ),
+  );
+  const rucCertificado = rucDeCertificado(
+    empresaConfig?.certificado?.identificacion,
+  );
 
   return (
     <div>
@@ -76,6 +90,29 @@ export default async function NuevaFacturaElectronicaPage({
           >
             <ShieldCheck className="size-3.5" />
             Ir a Firma electrónica
+          </Link>
+        </div>
+      )}
+
+      {certNoCoincide && empresaConfig?.certificado && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+        >
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+          <span className="flex-1">
+            El certificado cargado pertenece a{" "}
+            {empresaConfig.certificado.titular || "otro titular"} (RUC{" "}
+            {rucCertificado ?? "desconocido"}) y no coincide con el RUC de la
+            empresa ({emp.identificacion}). El SRI rechazará la factura; sube
+            un certificado emitido a nombre de la empresa.
+          </span>
+          <Link
+            href={`/empresa/${emp.id}/firma-electronica`}
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
+            <ShieldCheck className="size-3.5" />
+            Cambiar certificado
           </Link>
         </div>
       )}

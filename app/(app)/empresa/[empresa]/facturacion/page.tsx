@@ -23,6 +23,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ConfiguracionFacturacion } from "@/components/configuracion-facturacion";
+import {
+  identificacionCertificadoCoincide,
+  rucDeCertificado,
+} from "@/lib/certificado-identificacion";
 import { fechaCorta, money } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Facturación electrónica" };
@@ -111,12 +115,22 @@ export default async function FacturacionPage({
         establecimientoSri: true,
         puntoEmisionSri: true,
         direccionEstablecimiento: true,
-        certificado: { select: { id: true } },
+        certificado: { select: { id: true, identificacion: true, titular: true } },
       },
     }),
   ]);
 
   const ambiente = empresaConfig?.ambienteSri === "2" ? "Producción" : "Pruebas";
+  const certNoCoincide = Boolean(
+    empresaConfig?.certificado &&
+      !identificacionCertificadoCoincide(
+        empresaConfig.certificado.identificacion,
+        empresaConfig.identificacion,
+      ),
+  );
+  const rucCertificado = rucDeCertificado(
+    empresaConfig?.certificado?.identificacion,
+  );
 
   return (
     <div>
@@ -166,6 +180,30 @@ export default async function FacturacionPage({
           >
             <ShieldCheck className="size-3.5" />
             Subir certificado
+          </Link>
+        </div>
+      )}
+
+      {certNoCoincide && empresaConfig?.certificado && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+        >
+          <AlertTriangle className="size-3.5 shrink-0" />
+          <span className="flex-1">
+            El certificado cargado pertenece a{" "}
+            {empresaConfig.certificado.titular || "otro titular"} (RUC{" "}
+            {rucCertificado ?? "desconocido"}) y no coincide con el RUC de la
+            empresa ({empresaConfig.identificacion}). El SRI rechazará las
+            facturas hasta que subas un certificado emitido a nombre de la
+            empresa.
+          </span>
+          <Link
+            href={`/empresa/${emp.id}/firma-electronica`}
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
+            <ShieldCheck className="size-3.5" />
+            Cambiar certificado
           </Link>
         </div>
       )}

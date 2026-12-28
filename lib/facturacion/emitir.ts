@@ -13,6 +13,10 @@ import {
 import { prisma } from "@/lib/prisma";
 import { descifrarSecreto } from "@/lib/cifrado-secretos";
 import {
+  identificacionCertificadoCoincide,
+  rucDeCertificado,
+} from "@/lib/certificado-identificacion";
+import {
   calcularTotalesFactura,
   type LineaFacturaEntrada,
 } from "@/lib/facturacion/calculos";
@@ -99,7 +103,13 @@ export async function emitirFacturaElectronica(
       agenteRetencion: true,
       plan: true,
       certificado: {
-        select: { archivoCifrado: true, claveCifrada: true, validoHasta: true },
+        select: {
+          archivoCifrado: true,
+          claveCifrada: true,
+          validoHasta: true,
+          identificacion: true,
+          titular: true,
+        },
       },
     },
   });
@@ -115,6 +125,20 @@ export async function emitirFacturaElectronica(
   ) {
     throw new ErrorFacturacion(
       "El certificado de firma electrónica está vencido. Sube un certificado vigente.",
+    );
+  }
+  if (
+    !identificacionCertificadoCoincide(
+      empresa.certificado.identificacion,
+      empresa.identificacion,
+    )
+  ) {
+    const rucCert = rucDeCertificado(empresa.certificado.identificacion);
+    const titular = empresa.certificado.titular
+      ? ` (${empresa.certificado.titular})`
+      : "";
+    throw new ErrorFacturacion(
+      `El certificado de firma electrónica no corresponde al RUC de la empresa. El SRI exige que el RUC del certificado coincida con el RUC del emisor: empresa ${empresa.identificacion}; certificado ${rucCert ?? "desconocido"}${titular}. Sube un certificado emitido a nombre de la empresa o emite desde la empresa cuyo RUC coincide con el certificado.`,
     );
   }
 

@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { leerCertificadoP12 } from "@/lib/certificado-p12";
-import { identificacionCertificadoCoincide } from "@/lib/certificado-identificacion";
+import {
+  identificacionCertificadoCoincide,
+  rucDeCertificado,
+} from "@/lib/certificado-identificacion";
 import { cifrarSecreto } from "@/lib/cifrado-secretos";
 
 export type EstadoCertificadoEmpresa = {
@@ -148,7 +151,7 @@ export async function subirCertificadoEmpresaAction(
     idCertificado &&
     rucEmpresa &&
     !identificacionCertificadoCoincide(idCertificado, rucEmpresa)
-      ? ` El certificado pertenece a ${d.titular ?? "el firmante"} (identificación ${idCertificado}) y no coincide con el RUC de la empresa (${rucEmpresa}). Es normal si es la firma electrónica personal del representante legal; verifica que sea la firma correcta.`
+      ? ` Advertencia: el certificado pertenece a ${d.titular ?? "el firmante"} (RUC ${rucDeCertificado(idCertificado) ?? idCertificado}) y no coincide con el RUC de la empresa (${rucEmpresa}). El SRI rechazará las facturas electrónicas si el RUC del certificado no coincide con el del emisor.`
       : "";
 
   return {

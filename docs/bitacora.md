@@ -1605,3 +1605,24 @@ avance.
   crédito/débito, retenciones y guías desde la UI; anulación; envío de RIDE por
   correo/WhatsApp; configurar el RUC real de proveedor del sistema
   (`SRI_RUC_PROVEEDOR_SISTEMA`) y DNS/Caddy del subdominio en el VPS.
+
+### Corrección 28-12-2026: RUC del certificado y firma XAdES
+
+- **Error del SRI `39 FIRMA INVALIDA`:** el detalle real era
+  `RucComprobante:0993412658001 RucCertificado:0956109920001`. El certificado
+  subido es personal (cédula 0956109920 → RUC 0956109920001) y la empresa emite
+  con RUC 0993412658001; el SRI exige que el RUC del certificado coincida con
+  el del emisor. Se corrigió el aviso de Firma electrónica y ahora
+  `emitirFacturaElectronica` valida el RUC del certificado **antes** de reservar
+  secuencial o enviar al SRI; Facturación muestra el aviso desde el listado y
+  desde Nueva factura.
+- **Bug del firmador `@betalyx/facturacion-ec@1.5.0`:** `<ds:Modulus>` y
+  `<ds:Exponent>` se generaban convirtiendo `BigInteger.toString()` decimal como
+  hexadecimal. Se agregó `scripts/patch-betalyx.mjs` (postinstall + copiado en
+  el stage `deps` del Dockerfile) para usar `toString(16)` y rellenar bytes
+  pares. Verificado contra SRI pruebas con un certificado de prueba de RUC
+  coincidente: el error pasó de `FIRMA INVALIDA` a fallo de cadena de confianza
+  del certificado autofirmado (esperado), es decir la firma ya es válida.
+- **E2E actualizado:** certificado de otro RUC muestra aviso, la emisión falla
+  antes de crear factura o consumir secuencial, y el flujo del plan Facturador y
+  empresa demo siguen OK con 0 errores de consola.

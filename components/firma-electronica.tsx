@@ -27,6 +27,7 @@ import { fechaCorta } from "@/lib/format";
 import {
   identificacionCertificadoCoincide,
   normalizarIdentificacionCertificado,
+  rucDeCertificado,
 } from "@/lib/certificado-identificacion";
 
 export type CertificadoEmpresaVista = {
@@ -164,12 +165,16 @@ export function FirmaElectronica({
                     <span className="font-medium">
                       {certificado.titular || "el firmante"}
                     </span>{" "}
-                    (identificación{" "}
-                    <span className="font-mono">{idCertificado}</span>) y no
-                    coincide con el RUC de la empresa (
-                    <span className="font-mono">{rucLimpio}</span>). Es normal
-                    si es la firma electrónica personal del representante
-                    legal; verifica que sea la firma correcta.
+                    (RUC{" "}
+                    <span className="font-mono">
+                      {rucDeCertificado(idCertificado) ?? idCertificado}
+                    </span>
+                    ) y no coincide con el RUC de la empresa (
+                    <span className="font-mono">{rucLimpio}</span>). El SRI
+                    rechazará las facturas electrónicas si el RUC del
+                    certificado no coincide con el del emisor: sube un
+                    certificado emitido a nombre de la empresa o usa la empresa
+                    cuyo RUC coincide con el certificado.
                   </span>
                 </div>
               )}

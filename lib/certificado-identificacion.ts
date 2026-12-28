@@ -22,6 +22,21 @@ export function normalizarIdentificacionCertificado(
 }
 
 /**
+ * RUC que el SRI deriva del certificado: si el certificado trae una cédula
+ * (10 dígitos) su RUC es la cédula + 001; si ya trae RUC (13 dígitos) se usa
+ * tal cual.
+ */
+export function rucDeCertificado(
+  identificacionCertificado: string | null | undefined,
+): string | null {
+  const cert = normalizarIdentificacionCertificado(identificacionCertificado);
+  if (!cert) return null;
+  const digitos = cert.replace(/\D/g, "");
+  if (digitos.length === 10) return `${digitos}001`;
+  return digitos || null;
+}
+
+/**
  * Indica si la identificación del certificado corresponde al RUC de la
  * empresa. Acepta también la cédula de una persona natural cuyo RUC es
  * `${cedula}001`.
