@@ -38,7 +38,7 @@ export default async function EmpresasPage({
   const sinEmpresas = usuario.membresias.length === 0;
 
   return (
-    <div className="min-h-svh">
+    <div className="flex min-h-svh flex-col">
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
           <Image
@@ -64,7 +64,7 @@ export default async function EmpresasPage({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <PageHeader
           titulo="Tus empresas"
           descripcion="Selecciona la empresa que quieres administrar o consultar."
@@ -176,10 +176,10 @@ export default async function EmpresasPage({
             ))}
           </div>
         )}
-        <footer className="mt-10 flex justify-center border-t border-border/60 pt-5">
-          <PoweredBy />
-        </footer>
       </main>
+      <footer className="mt-auto flex justify-center border-t border-border/60 px-4 py-5">
+        <PoweredBy />
+      </footer>
     </div>
   );
 }
