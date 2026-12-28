@@ -1716,3 +1716,12 @@ avance.
   separada al final del sidebar, debajo de una línea divisoria con la etiqueta
   **«Funcionalidades extra»**, sin duplicar el acceso. Verificado con
   Playwright: aparece una sola vez y es el último ítem del menú.
+
+### Empresa activa en el navbar con modal
+
+- Se quitó la tarjeta de empresa del sidebar (con RUC y número de empresas) y
+  se colocó un botón compacto en el navbar con el nombre de la empresa activa.
+- Al pulsarlo abre un modal con razón social, RUC, plan, rol y usuario, más
+  los botones **Ver mis empresas** (`/empresas`) y **Cerrar sesión**.
+- Verificado con Playwright: navbar muestra solo `ANDINA DEMO`, el modal abre
+  con los datos y acciones, y 0 errores de consola.

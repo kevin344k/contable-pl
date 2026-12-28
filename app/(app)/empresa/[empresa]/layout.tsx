@@ -24,7 +24,6 @@ export default async function EmpresaLayout({
         nombreComercial: ctx.empresa.nombreComercial,
         identificacion: ctx.empresa.identificacion,
       }}
-      empresas={ctx.usuario.membresias.map((m) => m.empresa)}
       rol={ctx.rol}
       plan={ctx.empresa.plan}
     >
