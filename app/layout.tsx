@@ -5,6 +5,7 @@ import {
   Montserrat,
   Source_Sans_3,
 } from "next/font/google";
+import { ConsoleBanner } from "@/components/console-banner";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -45,7 +46,10 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${sourceSans.variable} ${montserrat.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <ConsoleBanner />
+        {children}
+      </body>
     </html>
   );
 }

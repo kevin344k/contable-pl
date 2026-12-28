@@ -1749,3 +1749,18 @@ avance.
   `/login` y la raíz `/` ahora redirigen a **`/empresas`** en lugar de abrir
   directamente el dashboard o facturación de la primera empresa. Verificado con
   Playwright en modo demo (2 cards visibles, `/` también lleva a `/empresas`).
+
+### Endurecimiento básico y banner de consola
+
+- Se agregó `components/console-banner.tsx` en el layout raíz: al abrir la
+  consola del navegador muestra un banner ASCII de **EasyContab**, el mensaje
+  de bienvenida, `https://labsproductivity.com`, `contacto@labsproductivity.com`
+  y `© Labs Productivity`.
+- En `next.config.ts`: `productionBrowserSourceMaps: false`,
+  `poweredByHeader: false` y cabeceras de seguridad (`X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+  `X-DNS-Prefetch-Control`). Verificado en local con Playwright y `curl`.
+- Nota: ocultar por completo el JavaScript del navegador o bloquear DevTools no
+  es posible de forma fiable (el cliente siempre recibe HTML/CSS/JS); estas
+  medidas endurecen la entrega sin romper la app. Los secretos (BD, `.p12`,
+  credenciales SRI, `AUTH_SECRET`) siguen solo en servidor.
