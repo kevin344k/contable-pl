@@ -40,11 +40,11 @@ export default async function EmpresasPage({
     <div className="min-h-svh">
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
-          <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+          <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
             <Image
-              src="/logo-easycontab.png"
+              src="/short-logo.jpeg"
               width={640}
-              height={355}
+              height={137}
               alt="EasyContab"
               className="h-8 w-auto"
               priority

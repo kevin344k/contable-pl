@@ -86,13 +86,13 @@ export default async function FacturadorLandingPage() {
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4">
           <Link href="/facturador" className="flex items-center gap-2.5">
-            <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+            <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
               <Image
-                src="/logo-easycontab.png"
+                src="/short-logo.jpeg"
                 width={640}
-                height={355}
+                height={137}
                 alt="EasyContab"
-                className="h-9 w-auto"
+                className="h-7 w-auto sm:h-9"
                 priority
               />
             </span>
@@ -125,7 +125,11 @@ export default async function FacturadorLandingPage() {
               <>
                 <Link
                   href="/login"
-                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                  className={buttonVariants({
+                    variant: "ghost",
+                    size: "sm",
+                    className: "hidden sm:inline-flex",
+                  })}
                 >
                   Iniciar sesión
                 </Link>

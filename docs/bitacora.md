@@ -1681,3 +1681,12 @@ avance.
 - **Tipografía:** títulos, marca y botones destacados usan **Montserrat**
   (coherente con el wordmark); el cuerpo/UI mantiene **Source Sans 3** y los
   códigos/montos **Geist Mono**.
+
+### Ajuste: short-logo en navbar y sidebar con paleta del logo
+
+- Se reemplazó el logo principal por **`short-logo.jpeg`** en sidebar,
+  landing, login, registro y `/empresas` (el logo con slogan permanece en el
+  panel de login).
+- Sidebar ajustado a la paleta del logo: fondo glass azul hielo con tinte
+  azul/teal, borde y acentos azul principal (`#005ACE`), hovering teal suave
+  y estado activo en azul con detalle dorado/teal.

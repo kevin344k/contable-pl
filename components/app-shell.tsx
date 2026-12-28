@@ -221,11 +221,11 @@ export function AppShell({
               <Landmark className="size-4" />
             </span>
           ) : (
-            <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+            <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
               <Image
-                src="/logo-easycontab.png"
+                src="/short-logo.jpeg"
                 width={640}
-                height={355}
+                height={137}
                 alt="EasyContab"
                 className="h-9 w-auto"
                 priority
@@ -304,8 +304,8 @@ export function AppShell({
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-medium transition-colors",
                       activo
-                        ? "border-secondary/25 bg-sidebar-accent text-sidebar-accent-foreground shadow-xs"
-                        : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/60",
+                        ? "border-primary/25 bg-primary/10 text-primary shadow-xs"
+                        : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/70",
                       colapsado && "justify-center px-0",
                     )}
                   >
@@ -330,10 +330,10 @@ export function AppShell({
                   }
                   title={colapsado ? grupo.label : undefined}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
+                    "flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-medium transition-colors",
                     grupoActivo === grupo.label
-                      ? "bg-sidebar-accent/70 text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/60",
+                      ? "border-primary/15 bg-sidebar-accent text-sidebar-accent-foreground shadow-xs"
+                      : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/70",
                     colapsado && "justify-center px-0",
                   )}
                 >
@@ -364,8 +364,8 @@ export function AppShell({
                             className={cn(
                               "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
                               activo
-                                ? "border border-secondary/25 bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-xs"
-                                : "border border-transparent text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                                ? "border border-primary/20 bg-primary/10 font-medium text-primary shadow-xs"
+                                : "border border-transparent text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
                             )}
                           >
                             <span className="truncate">{item.label}</span>

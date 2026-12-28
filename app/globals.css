@@ -44,11 +44,11 @@
   --input: #c9dbee;
   --ring: #02a7b8;
 
-  --sidebar: #f2f9ff;
+  --sidebar: #eef7ff;
   --sidebar-foreground: #0b2a5e;
-  --sidebar-accent: #e5f5fb;
-  --sidebar-accent-foreground: #082552;
-  --sidebar-border: #d7e7f6;
+  --sidebar-accent: #dff2fb;
+  --sidebar-accent-foreground: #073366;
+  --sidebar-border: #cfe4f5;
 }
 
 .dark {
@@ -210,12 +210,22 @@ body {
 }
 
 .sidebar-glass {
-  background: color-mix(in oklch, var(--sidebar) 76%, transparent);
+  background-color: color-mix(in oklch, var(--sidebar) 80%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--brand-blue) 8%, transparent),
+    transparent 28%
+  );
   backdrop-filter: blur(22px) saturate(135%);
 }
 
 .dark .sidebar-glass {
-  background: color-mix(in oklch, var(--sidebar) 74%, transparent);
+  background-color: color-mix(in oklch, var(--sidebar) 78%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--brand-teal) 12%, transparent),
+    transparent 30%
+  );
 }
 
 h1,

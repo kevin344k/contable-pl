@@ -39,13 +39,13 @@ export default async function RegistroPage({
     <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="mb-6 flex flex-col items-start gap-2">
-          <span className="rounded-2xl bg-white/90 px-2.5 py-1.5 shadow-xs">
+          <span className="rounded-2xl bg-white/95 px-2.5 py-1.5 shadow-sm">
             <Image
-              src="/logo-easycontab.png"
+              src="/short-logo.jpeg"
               width={640}
-              height={355}
+              height={137}
               alt="EasyContab"
-              className="h-10 w-auto"
+              className="h-9 w-auto"
               priority
             />
           </span>
