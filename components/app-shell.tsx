@@ -265,7 +265,7 @@ export function AppShell({
             className="group flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-card/60 px-2.5 py-2 shadow-xs backdrop-blur-sm transition-colors hover:bg-sidebar-accent"
             title="Cambiar de empresa"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground">
+            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
               <Building2 className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -302,10 +302,10 @@ export function AppShell({
                     onClick={cerrarMenus}
                     title={colapsado ? grupo.label : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
                       activo
-                        ? "border-primary/25 bg-primary/10 text-primary shadow-xs"
-                        : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/70",
+                        ? "bg-primary/10 text-primary"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent/60",
                       colapsado && "justify-center px-0",
                     )}
                   >
@@ -330,10 +330,10 @@ export function AppShell({
                   }
                   title={colapsado ? grupo.label : undefined}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-medium transition-colors",
+                    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
                     grupoActivo === grupo.label
-                      ? "border-primary/15 bg-sidebar-accent text-sidebar-accent-foreground shadow-xs"
-                      : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/70",
+                      ? "bg-sidebar-accent/80 text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent/60",
                     colapsado && "justify-center px-0",
                   )}
                 >
@@ -353,7 +353,7 @@ export function AppShell({
                   )}
                 </button>
                 {abierto && !colapsado && (
-                  <ul className="mt-0.5 mb-1 ml-4 flex flex-col gap-0.5 border-l border-sidebar-border pl-2.5">
+                  <ul className="mt-0.5 mb-1 ml-3 flex flex-col gap-0.5 pl-2">
                     {grupo.items.map((item) => {
                       const activo = esActivo(item);
                       return (
@@ -362,10 +362,10 @@ export function AppShell({
                             href={rutaEmpresa(empresa.id, item)}
                             onClick={cerrarMenus}
                             className={cn(
-                              "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
+                              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors",
                               activo
-                                ? "border border-primary/20 bg-primary/10 font-medium text-primary shadow-xs"
-                                : "border border-transparent text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+                                ? "bg-primary/10 font-medium text-primary"
+                                : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
                             )}
                           >
                             <span className="truncate">{item.label}</span>

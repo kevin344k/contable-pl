@@ -1690,3 +1690,13 @@ avance.
 - Sidebar ajustado a la paleta del logo: fondo glass azul hielo con tinte
   azul/teal, borde y acentos azul principal (`#005ACE`), hovering teal suave
   y estado activo en azul con detalle dorado/teal.
+
+### Ajuste sidebar: sin naranja y menús sin recuadros
+
+- Se quitó el tinte naranja/dorado del sidebar: fondo glass azul hielo
+  (`#eef7ffe6`), icono de empresa en azul primario, estados activos/hover en
+  azul/teal y sin `--secondary` en el menú.
+- Se eliminaron bordes, sombras y recuadros de los ítems del menú (incluidos
+  submenús y línea lateral); ahora son filas planas con fondo sutil solo en
+  hover/activo. También se corrigió el `border-color` global para que las
+  utilidades de borde de Tailwind puedan sobrescribirlo correctamente.

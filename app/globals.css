@@ -129,8 +129,10 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html,
@@ -210,21 +212,21 @@ body {
 }
 
 .sidebar-glass {
-  background-color: color-mix(in oklch, var(--sidebar) 80%, transparent);
+  background-color: #eef7ffe6;
   background-image: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--brand-blue) 8%, transparent),
-    transparent 28%
+    color-mix(in oklch, var(--brand-blue) 7%, transparent),
+    transparent 30%
   );
   backdrop-filter: blur(22px) saturate(135%);
 }
 
 .dark .sidebar-glass {
-  background-color: color-mix(in oklch, var(--sidebar) 78%, transparent);
+  background-color: #081a35e6;
   background-image: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--brand-teal) 12%, transparent),
-    transparent 30%
+    color-mix(in oklch, var(--brand-teal) 10%, transparent),
+    transparent 32%
   );
 }
 
