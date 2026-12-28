@@ -91,17 +91,6 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-[11px] leading-relaxed text-muted-foreground">
-        <p className="mb-1 font-medium text-foreground">Cuentas de demostración</p>
-        <p>
-          <span className="font-medium text-foreground">Contadora:</span>{" "}
-          contadora@demo.ec · demo1234
-        </p>
-        <p>
-          <span className="font-medium text-foreground">Cliente:</span>{" "}
-          cliente@demo.ec · demo1234
-        </p>
-      </div>
     </div>
   );
 }
