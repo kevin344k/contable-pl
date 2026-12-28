@@ -499,8 +499,8 @@ export function AppShell({
                   placeholder="Buscar…"
                   className="w-full bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
                 />
-                <kbd className="hidden items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground sm:flex">
-                  Ctrl K
+                <kbd className="hidden shrink-0 items-center whitespace-nowrap rounded border border-border px-1.5 py-0.5 text-[10px] leading-none text-muted-foreground sm:inline-flex">
+                  Ctrl + K
                 </kbd>
               </div>
               {busquedaAbierta && busqueda.trim() !== "" && (
