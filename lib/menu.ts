@@ -32,6 +32,7 @@ export type MenuItem = {
   slug: string;
   descripcion?: string;
   soloContador?: boolean;
+  soloContabilidad?: boolean;
   href?: string;
 };
 
@@ -41,6 +42,7 @@ export type MenuGroup = {
   slug?: string;
   descripcion?: string;
   soloContador?: boolean;
+  soloContabilidad?: boolean;
   items?: MenuItem[];
 };
 
@@ -54,6 +56,13 @@ export const MENU: MenuGroup[] = [
     icon: LayoutDashboard,
     slug: "dashboard",
     descripcion: "Resumen del mes, KPIs y vencimientos.",
+  },
+  {
+    label: "Facturación",
+    icon: Receipt,
+    slug: "facturacion",
+    descripcion:
+      "Emisión de facturas electrónicas del SRI, RIDE y estado de autorización.",
   },
   {
     label: "Administración",
@@ -82,7 +91,12 @@ export const MENU: MenuGroup[] = [
     label: "Ventas",
     icon: ShoppingCart,
     items: [
-      { label: "Ventas", slug: "ventas", descripcion: "Facturas y notas de venta emitidas." },
+      {
+        label: "Ventas",
+        slug: "ventas",
+        descripcion: "Facturas y notas de venta emitidas.",
+        soloContabilidad: true,
+      },
       {
         label: "Clientes",
         slug: "clientes",
@@ -94,12 +108,14 @@ export const MENU: MenuGroup[] = [
         slug: "documentos-anulados",
         descripcion: "Comprobantes anulados y su justificación.",
         soloContador: true,
+        soloContabilidad: true,
       },
     ],
   },
   {
     label: "Compras",
     icon: Truck,
+    soloContabilidad: true,
     items: [
       { label: "Compras", slug: "compras", descripcion: "Facturas de compra y sustento tributario." },
       {
@@ -114,12 +130,14 @@ export const MENU: MenuGroup[] = [
     label: "Gastos",
     icon: Receipt,
     slug: "gastos",
+    soloContabilidad: true,
     descripcion: "Gastos operativos, categorías y deducibilidad.",
   },
   {
     label: "Contabilidad",
     icon: BookOpen,
     soloContador: true,
+    soloContabilidad: true,
     items: [
       { label: "Retenciones", slug: "contabilidad/retenciones", descripcion: "Retenciones de renta e IVA emitidas y recibidas." },
       { label: "Plan de cuentas", slug: "contabilidad/cuentas-contables", descripcion: "Catálogo de cuentas contables." },
@@ -135,6 +153,7 @@ export const MENU: MenuGroup[] = [
     label: "Comprobantes SRI",
     icon: FileText,
     slug: "comprobantes-sri",
+    soloContabilidad: true,
     descripcion:
       "Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI y flujo Recibido → Procesado → Contabilizado.",
   },
@@ -151,12 +170,14 @@ export const MENU: MenuGroup[] = [
     icon: Landmark,
     slug: "declaraciones-sri",
     soloContador: true,
+    soloContabilidad: true,
     descripcion: "Formularios 103 (Renta) y 104 (IVA), DIMM y sustitutivas.",
   },
   {
     label: "Nómina",
     icon: Users,
     soloContador: true,
+    soloContabilidad: true,
     items: [
       { label: "Empleados", slug: "nomina/empleados", descripcion: "Ficha de empleados, cargas e ingresos." },
       { label: "Rol de pagos", slug: "nomina/roles", descripcion: "Roles de pago mensuales y su contabilización." },
@@ -180,6 +201,7 @@ export const MENU: MenuGroup[] = [
   {
     label: "Informes",
     icon: BarChart3,
+    soloContabilidad: true,
     items: [
       { label: "Listado facturación", slug: "informes/listado-facturacion", descripcion: "Listado de facturación por periodo." },
       { label: "Listado compras", slug: "informes/listado-compras", descripcion: "Listado de compras por periodo." },
@@ -200,6 +222,7 @@ export const MENU: MenuGroup[] = [
 ];
 
 export const ICONOS_MODULO: Record<string, LucideIcon> = {
+  facturacion: Receipt,
   "parametros-empresa": Settings,
   empresas: Building2,
   usuarios: Users,
@@ -244,6 +267,7 @@ export function menuPlano() {
   const out: { grupo: string; item: MenuItem }[] = [];
   for (const g of MENU) {
     const soloContadorGrupo = Boolean(g.soloContador);
+    const soloContabilidadGrupo = Boolean(g.soloContabilidad);
     if (g.slug && !g.items) {
       out.push({
         grupo: g.label,
@@ -252,13 +276,19 @@ export function menuPlano() {
           slug: g.slug,
           descripcion: g.descripcion,
           soloContador: soloContadorGrupo,
+          soloContabilidad: soloContabilidadGrupo,
         },
       });
     }
     for (const it of g.items ?? []) {
       out.push({
         grupo: g.label,
-        item: { ...it, soloContador: soloContadorGrupo || Boolean(it.soloContador) },
+        item: {
+          ...it,
+          soloContador: soloContadorGrupo || Boolean(it.soloContador),
+          soloContabilidad:
+            soloContabilidadGrupo || Boolean(it.soloContabilidad),
+        },
       });
     }
   }

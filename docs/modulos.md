@@ -21,6 +21,7 @@ Leyenda de estados:
 | Grupo | Items | Estado |
 |---|---|---|
 | Dashboard | 1 | ✅ |
+| Facturación electrónica (SaaS Facturador) | 1 | 🚧 MVP: emisión de facturas SRI, RIDE/XML y configuración; planes Facturador/Contabilidad |
 | Administración 🔒 | 3 | ✅ (Parámetros, Empresas con alta desde UI, Usuarios) |
 | Ventas | 3 | ✅ Ventas (con asiento y «Ver») y Clientes · 🚧 Anulados |
 | Compras | 2 | ✅ (con asiento y «Ver») |
@@ -807,6 +808,33 @@ del alcance futuro.
 - **Verificación:** e2e `firma-electronica-e2e.mjs` (subida, cifrado,
   reemplazo, aviso de RUC, carga XML, eliminación, permisos de cliente y 0
   errores de consola).
+
+---
+
+## 9.2 Facturación electrónica — SaaS Facturador (MVP) 🚧
+
+- **Rutas:** landing pública `/facturador` (en el host
+  `facturador.lasbsproductivity.com` el `/` se reescribe a `/facturador`) y
+  módulo por empresa `/empresa/{id}/facturacion`, `/facturacion/nueva`,
+  descargas `.../facturacion/{facturaId}/ride` y `.../xml`.
+- **Planes:** `Empresa.plan` = `FACTURADOR` (por defecto en registro desde el
+  landing) o `CONTABILIDAD` (empresas existentes y plan superior). El plan
+  Facturador oculta los módulos contables en el sidebar y las páginas/acciones
+  contables redirigen o rechazan; `Clientes`, `Firma electrónica`, `Parámetros`
+  y `Facturación` siguen disponibles.
+- **Backend:** `@betalyx/facturacion-ec` (MIT) para XML SRI, firma XAdES-BES con
+  el `.p12` cifrado, envío/autorización SOAP y diagnósticos; RIDE PDF con QR;
+  secuencial atómico por empresa/ambiente/establecimiento/punto (`SecuenciaSri`);
+  `FacturaElectronica` + `FacturaElectronicaDetalle` guardan estado SRI, XML y
+  mensaje. Configuración SRI en `Empresa` (`ambienteSri`, `establecimientoSri`,
+  `puntoEmisionSri`, `direccionEstablecimiento`). Despliegue: `FACTURADOR_HOST`,
+  bloque de subdominio en `Caddyfile` y variables en `docker-compose*.yml`.
+- **Contabilidad:** si la empresa está en plan `CONTABILIDAD` y la factura se
+  autoriza, se crea la Venta PENDIENTE y el ComprobanteSri EMITIDO en fase
+  PROCESADO para revisión/contabilización.
+- **Pendiente:** upgrade/cobro de planes, NC/ND/retenciones/guías en UI,
+  anulación, envío por correo/WhatsApp, RUC real de proveedor del sistema
+  (`SRI_RUC_PROVEEDOR_SISTEMA`) y publicar DNS/Caddy del subdominio.
 
 ---
 

@@ -94,6 +94,9 @@ export async function crearCompraAction(
   formData: FormData,
 ): Promise<EstadoFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede crear compras." };
   }
@@ -197,6 +200,9 @@ export async function cambiarEstadoCompra(
   estado: EstadoDocumento,
 ): Promise<ResultadoAccionDocumento> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   try {
@@ -235,6 +241,9 @@ export async function eliminarCompra(
   compraId: number,
 ): Promise<ResultadoAccionDocumento> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   try {

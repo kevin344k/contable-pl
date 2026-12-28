@@ -52,6 +52,9 @@ export async function crearAsientoManualAction(
   formData: FormData,
 ): Promise<EstadoAsientoManual> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede crear asientos." };
   }
@@ -201,6 +204,9 @@ export async function anularAsientoAction(
   asientoId: number,
 ): Promise<ResultadoAccionAsiento> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede anular asientos." };
   }
@@ -233,6 +239,9 @@ export async function generarPendientesAction(
   empresaId: number,
 ): Promise<ResultadoGenerarPendientes> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { ok: false, error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { ok: false, error: "Tu usuario es de solo lectura y no puede generar asientos." };
   }

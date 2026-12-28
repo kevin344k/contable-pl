@@ -61,6 +61,9 @@ export async function crearCentroCostoAction(
   formData: FormData,
 ): Promise<EstadoCentroCosto> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede crear centros de costo." };
   }
@@ -93,6 +96,9 @@ export async function editarCentroCostoAction(
   formData: FormData,
 ): Promise<EstadoCentroCosto> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar centros de costo." };
   }
@@ -129,6 +135,9 @@ export async function cambiarEstadoCentroCostoAction(
   activo: boolean,
 ): Promise<ResultadoCentroCosto> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar centros de costo." };
   }
@@ -152,6 +161,9 @@ export async function eliminarCentroCostoAction(
   id: number,
 ): Promise<ResultadoCentroCosto> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar centros de costo." };
   }

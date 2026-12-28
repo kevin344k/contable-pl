@@ -145,6 +145,12 @@ const crearEmpresaSchema = z.object({
   planCuentas: z.enum(["SIMPLIFICADO", "COMPLETO_SCVS"], {
     error: "Selecciona la plantilla de plan de cuentas.",
   }),
+  plan: z
+    .enum(["FACTURADOR", "CONTABILIDAD"], {
+      error: "Selecciona un plan válido.",
+    })
+    .optional()
+    .default("CONTABILIDAD"),
   direccion: z
     .string()
     .trim()
@@ -206,6 +212,7 @@ export async function crearEmpresaAction(
             nombreComercial: d.nombreComercial || null,
             regimen: d.regimen,
             planCuentas: d.planCuentas,
+            plan: d.plan,
             direccion: d.direccion || null,
             obligadoContabilidad: d.obligadoContabilidad,
             contribuyenteEspecial: d.contribuyenteEspecial,
@@ -238,5 +245,9 @@ export async function crearEmpresaAction(
   }
 
   revalidatePath("/empresas");
-  redirect(`/empresa/${nuevaEmpresaId}/dashboard`);
+  redirect(
+    d.plan === "FACTURADOR"
+      ? `/empresa/${nuevaEmpresaId}/facturacion`
+      : `/empresa/${nuevaEmpresaId}/dashboard`,
+  );
 }

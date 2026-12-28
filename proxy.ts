@@ -4,10 +4,30 @@ import { NextResponse, type NextRequest } from "next/server";
  * Chequeo optimista de sesión (Next 16 llama a esto "Proxy", antes Middleware).
  * La autorización real se hace en layouts/páginas contra la base de datos.
  */
+const FACTURADOR_HOST =
+  process.env.FACTURADOR_HOST?.toLowerCase() ??
+  "facturador.lasbsproductivity.com";
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const hostRaw =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = hostRaw.split(",")[0].trim().toLowerCase().split(":")[0];
+  const esHostFacturador =
+    host === FACTURADOR_HOST || host.startsWith("facturador.");
 
-  if (pathname === "/login" || pathname === "/registro") {
+  if (esHostFacturador && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/facturador";
+    return NextResponse.rewrite(url);
+  }
+
+  if (
+    pathname === "/login" ||
+    pathname === "/registro" ||
+    pathname === "/facturador" ||
+    pathname.startsWith("/facturador/")
+  ) {
     return NextResponse.next();
   }
 

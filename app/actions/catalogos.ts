@@ -189,6 +189,9 @@ export async function crearProveedorAction(
   formData: FormData,
 ): Promise<EstadoFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   const parsed = proveedorSchema.safeParse(
@@ -244,6 +247,9 @@ export async function editarProveedorAction(
   formData: FormData,
 ): Promise<EstadoFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   const parsed = editarProveedorSchema.safeParse(
@@ -306,6 +312,9 @@ export async function eliminarProveedorAction(
   id: number,
 ): Promise<ResultadoProveedor> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   const proveedor = await prisma.proveedor.findFirst({
@@ -331,6 +340,9 @@ export async function crearGastoAction(
   formData: FormData,
 ): Promise<EstadoFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) return { error: "Tu usuario es de solo lectura." };
 
   const parsed = gastoSchema.safeParse(Object.fromEntries(formData.entries()));

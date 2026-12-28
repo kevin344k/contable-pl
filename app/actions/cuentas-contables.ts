@@ -61,6 +61,9 @@ export async function crearCuentaAction(
   formData: FormData,
 ): Promise<EstadoCuentaFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas." };
   }
@@ -180,6 +183,9 @@ export async function editarCuentaAction(
   formData: FormData,
 ): Promise<EstadoCuentaFormulario> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas." };
   }
@@ -235,6 +241,9 @@ export async function cambiarEstadoCuentaAction(
   activa: boolean,
 ): Promise<ResultadoAccionCuenta> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas." };
   }
@@ -292,6 +301,9 @@ export async function eliminarCuentaAction(
   id: number,
 ): Promise<ResultadoAccionCuenta> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas." };
   }
@@ -346,6 +358,9 @@ export async function guardarCuentasPorDefectoAction(
   formData: FormData,
 ): Promise<EstadoCuentasPorDefecto> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar las cuentas por defecto." };
   }
@@ -442,6 +457,9 @@ export async function ampliarPlanCompletoAction(
   empresaId: number,
 ): Promise<ResultadoPlantillaCuentas> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede modificar el plan de cuentas.",

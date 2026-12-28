@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CircleCheck } from "lucide-react";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +22,7 @@ export default async function ProveedoresPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   if (!esContador) notFound();
 
   const [proveedores, tiposRetencion] = await Promise.all([

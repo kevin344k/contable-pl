@@ -61,6 +61,8 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@contable-db:5432/${POSTGRES_DB:-contable}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env}
+      FACTURADOR_HOST: ${FACTURADOR_HOST:-facturador.lasbsproductivity.com}
+      SRI_RUC_PROVEEDOR_SISTEMA: ${SRI_RUC_PROVEEDOR_SISTEMA:-}
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
     depends_on:

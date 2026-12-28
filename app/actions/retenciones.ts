@@ -117,6 +117,9 @@ export async function crearTipoRetencionAction(
   formData: FormData,
 ): Promise<EstadoTipoRetencion> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede crear tipos de retención.",
@@ -162,6 +165,9 @@ export async function editarTipoRetencionAction(
   formData: FormData,
 ): Promise<EstadoTipoRetencion> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede modificar tipos de retención.",
@@ -212,6 +218,9 @@ export async function cambiarEstadoTipoRetencionAction(
   activo: boolean,
 ): Promise<ResultadoTipoRetencion> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede modificar tipos de retención.",
@@ -237,6 +246,9 @@ export async function eliminarTipoRetencionAction(
   id: number,
 ): Promise<ResultadoTipoRetencion> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede modificar tipos de retención.",

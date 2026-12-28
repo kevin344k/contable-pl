@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { FileText, Lock, Search, X } from "lucide-react";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +87,7 @@ export default async function ComprobantesSriPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
 
   const vista: Vista = VISTAS.includes(sp.vista as Vista)
     ? (sp.vista as Vista)

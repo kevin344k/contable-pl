@@ -1,18 +1,27 @@
-# Caddy pide el certificado TLS automáticamente (Let's Encrypt) para el dominio.
-# {$DOMINIO} y {$CORREO_SSL} se toman del entorno del contenedor.
+# Caddy pide los certificados TLS automáticamente (Let's Encrypt).
+# {$DOMINIO} y {$DOMINIO_FACTURADOR} apuntan a la misma app Next.js.
 {
 	email {$CORREO_SSL}
 }
 
-{$DOMINIO} {
-	encode zstd gzip
-
-	reverse_proxy app:3000
-
+(seguridad) {
 	header {
 		-Server
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
 	}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:3000
+	import seguridad
+}
+
+# Subdominio del facturador (landing y módulo /facturador).
+{$DOMINIO_FACTURADOR:facturador.lasbsproductivity.com} {
+	encode zstd gzip
+	reverse_proxy app:3000
+	import seguridad
 }

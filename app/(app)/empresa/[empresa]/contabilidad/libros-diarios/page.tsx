@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { BookOpen, CheckCircle2, Plus, Search, X } from "lucide-react";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +59,7 @@ export default async function LibroDiarioPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   if (!esContador) notFound();
 
   const base = `/empresa/${emp.id}/contabilidad/libros-diarios`;

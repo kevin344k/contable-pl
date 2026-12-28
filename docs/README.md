@@ -34,7 +34,7 @@ menú lateral), con marca, código e identidad propias.
 5. **Cada avance se registra** en `docs/bitacora.md` y se actualiza el estado
    del módulo en `docs/modulos.md`.
 
-## Estado resumen (al 2026-12-24)
+## Estado resumen (al 2026-12-28)
 
 - **Funcionando (fase 1):** login, multiempresa con roles, dashboard, ventas,
   compras, gastos, clientes, proveedores, selector de empresas.
@@ -92,6 +92,16 @@ menú lateral), con marca, código e identidad propias.
   del SRI en la misma pantalla. El `.p12` es la firma electrónica; la descarga
   automática desde el SRI necesita credenciales de SRI en Línea (pendiente
   Fase 6). Ver [`modulos.md`](./modulos.md) §9.1.
+- **SaaS Facturador — plan Facturador / Contabilidad 🚧 MVP (28-12-2026):**
+  landing pública `/facturador` (host `facturador.lasbsproductivity.com` vía
+  `FACTURADOR_HOST` + Caddy), registro con `?plan=FACTURADOR`, planes
+  `FACTURADOR` y `CONTABILIDAD` (gating de menú, páginas y acciones), emisión
+  de facturas electrónicas con `@betalyx/facturacion-ec` (XML XAdES-BES con el
+  `.p12`, envío/autorización SRI, RIDE PDF/QR, listado y descargas XML/RIDE) y
+  configuración SRI por empresa (ambiente, establecimiento, punto de emisión).
+  En plan Contabilidad la factura autorizada crea Venta + ComprobanteSri para
+  revisión contable. Pendientes: upgrade/cobro de planes, NC/ND/retenciones/
+  guías en UI, anulación, envío por correo/WhatsApp y publicar el subdominio.
 - **Cascarón** (ruta y permisos listos, sin lógica de negocio): comprobantes de
   retención como documento, Asiento de cierre, Índices financieros y ATS;
   Declaraciones SRI, Nómina, Firmador PDF (firmar/validar), resto de Informes y

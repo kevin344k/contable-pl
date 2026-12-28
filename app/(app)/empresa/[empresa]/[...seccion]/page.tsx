@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
@@ -39,6 +39,9 @@ export default async function SeccionPage({
 
   if (art.item.soloContador && !esContador) {
     notFound();
+  }
+  if (art.item.soloContabilidad && emp.plan !== "CONTABILIDAD") {
+    redirect(`/empresa/${emp.id}/facturacion`);
   }
 
   const ultimo = slug.split("/").pop() ?? slug;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { PageHeader } from "@/components/page-header";
 import {
   GeneradorDiariosCliente,
@@ -20,7 +20,7 @@ export default async function GeneradorDiariosPage({
   params: Promise<{ empresa: string }>;
 }) {
   const { empresa } = await params;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   if (!esContador) notFound();
 
   const [pendientes, config] = await Promise.all([

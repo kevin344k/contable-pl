@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { PageHeader } from "@/components/page-header";
 import { ReporteRetenciones } from "@/components/reporte-retenciones";
 
@@ -14,7 +14,7 @@ export default async function RetencionesVentasPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp } = await requireEmpresa(empresa);
+  const { empresa: emp } = await requireEmpresaContabilidad(empresa);
 
   return (
     <div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import { FormVenta } from "@/components/form-venta";
@@ -16,7 +16,7 @@ export default async function CrearVentaPage({
   params: Promise<{ empresa: string }>;
 }) {
   const { empresa } = await params;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
 
   if (!esContador) {
     redirect(`/empresa/${emp.id}/ventas`);

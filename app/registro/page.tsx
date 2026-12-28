@@ -14,7 +14,14 @@ import {
 
 export const metadata: Metadata = { title: "Crear cuenta" };
 
-export default async function RegistroPage() {
+export default async function RegistroPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string }>;
+}) {
+  const sp = await searchParams;
+  const plan =
+    sp.plan === "FACTURADOR" ? ("FACTURADOR" as const) : ("CONTABILIDAD" as const);
   const usuario = await getUsuarioActual();
   if (usuario) {
     const primera = usuario.membresias[0];
@@ -31,9 +38,13 @@ export default async function RegistroPage() {
             <Calculator className="size-5" />
           </span>
           <div>
-            <p className="text-base font-semibold tracking-tight">Contable</p>
+            <p className="text-base font-semibold tracking-tight">
+              {plan === "FACTURADOR" ? "Facturador" : "Contable"}
+            </p>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-              Sistema contable · Ecuador
+              {plan === "FACTURADOR"
+                ? "Facturación electrónica SRI · Ecuador"
+                : "Sistema contable · Ecuador"}
             </p>
           </div>
         </div>
@@ -42,12 +53,13 @@ export default async function RegistroPage() {
           <CardHeader>
             <CardTitle className="text-xl">Crea tu cuenta</CardTitle>
             <CardDescription>
-              Empieza desde cero con tus propias empresas. Los datos de
-              demostración quedan aparte, en las cuentas demo.
+              {plan === "FACTURADOR"
+                ? "Empieza con tu empresa en el plan Facturador y emite facturas electrónicas autorizadas por el SRI. Puedes pasar a Contabilidad cuando quieras."
+                : "Empieza desde cero con tus propias empresas. Los datos de demostración quedan aparte, en las cuentas demo."}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <RegistroForm />
+            <RegistroForm plan={plan} />
           </CardContent>
         </Card>
 

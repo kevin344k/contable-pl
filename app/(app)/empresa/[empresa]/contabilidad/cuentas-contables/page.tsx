@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { UsoCuentaValor } from "@/lib/cuentas";
 import { PageHeader } from "@/components/page-header";
@@ -23,7 +23,7 @@ export default async function CuentasContablesPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   if (!esContador) notFound();
 
   const [cuentas, parametros] = await Promise.all([

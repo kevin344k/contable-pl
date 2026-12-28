@@ -11,7 +11,7 @@ import {
   CircleCheck,
   CircleAlert,
 } from "lucide-react";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { obtenerDashboard } from "@/lib/dashboard";
 import { PageHeader } from "@/components/page-header";
@@ -39,7 +39,7 @@ export default async function DashboardPage({
   params: Promise<{ empresa: string }>;
 }) {
   const { empresa } = await params;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   const data = await obtenerDashboard(emp.id, emp.identificacion);
 
   const [ventas, compras] = await Promise.all([

@@ -26,6 +26,7 @@ export default async function EmpresaLayout({
       }}
       empresas={ctx.usuario.membresias.map((m) => m.empresa)}
       rol={ctx.rol}
+      plan={ctx.empresa.plan}
     >
       {children}
     </AppShell>

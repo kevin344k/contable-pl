@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireEmpresa } from "@/lib/auth";
+import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -36,7 +36,7 @@ export default async function RetencionesPage({
 }) {
   const { empresa } = await params;
   const sp = await searchParams;
-  const { empresa: emp, esContador } = await requireEmpresa(empresa);
+  const { empresa: emp, esContador } = await requireEmpresaContabilidad(empresa);
   if (!esContador) notFound();
 
   const vista: Vista = VISTAS.includes(sp.vista as Vista)

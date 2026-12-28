@@ -177,6 +177,9 @@ export async function importarComprobantesAction(
   formData: FormData,
 ): Promise<EstadoImportacionSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede importar comprobantes.",
@@ -324,6 +327,9 @@ export async function procesarComprobanteAction(
   formData: FormData,
 ): Promise<EstadoProcesarSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede procesar comprobantes.",
@@ -607,6 +613,9 @@ export async function revisarComprobanteAction(
   formData: FormData,
 ): Promise<EstadoRevisarSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede modificar comprobantes.",
@@ -808,6 +817,9 @@ export async function contabilizarComprobanteAction(
   comprobanteId: number,
 ): Promise<ResultadoComprobanteSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede contabilizar comprobantes." };
   }
@@ -902,6 +914,9 @@ export async function volverARecibidoAction(
   comprobanteId: number,
 ): Promise<ResultadoComprobanteSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar comprobantes." };
   }
@@ -975,6 +990,9 @@ export async function anularComprobanteAction(
   comprobanteId: number,
 ): Promise<ResultadoComprobanteSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede anular comprobantes." };
   }
@@ -1045,6 +1063,9 @@ export async function reactivarComprobanteAction(
   comprobanteId: number,
 ): Promise<ResultadoComprobanteSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede modificar comprobantes." };
   }
@@ -1075,6 +1096,9 @@ export async function eliminarComprobanteSriAction(
   comprobanteId: number,
 ): Promise<ResultadoComprobanteSri> {
   const ctx = await requireEmpresa(String(empresaId));
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    return { error: "Este módulo requiere el plan Contabilidad." };
+  }
   if (!ctx.esContador) {
     return { error: "Tu usuario es de solo lectura y no puede eliminar comprobantes." };
   }

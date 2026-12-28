@@ -35,6 +35,8 @@ export type UsuarioResumen = {
   identificacion: string;
 };
 
+export type PlanEmpresaVista = "FACTURADOR" | "CONTABILIDAD";
+
 const ETIQUETAS_EXTRA: Record<string, string> = {
   crear: "Nuevo registro",
   editar: "Editar",
@@ -56,16 +58,25 @@ export function AppShell({
   empresa,
   empresas,
   rol,
+  plan,
   children,
 }: {
   usuario: UsuarioResumen;
   empresa: EmpresaResumen;
   empresas: EmpresaResumen[];
   rol: "CONTADOR" | "CLIENTE";
+  plan: PlanEmpresaVista;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const esContador = rol === "CONTADOR";
+  const esContabilidad = plan === "CONTABILIDAD";
+  const puedeVerItem = React.useCallback(
+    (item: MenuItem) =>
+      (esContador || !item.soloContador) &&
+      (esContabilidad || !item.soloContabilidad),
+    [esContador, esContabilidad],
+  );
   const prefijo = `/empresa/${empresa.id}/`;
   const slugActivo = pathname.startsWith(prefijo)
     ? pathname.slice(prefijo.length).replace(/\/+$/, "")
@@ -75,13 +86,14 @@ export function AppShell({
     () =>
       MENU.map((g) => ({
         ...g,
-        items: g.items?.filter((it) => esContador || !it.soloContador),
+        items: g.items?.filter(puedeVerItem),
       })).filter((g) => {
         if (!esContador && g.soloContador) return false;
+        if (!esContabilidad && g.soloContabilidad) return false;
         if (g.items && g.items.length === 0) return false;
         return true;
       }),
-    [esContador],
+    [esContador, esContabilidad, puedeVerItem],
   );
 
   const esActivo = React.useCallback(
@@ -169,14 +181,14 @@ export function AppShell({
     const q = busqueda.trim().toLowerCase();
     if (!q) return [];
     return menuPlano()
-      .filter(({ item }) => esContador || !item.soloContador)
+      .filter(({ item }) => puedeVerItem(item))
       .filter(
         ({ item, grupo }) =>
           item.label.toLowerCase().includes(q) ||
           grupo.toLowerCase().includes(q),
       )
       .slice(0, 8);
-  }, [busqueda, esContador]);
+  }, [busqueda, puedeVerItem]);
 
   // Breadcrumb
   const articulo = React.useMemo(() => {
@@ -367,7 +379,8 @@ export function AppShell({
               {esContador ? (
                 <>
                   <span className="size-1.5 rounded-full bg-[var(--success)]" />
-                  Contador · acceso total
+                  {esContador ? "Contador" : "Cliente"} ·{" "}
+                  {esContabilidad ? "Plan Contabilidad" : "Plan Facturador"}
                 </>
               ) : (
                 <>
@@ -378,7 +391,9 @@ export function AppShell({
             </div>
             <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
               {esContador
-                ? "Puedes crear, editar y contabilizar documentos."
+                ? esContabilidad
+                  ? "Puedes crear, editar y contabilizar documentos."
+                  : "Facturación electrónica y configuración SRI."
                 : "Visualizas la información de tu empresa sin editarla."}
             </p>
           </div>
@@ -544,7 +559,8 @@ export function AppShell({
                     </p>
                     <p className="mt-1 text-[10px] text-muted-foreground">
                       {esContador ? "Contador" : "Cliente"} ·{" "}
-                      {empresa.nombreComercial || empresa.razonSocial}
+                      {empresa.nombreComercial || empresa.razonSocial} ·{" "}
+                      {esContabilidad ? "Contabilidad" : "Facturador"}
                     </p>
                   </div>
                   <form action={logoutAction} className="pt-1">

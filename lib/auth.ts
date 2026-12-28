@@ -70,6 +70,7 @@ export async function getUsuarioActual() {
                 nombreComercial: true,
                 regimen: true,
                 planCuentas: true,
+                plan: true,
               },
             },
           },
@@ -125,6 +126,20 @@ export async function requireEmpresa(
     rol: membresia.rol,
     esContador: membresia.rol === "CONTADOR",
   };
+}
+
+/**
+ * Igual que requireEmpresa, pero solo permite empresas con plan CONTABILIDAD.
+ * Las empresas del plan Facturador son redirigidas a su módulo de facturación.
+ */
+export async function requireEmpresaContabilidad(
+  empresaParam: string,
+): Promise<ContextoEmpresa> {
+  const ctx = await requireEmpresa(empresaParam);
+  if (ctx.empresa.plan !== "CONTABILIDAD") {
+    redirect(`/empresa/${ctx.empresa.id}/facturacion`);
+  }
+  return ctx;
 }
 
 export async function verificarClave(correo: string, clave: string) {

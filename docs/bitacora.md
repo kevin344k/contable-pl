@@ -1549,3 +1549,59 @@ avance.
   `${cedula}001`.
 - Verificado con `npx tsc --noEmit`, `npm run lint` y la E2E de Firma
   electrónica completa OK.
+
+---
+
+## 2026-12-28 — Sesión 15: SaaS Facturador (planes, subdominio y emisión electrónica MVP)
+
+- **Investigación de backends existentes:** se evaluaron opciones open source y
+  comerciales para facturación electrónica Ecuador:
+  - `AngeloBarzolaVillamar/open-api-facturacion-sri` (MIT, NestJS + PostgreSQL
+    + Redis + Docker, API REST con facturas, NC, ND, retenciones, guías, RIDE
+    y webhooks).
+  - `XaviMontero/f-sri` (MIT en su código, Express + MongoDB, activo y con
+    pruebas, pero usa `firmaec.js` con licencia AGPL-3.0 para firmar).
+  - `@betalyx/facturacion-ec` (MIT, TypeScript, XAdES-BES SHA-256, factura,
+    NC, ND, guías, retención, envío/autorización SRI con diagnósticos y RIDE
+    PDF/QR); se eligió como motor embebido en nuestro backend para no duplicar
+    auth/Prisma/certificados y evitar la licencia AGPL de `firmaec.js`.
+  - Alternativas comerciales: `@emite-ec/sdk` (EMITE.EC) y Fiscalbase.
+- **Planes SaaS (`PlanEmpresa`):** `FACTURADOR` y `CONTABILIDAD`; las empresas
+  existentes quedan por defecto en `CONTABILIDAD`. El registro público acepta
+  `?plan=FACTURADOR`, crea la empresa en ese plan y redirige a
+  `/empresa/{id}/facturacion`; `/empresas` muestra el plan y las tarjetas del
+  plan Facturador abren Facturación. El sidebar oculta los módulos contables
+  (Ventas manuales, Compras, Gastos, Contabilidad, Comprobantes SRI,
+  Declaraciones, Nómina, Informes) y las rutas/acciones contables redirigen o
+  rechazan a empresas con plan Facturador (`requireEmpresaContabilidad`).
+- **Landing y subdominio:** nueva landing pública `/facturador` con planes y
+  CTA a registro; `proxy.ts` reescribe `/` a `/facturador` cuando el host es
+  `FACTURADOR_HOST` (`facturador.lasbsproductivity.com`), y se agregó el bloque
+  del subdominio en `Caddyfile` + variables en los compose de despliegue.
+- **Modelo de facturación:** `SecuenciaSri`, `FacturaElectronica` y
+  `FacturaElectronicaDetalle`; en `Empresa` se agregaron `plan`, `ambienteSri`
+  (`1` pruebas / `2` producción), `establecimientoSri`, `puntoEmisionSri` y
+  `direccionEstablecimiento`. Migraciones
+  `20261228170345_facturacion_saas_plan` y `20261228170629_factura_estado_pendiente`.
+- **Backend de emisión:** `lib/facturacion/` (cálculos de líneas e IVA 15/5/0/
+  exento/no objeto; configuración del emisor; emisión con `@betalyx/facturacion-ec`
+  usando el `.p12` descifrado en memoria; secuencial atómico; persistencia del
+  XML firmado/autorizado, estado SRI y diagnóstico; RIDE PDF desde
+  `@betalyx/facturacion-ec/ride`). En plan `CONTABILIDAD`, una factura
+  autorizada crea también la Venta (PENDIENTE) y el ComprobanteSri EMITIDO en
+  fase PROCESADO para que el contador lo revise/contabilice.
+- **UI de facturación:** `/empresa/{id}/facturacion` (resumen, configuración
+  SRI colapsable, listado con estados y descargas RIDE/XML),
+  `/facturacion/nueva` (formulario de comprador, líneas dinámicas, IVA,
+  descuentos, propina, totales en vivo y propina) y rutas protegidas de descarga
+  de RIDE/XML. Acciones `app/actions/facturacion.ts` con Zod y `requireEmpresa`.
+- **Verificación:** `npx tsc --noEmit` y `npm run lint` OK; prueba directa del
+  motor con `.p12` de prueba (XML firmado con `SignatureValue` y RIDE PDF
+  `%PDF`); E2E Playwright del SaaS (landing, registro plan Facturador, empresa
+  nueva, gating de menú/rutas, configuración SRI, totales en vivo, error sin
+  certificado, empresa demo con plan Contabilidad y rewrite por host) con 0
+  errores de consola y limpieza de datos de prueba.
+- **Pendiente siguiente:** UI de upgrade/planes y cobro; billing; notas de
+  crédito/débito, retenciones y guías desde la UI; anulación; envío de RIDE por
+  correo/WhatsApp; configurar el RUC real de proveedor del sistema
+  (`SRI_RUC_PROVEEDOR_SISTEMA`) y DNS/Caddy del subdominio en el VPS.

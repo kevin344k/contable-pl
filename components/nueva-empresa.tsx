@@ -26,10 +26,12 @@ export function NuevaEmpresa({
   abrirInicial = false,
   etiqueta = "Nueva empresa",
   size = "sm",
+  planInicial = "CONTABILIDAD",
 }: {
   abrirInicial?: boolean;
   etiqueta?: string;
   size?: "sm" | "default";
+  planInicial?: "FACTURADOR" | "CONTABILIDAD";
 } = {}) {
   const [abierto, setAbierto] = useState(abrirInicial);
   return (
@@ -38,12 +40,23 @@ export function NuevaEmpresa({
         <Plus />
         {etiqueta}
       </Button>
-      {abierto && <ModalNuevaEmpresa onCerrar={() => setAbierto(false)} />}
+      {abierto && (
+        <ModalNuevaEmpresa
+          onCerrar={() => setAbierto(false)}
+          planInicial={planInicial}
+        />
+      )}
     </>
   );
 }
 
-function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
+function ModalNuevaEmpresa({
+  onCerrar,
+  planInicial,
+}: {
+  onCerrar: () => void;
+  planInicial: "FACTURADOR" | "CONTABILIDAD";
+}) {
   const [estado, formAction, pendiente] = useActionState<
     EstadoCrearEmpresa,
     FormData
@@ -115,6 +128,14 @@ function ModalNuevaEmpresa({ onCerrar }: { onCerrar: () => void }) {
         </div>
 
         <form action={formAction} className="flex flex-col gap-3.5 px-5 py-4">
+          <input type="hidden" name="plan" value={planInicial} />
+          {planInicial === "FACTURADOR" && (
+            <p className="rounded-lg border border-primary/25 bg-primary/8 px-3 py-2 text-[11px] leading-relaxed text-foreground">
+              Plan <span className="font-medium">Facturador</span>: emisión de
+              facturas electrónicas y RIDE. Podrás agregar Contabilidad como
+              plan superior cuando lo necesites.
+            </p>
+          )}
           {datosSri && (
             <>
               <input

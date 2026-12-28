@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function RegistroForm() {
+export function RegistroForm({
+  plan = "CONTABILIDAD",
+}: {
+  plan?: "FACTURADOR" | "CONTABILIDAD";
+} = {}) {
   const [estado, accion, pendiente] = useActionState<
     EstadoRegistro,
     FormData
@@ -20,6 +24,7 @@ export function RegistroForm() {
 
   return (
     <form action={accion} className="flex flex-col gap-3.5">
+      <input type="hidden" name="plan" value={plan} />
       {estado.error && (
         <div
           role="alert"
@@ -111,9 +116,11 @@ export function RegistroForm() {
       <p className="rounded-lg bg-muted/60 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
         Tu cuenta empieza{" "}
         <span className="font-medium text-foreground">vacía</span> y separada de
-        los datos demo. Al entrar podrás crear tu primera empresa (con su plan
-        de cuentas, cuentas por defecto y tipos de retención base) y agregar más
-        empresas cuando quieras desde{" "}
+        los datos demo. Al entrar podrás crear tu primera empresa
+        {plan === "FACTURADOR"
+          ? " en el plan Facturador y emitir facturas electrónicas."
+          : " (con su plan de cuentas, cuentas por defecto y tipos de retención base)"}{" "}
+        y agregar más empresas cuando quieras desde{" "}
         <span className="font-medium text-foreground">Empresas</span>.
       </p>
 

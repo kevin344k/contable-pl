@@ -14,6 +14,25 @@ enum Rol {
   CLIENTE
 }
 
+/// Plan comercial de la empresa: facturación electrónica sola o el paquete
+/// completo con contabilidad. Las empresas existentes quedan en CONTABILIDAD.
+enum PlanEmpresa {
+  FACTURADOR
+  CONTABILIDAD
+}
+
+/// Estado local de una factura electrónica emitida al SRI.
+enum EstadoFacturaElectronica {
+  BORRADOR
+  PENDIENTE
+  ERROR
+  RECIBIDA
+  DEVUELTA
+  AUTORIZADO
+  NO_AUTORIZADO
+  EN_PROCESO
+}
+
 enum EstadoDocumento {
   PENDIENTE
   CONTABILIZADA
@@ -139,6 +158,12 @@ model Empresa {
   telefono        String?
   correo          String?
   logoUrl         String?
+  plan            PlanEmpresa @default(CONTABILIDAD)
+  /// Configuración de emisión electrónica: "1" pruebas / "2" producción.
+  ambienteSri     String      @default("1")
+  establecimientoSri     String @default("001")
+  puntoEmisionSri        String @default("001")
+  direccionEstablecimiento String?
   createdAt       DateTime @default(now())
 
   membresias       Membresia[]
@@ -155,6 +180,8 @@ model Empresa {
   comprobantesSri  ComprobanteSri[]
   certificado      CertificadoEmpresa?
   credencialSri    CredencialSri?
+  facturasElectronicas FacturaElectronica[]
+  secuenciasSri    SecuenciaSri[]
 }
 
 model Usuario {
@@ -169,6 +196,7 @@ model Usuario {
   membresias           Membresia[]
   certificadosSubidos CertificadoEmpresa[]
   credencialesSriSubidas CredencialSri[]
+  facturasCreadas      FacturaElectronica[] @relation("FacturaCreadaPor")
 }
 
 /// Certificado de firma electrónica (.p12/.pfx) que el contador sube para la
@@ -247,9 +275,95 @@ model Cliente {
 
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
   ventas  Venta[]
+  facturasElectronicas FacturaElectronica[]
 
   @@unique([empresaId, identificacion])
   @@index([empresaId])
+}
+
+/// Secuencia atómica de comprobantes electrónicos por empresa/ambiente/punto
+/// de emisión. Se incrementa antes de emitir para no repetir secuenciales.
+model SecuenciaSri {
+  id              Int      @id @default(autoincrement())
+  empresaId       Int
+  tipoComprobante String   @default("01")
+  ambiente        String
+  establecimiento String
+  puntoEmision    String
+  ultimoSecuencial Int     @default(0)
+  updatedAt       DateTime @updatedAt
+
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  @@unique([empresaId, tipoComprobante, ambiente, establecimiento, puntoEmision])
+  @@index([empresaId])
+}
+
+/// Factura electrónica emitida desde el módulo Facturación. Guarda el estado
+/// del SRI, el XML firmado/autorizado y los datos necesarios para generar el
+/// RIDE; `clienteId` puede ser null en consumidor final.
+model FacturaElectronica {
+  id                         Int                      @id @default(autoincrement())
+  empresaId                  Int
+  clienteId                  Int?
+  numeroComprobante          String
+  establecimiento            String
+  puntoEmision               String
+  secuencial                 String
+  ambiente                   String                   @default("1")
+  fechaEmision               DateTime
+  tipoIdentificacionComprador String
+  identificacionComprador    String
+  razonSocialComprador       String
+  direccionComprador         String?
+  correoComprador            String?
+  subtotal                   Decimal                  @default(0) @db.Decimal(14, 2)
+  descuento                  Decimal                  @default(0) @db.Decimal(14, 2)
+  iva                        Decimal                  @default(0) @db.Decimal(14, 2)
+  propina                    Decimal                  @default(0) @db.Decimal(14, 2)
+  total                      Decimal                  @default(0) @db.Decimal(14, 2)
+  formaPago                  String                   @default("01")
+  estado                     EstadoFacturaElectronica @default(BORRADOR)
+  claveAcceso                String?                  @unique
+  numeroAutorizacion         String?
+  fechaAutorizacion          DateTime?
+  xmlFirmado                 String?                  @db.Text
+  xmlAutorizado              String?                  @db.Text
+  mensaje                    String?                  @db.Text
+  diagnostico                Json?
+  creadoPorId                Int?
+  createdAt                  DateTime                 @default(now())
+  updatedAt                  DateTime                 @updatedAt
+
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  cliente   Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  creadoPor Usuario? @relation("FacturaCreadaPor", fields: [creadoPorId], references: [id], onDelete: SetNull)
+  detalles  FacturaElectronicaDetalle[]
+
+  @@unique([empresaId, numeroComprobante])
+  @@index([empresaId, fechaEmision])
+  @@index([empresaId, estado])
+  @@index([clienteId])
+  @@index([creadoPorId])
+}
+
+model FacturaElectronicaDetalle {
+  id               Int     @id @default(autoincrement())
+  facturaId        Int
+  codigoPrincipal  String  @default("")
+  descripcion      String
+  cantidad         Decimal @db.Decimal(14, 6)
+  precioUnitario   Decimal @db.Decimal(14, 6)
+  descuento        Decimal @default(0) @db.Decimal(14, 2)
+  subtotal         Decimal @db.Decimal(14, 2)
+  tarifaIva        Decimal @default(15) @db.Decimal(5, 2)
+  codigoPorcentajeIva String @default("4")
+  valorIva         Decimal @default(0) @db.Decimal(14, 2)
+  total            Decimal @db.Decimal(14, 2)
+
+  factura FacturaElectronica @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+
+  @@index([facturaId])
 }
 
 model Proveedor {

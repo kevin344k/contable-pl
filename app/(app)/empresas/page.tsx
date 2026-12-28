@@ -21,11 +21,13 @@ export const metadata: Metadata = { title: "Empresas" };
 export default async function EmpresasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ nueva?: string }>;
+  searchParams: Promise<{ nueva?: string; plan?: string }>;
 }) {
   const usuario = await requireUsuario();
-  const { nueva } = await searchParams;
+  const { nueva, plan } = await searchParams;
   const abrirNueva = nueva === "1";
+  const planNueva: "FACTURADOR" | "CONTABILIDAD" =
+    plan === "FACTURADOR" ? "FACTURADOR" : "CONTABILIDAD";
   const totalMembresias = await prisma.membresia.count({
     where: { usuarioId: usuario.id },
   });
@@ -62,7 +64,9 @@ export default async function EmpresasPage({
           titulo="Tus empresas"
           descripcion="Selecciona la empresa que quieres administrar o consultar."
         >
-          {puedeCrear && !sinEmpresas && <NuevaEmpresa />}
+          {puedeCrear && !sinEmpresas && (
+            <NuevaEmpresa planInicial={planNueva} />
+          )}
         </PageHeader>
 
         {sinEmpresas ? (
@@ -85,8 +89,13 @@ export default async function EmpresasPage({
                 </div>
                 <NuevaEmpresa
                   abrirInicial={abrirNueva}
-                  etiqueta="Crear mi primera empresa"
+                  etiqueta={
+                    planNueva === "FACTURADOR"
+                      ? "Crear mi empresa para facturar"
+                      : "Crear mi primera empresa"
+                  }
                   size="default"
+                  planInicial={planNueva}
                 />
               </CardContent>
             </Card>
@@ -108,7 +117,11 @@ export default async function EmpresasPage({
             {usuario.membresias.map((m) => (
               <Link
                 key={m.empresa.id}
-                href={`/empresa/${m.empresa.id}/dashboard`}
+                href={
+                  m.empresa.plan === "FACTURADOR"
+                    ? `/empresa/${m.empresa.id}/facturacion`
+                    : `/empresa/${m.empresa.id}/dashboard`
+                }
                 className="group"
               >
                 <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md">
@@ -142,9 +155,9 @@ export default async function EmpresasPage({
                           : ""}
                         RUC {m.empresa.identificacion} ·{" "}
                         {m.empresa.regimen === "RIMPE" ? "RIMPE" : "Régimen general"} ·{" "}
-                        {m.empresa.planCuentas === "COMPLETO_SCVS"
-                          ? "Plan SCVS completo"
-                          : "Plan simplificado"}
+                        {m.empresa.plan === "FACTURADOR"
+                          ? "Plan Facturador"
+                          : "Plan Contabilidad"}
                       </p>
                     </div>
 

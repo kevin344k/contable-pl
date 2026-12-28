@@ -37,6 +37,10 @@ const registroSchema = z
       .min(8, "La contraseña debe tener al menos 8 caracteres.")
       .max(100, "La contraseña es demasiado larga (máximo 100 caracteres)."),
     confirmarClave: z.string(),
+    plan: z
+      .enum(["FACTURADOR", "CONTABILIDAD"])
+      .optional()
+      .default("CONTABILIDAD"),
   })
   .refine((d) => d.clave === d.confirmarClave, {
     message: "Las contraseñas no coinciden.",
@@ -106,17 +110,25 @@ export async function registroAction(
   }
 
   await crearSesion(usuarioId);
-  redirect("/empresas?nueva=1");
+  redirect(
+    d.plan === "FACTURADOR"
+      ? "/empresas?nueva=1&plan=FACTURADOR"
+      : "/empresas?nueva=1",
+  );
 }
 
 async function irAlInicio(usuarioId: number): Promise<never> {
   const membresia = await prisma.membresia.findFirst({
     where: { usuarioId, activo: true },
     orderBy: { empresaId: "asc" },
-    select: { empresaId: true },
+    select: { empresaId: true, empresa: { select: { plan: true } } },
   });
   if (membresia) {
-    redirect(`/empresa/${membresia.empresaId}/dashboard`);
+    redirect(
+      membresia.empresa.plan === "FACTURADOR"
+        ? `/empresa/${membresia.empresaId}/facturacion`
+        : `/empresa/${membresia.empresaId}/dashboard`,
+    );
   }
   redirect("/empresas");
 }
