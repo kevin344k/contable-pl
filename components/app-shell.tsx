@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { MENU, menuPlano, rutaEmpresa, type MenuItem } from "@/lib/menu";
 import { logoutAction } from "@/app/actions/auth";
+import { PoweredBy } from "@/components/powered-by";
 import { cn } from "@/lib/format";
 
 type EmpresaResumen = {
@@ -388,6 +389,12 @@ export function AppShell({
           })}
         </ul>
       </nav>
+
+      {!colapsado && (
+        <div className="border-t border-sidebar-border/70 px-3 py-3 text-center">
+          <PoweredBy className="text-[10px]" />
+        </div>
+      )}
     </div>
   );
 

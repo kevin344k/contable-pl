@@ -13,6 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
+import { PoweredBy } from "@/components/powered-by";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -344,11 +345,14 @@ export default async function FacturadorLandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-border/60 px-4 py-8 text-xs text-muted-foreground">
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-border/60 px-4 py-8 text-xs text-muted-foreground">
         <p>EasyContab · Facturador Electrónico · Ecuador</p>
-        <Link href="/login" className="hover:text-foreground">
-          Acceso a contabilidad y facturación
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/login" className="hover:text-foreground">
+            Acceso a contabilidad y facturación
+          </Link>
+          <PoweredBy />
+        </div>
       </footer>
     </div>
   );

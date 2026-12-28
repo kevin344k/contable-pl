@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
+import { PoweredBy } from "@/components/powered-by";
 import { LoginForm } from "@/components/login-form";
 
 export const metadata: Metadata = {
@@ -135,6 +136,9 @@ export default async function LoginPage() {
             <Check className="size-3 text-[var(--success)]" />
             Conexión cifrada · datos aislados por empresa
           </p>
+          <div className="mt-5 flex justify-center">
+            <PoweredBy />
+          </div>
         </div>
       </div>
     </div>

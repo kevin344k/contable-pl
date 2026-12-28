@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
+import { PoweredBy } from "@/components/powered-by";
 import { RegistroForm } from "@/components/registro-form";
 import {
   Card,
@@ -81,6 +82,9 @@ export default async function RegistroPage({
           <ShieldCheck className="size-3 text-[var(--success)]" />
           EasyContab · Tus empresas y movimientos quedan aislados de la demo
         </p>
+        <div className="mt-4 flex justify-center">
+          <PoweredBy />
+        </div>
       </div>
     </div>
   );

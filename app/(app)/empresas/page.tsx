@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { NuevaEmpresa } from "@/components/nueva-empresa";
+import { PoweredBy } from "@/components/powered-by";
 
 export const metadata: Metadata = { title: "Empresas" };
 
@@ -175,6 +176,9 @@ export default async function EmpresasPage({
             ))}
           </div>
         )}
+        <footer className="mt-10 flex justify-center border-t border-border/60 pt-5">
+          <PoweredBy />
+        </footer>
       </main>
     </div>
   );
