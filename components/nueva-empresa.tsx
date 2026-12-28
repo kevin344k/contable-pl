@@ -261,10 +261,11 @@ function ModalNuevaEmpresa({
 
           <p className="rounded-lg bg-muted/60 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
             <Building2 className="mr-1 inline size-3.5 align-text-bottom" />
-            En EasyContab, al crear la empresa se provisionan su plan de cuentas
-            según la plantilla elegida, 13 cuentas por defecto y 9 tipos de
-            retención base. Quedarás como contador de la empresa y podrás
-            completar sus parámetros y usuarios.
+            Al crear la empresa se preparan automáticamente su plan de cuentas
+            (81 cuentas en la plantilla simplificada o 445 en el catálogo SCVS),
+            13 cuentas por defecto para asientos automáticos y 32 casilleros de
+            retención base del SRI. Quedarás como contador de la empresa y
+            podrás completar sus parámetros y usuarios.
           </p>
 
           <div className="mt-1 flex items-center justify-end gap-2">
