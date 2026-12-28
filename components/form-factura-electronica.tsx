@@ -192,6 +192,11 @@ export function FormFacturaElectronica({
                     </option>
                   ))}
                 </Select>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  Consumidor final: máximo USD 50.00 por factura (regla SRI).
+                  Para montos mayores, selecciona o crea un cliente con RUC o
+                  cédula.
+                </p>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="fact-fecha">Fecha de emisión</Label>

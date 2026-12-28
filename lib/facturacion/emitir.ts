@@ -4,6 +4,7 @@ import { Prisma, type EstadoFacturaElectronica } from "@prisma/client";
 import {
   crearCliente,
   EstadoSri,
+  TipoIdentificacion,
   mapearErrorLocal,
   mensajeAmigableSri,
   verificarCertificado,
@@ -215,6 +216,14 @@ export async function emitirFacturaElectronica(
     entrada.direccionComprador?.trim() || cliente?.direccion || undefined;
   const correoComprador =
     entrada.correoComprador?.trim() || cliente?.correo || undefined;
+
+  const esConsumidorFinal =
+    !cliente || tipoId === TipoIdentificacion.VENTA_CONSUMIDOR_FINAL;
+  if (esConsumidorFinal && totales.total > 50) {
+    throw new ErrorFacturacion(
+      `El SRI no permite facturas a CONSUMIDOR FINAL por más de USD 50.00 (total actual: ${totales.total.toFixed(2)}). Selecciona un cliente con RUC o cédula, o divide la factura en comprobantes de hasta USD 50.00.`,
+    );
+  }
 
   const emisor = configuracionEmisor(empresa as EmpresaParaFacturar);
   const establecimiento = emisor.codigoEstablecimiento;

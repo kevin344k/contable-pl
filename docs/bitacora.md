@@ -1657,3 +1657,12 @@ avance.
   login y registro usan el nuevo estilo; se mantiene la tipografía formal y la
   paleta azul marino + naranja secundario. Verificado en local con Playwright
   (`backdrop-filter: blur(22px) saturate(1.45)` aplicado) y 0 errores de consola.
+
+### Validación previa: consumidor final máximo USD 50
+
+- El SRI rechazó una factura de más de USD 50 a CONSUMIDOR FINAL con el
+  código `69 ERROR EN LA IDENTIFICACION DEL RECEPTOR`. Se agregó validación
+  previa en `emitirFacturaElectronica` (antes de reservar secuencial) y un
+  aviso en el formulario de Nueva factura: consumidor final solo hasta USD
+  50.00; para montos mayores se debe seleccionar un cliente con RUC/cédula o
+  dividir el comprobante.
