@@ -221,16 +221,14 @@ export function AppShell({
               <Landmark className="size-4" />
             </span>
           ) : (
-            <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
-              <Image
-                src="/short-logo-2.png"
-                width={1395}
-                height={310}
-                alt="EasyContab"
-                className="h-9 w-auto"
-                priority
-              />
-            </span>
+            <Image
+              src="/short-logo-2.png"
+              width={1395}
+              height={310}
+              alt="EasyContab"
+              className="h-9 w-auto dark:brightness-0 dark:invert"
+              priority
+            />
           )}
         </Link>
         <button

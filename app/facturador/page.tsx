@@ -86,16 +86,14 @@ export default async function FacturadorLandingPage() {
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4">
           <Link href="/facturador" className="flex items-center gap-2.5">
-            <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
-              <Image
-                src="/short-logo-2.png"
-                width={1395}
-                height={310}
-                alt="EasyContab"
-                className="h-7 w-auto sm:h-9"
-                priority
-              />
-            </span>
+            <Image
+              src="/short-logo-2.png"
+              width={1395}
+              height={310}
+              alt="EasyContab"
+              className="h-7 w-auto sm:h-9 dark:brightness-0 dark:invert"
+              priority
+            />
             <span className="hidden flex-col leading-none border-l border-border/70 pl-2.5 sm:flex">
               <span className="text-[11px] font-semibold tracking-wide">
                 Facturador Electrónico

@@ -58,16 +58,14 @@ export default async function LoginPage() {
           className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,#005ace99,transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,#02a7b866,transparent_62%)]"
         />
         <div className="relative flex flex-col items-start gap-3">
-          <div className="rounded-2xl bg-white/95 p-3 shadow-xl backdrop-blur">
-            <Image
-              src="/short-logo-2.png"
-              width={1395}
-              height={310}
-              alt="EasyContab"
-              className="h-10 w-auto"
-              priority
-            />
-          </div>
+          <Image
+            src="/short-logo-2.png"
+            width={1395}
+            height={310}
+            alt="EasyContab"
+            className="h-10 w-auto brightness-0 invert drop-shadow-sm"
+            priority
+          />
           <p className="text-[11px] text-white/65 uppercase tracking-wider">
             Facturación electrónica y contabilidad · Ecuador
           </p>
@@ -109,16 +107,14 @@ export default async function LoginPage() {
       <div className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-9">
           <div className="mb-7">
-            <div className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-sm">
-              <Image
-                src="/logo-easycontab-slogan.png"
-                width={760}
-                height={465}
-                alt="EasyContab — Tu contabilidad, más fácil y en orden"
-                className="h-auto w-52"
-                priority
-              />
-            </div>
+            <Image
+              src="/logo-easycontab-slogan.png"
+              width={760}
+              height={465}
+              alt="EasyContab — Tu contabilidad, más fácil y en orden"
+              className="h-auto w-52 mix-blend-multiply dark:mix-blend-normal"
+              priority
+            />
           </div>
 
           <h2 className="text-2xl font-semibold tracking-tight">
