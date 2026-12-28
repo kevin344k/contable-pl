@@ -35,7 +35,7 @@ export function ConsoleBanner() {
       "color:#005ace;font-size:16px;font-weight:800;font-family:Montserrat,system-ui,sans-serif;",
     );
     console.log(
-      "%cBienvenido a EasyContab.\n\nWeb: https://labsproductivity.com\nContacto: contacto@labsproductivity.com\n© Labs Productivity",
+      "%cBienvenido a EasyContab.\n\nDesarrollado por: Labs Productivity · https://labsproductivity.com\nContacto: contacto@labsproductivity.com\n© Labs Productivity",
       "color:#0b2350;font-size:12px;line-height:1.6;font-family:monospace;",
     );
   }, []);
