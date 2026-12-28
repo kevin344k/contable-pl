@@ -42,9 +42,9 @@ export default async function EmpresasPage({
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
           <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
             <Image
-              src="/short-logo.jpeg"
+              src="/short-logo.png"
               width={640}
-              height={137}
+              height={125}
               alt="EasyContab"
               className="h-8 w-auto"
               priority

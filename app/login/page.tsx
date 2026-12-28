@@ -60,9 +60,9 @@ export default async function LoginPage() {
         <div className="relative flex flex-col items-start gap-3">
           <div className="rounded-2xl bg-white/95 p-3 shadow-xl backdrop-blur">
             <Image
-              src="/short-logo.jpeg"
+              src="/short-logo.png"
               width={640}
-              height={137}
+              height={125}
               alt="EasyContab"
               className="h-10 w-auto"
               priority

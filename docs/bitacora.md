@@ -1700,3 +1700,8 @@ avance.
   submenús y línea lateral); ahora son filas planas con fondo sutil solo en
   hover/activo. También se corrigió el `border-color` global para que las
   utilidades de borde de Tailwind puedan sobrescribirlo correctamente.
+
+- **Logo `short-logo.jpeg` → `short-logo.png`:** el archivo entregado era JPEG
+  con fondo blanco; se convirtió a PNG con transparencia real (640×125, fondo
+  removido con suavizado) y se actualizaron todas las referencias del navbar,
+  sidebar, login, registro y `/empresas` a `/short-logo.png`.
