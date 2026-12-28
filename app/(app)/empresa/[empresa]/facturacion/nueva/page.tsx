@@ -89,7 +89,7 @@ export default async function NuevaFacturaElectronicaPage({
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             <ShieldCheck className="size-3.5" />
-            Ir a Firma electrónica
+            Ir a Firma y acceso SRI
           </Link>
         </div>
       )}

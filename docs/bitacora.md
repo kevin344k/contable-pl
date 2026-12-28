@@ -1725,3 +1725,12 @@ avance.
   los botones **Ver mis empresas** (`/empresas`) y **Cerrar sesión**.
 - Verificado con Playwright: navbar muestra solo `ANDINA DEMO`, el modal abre
   con los datos y acciones, y 0 errores de consola.
+
+### Sidebar: renombrar Firma electrónica y reubicar Administración
+
+- El menú **Firma electrónica** pasa a llamarse **Firma y acceso SRI**
+  (certificado `.p12`, credenciales SRI en Línea y carga XML/CSV); se
+  actualizaron título de página, enlaces y mensajes que apuntaban allí.
+- **Administración** se movió al final del menú y **Firma y acceso SRI** quedó
+  penúltima, justo antes de **Soporte**; **Facturador Electrónico** sigue en la
+  sección extra separada al final.

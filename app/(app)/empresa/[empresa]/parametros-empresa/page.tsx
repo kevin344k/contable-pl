@@ -182,7 +182,9 @@ export default async function ParametrosEmpresaPage({
                 >
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
                   <span className="min-w-0">
-                    <span className="block font-medium">Firma electrónica</span>
+                    <span className="block font-medium">
+                      Firma y acceso SRI
+                    </span>
                     <span className="block text-xs text-muted-foreground">
                       {certificado
                         ? `Certificado cargado (${certificado.nombreArchivo})${

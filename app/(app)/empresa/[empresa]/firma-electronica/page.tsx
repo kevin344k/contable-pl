@@ -16,7 +16,7 @@ import {
   type CredencialSriVista,
 } from "@/components/credenciales-sri";
 
-export const metadata: Metadata = { title: "Firma electrónica" };
+export const metadata: Metadata = { title: "Firma y acceso SRI" };
 
 export default async function FirmaElectronicaPage({
   params,
@@ -92,7 +92,7 @@ export default async function FirmaElectronicaPage({
   return (
     <div>
       <PageHeader
-        titulo="Firma electrónica"
+        titulo="Firma y acceso SRI"
         descripcion="Certificado .p12, credenciales de SRI en Línea y carga de comprobantes XML/CSV del SRI."
       >
         <Link

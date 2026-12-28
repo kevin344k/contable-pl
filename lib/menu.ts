@@ -59,29 +59,6 @@ export const MENU: MenuGroup[] = [
     descripcion: "Resumen del mes, KPIs y vencimientos.",
   },
   {
-    label: "Administración",
-    icon: Settings,
-    soloContador: true,
-    items: [
-      {
-        label: "Parámetros",
-        slug: "parametros-empresa",
-        descripcion: "Datos de la empresa, régimen, logo y cuentas por defecto.",
-      },
-      {
-        label: "Empresas",
-        slug: "empresas",
-        href: "/empresas",
-        descripcion: "Empresas que administras y selector de empresa activa.",
-      },
-      {
-        label: "Usuarios",
-        slug: "usuarios",
-        descripcion: "Usuarios con acceso a la empresa y sus roles.",
-      },
-    ],
-  },
-  {
     label: "Ventas",
     icon: ShoppingCart,
     items: [
@@ -152,14 +129,6 @@ export const MENU: MenuGroup[] = [
       "Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI y flujo Recibido → Procesado → Contabilizado.",
   },
   {
-    label: "Firma electrónica",
-    icon: ShieldCheck,
-    slug: "firma-electronica",
-    soloContador: true,
-    descripcion:
-      "Certificado .p12 de la empresa y carga de comprobantes XML/CSV del SRI.",
-  },
-  {
     label: "Declaraciones SRI",
     icon: Landmark,
     slug: "declaraciones-sri",
@@ -206,6 +175,37 @@ export const MENU: MenuGroup[] = [
       { label: "Retención ventas", slug: "informes/retenciones-ventas", descripcion: "Retenciones aplicadas en ventas." },
       { label: "Retención compras", slug: "informes/retenciones-compras", descripcion: "Retenciones aplicadas en compras." },
     ],
+  },
+  {
+    label: "Administración",
+    icon: Settings,
+    soloContador: true,
+    items: [
+      {
+        label: "Parámetros",
+        slug: "parametros-empresa",
+        descripcion: "Datos de la empresa, régimen, logo y cuentas por defecto.",
+      },
+      {
+        label: "Empresas",
+        slug: "empresas",
+        href: "/empresas",
+        descripcion: "Empresas que administras y selector de empresa activa.",
+      },
+      {
+        label: "Usuarios",
+        slug: "usuarios",
+        descripcion: "Usuarios con acceso a la empresa y sus roles.",
+      },
+    ],
+  },
+  {
+    label: "Firma y acceso SRI",
+    icon: ShieldCheck,
+    slug: "firma-electronica",
+    soloContador: true,
+    descripcion:
+      "Certificado .p12, credenciales de SRI en Línea y carga de comprobantes XML/CSV.",
   },
   {
     label: "Soporte",

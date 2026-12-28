@@ -125,7 +125,7 @@ export function SincronizarSriButton({
                         className="font-medium text-primary underline-offset-2 hover:underline"
                         onClick={cerrar}
                       >
-                        Firma electrónica → Credenciales de SRI en Línea
+                        Firma y acceso SRI → Credenciales de SRI en Línea
                       </Link>
                       .
                     </span>

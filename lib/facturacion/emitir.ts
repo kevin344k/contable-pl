@@ -117,7 +117,7 @@ export async function emitirFacturaElectronica(
   if (!empresa) throw new ErrorFacturacion("La empresa no existe.");
   if (!empresa.certificado) {
     throw new ErrorFacturacion(
-      "Primero sube el certificado de firma electrónica (.p12) en Firma electrónica.",
+      "Primero sube el certificado de firma electrónica (.p12) en Firma y acceso SRI.",
     );
   }
   if (
@@ -153,7 +153,7 @@ export async function emitirFacturaElectronica(
     p12Clave = descifrarSecreto(empresa.certificado.claveCifrada);
   } catch {
     throw new ErrorFacturacion(
-      "No se pudo leer el certificado guardado. Vuelve a subirlo en Firma electrónica.",
+      "No se pudo leer el certificado guardado. Vuelve a subirlo en Firma y acceso SRI.",
     );
   }
 
