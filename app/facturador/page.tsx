@@ -82,8 +82,8 @@ export default async function FacturadorLandingPage() {
   const primera = usuario?.membresias[0];
 
   return (
-    <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
+    <div className="relative min-h-svh overflow-x-hidden">
+      <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4">
           <Link href="/facturador" className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
@@ -188,8 +188,8 @@ export default async function FacturadorLandingPage() {
               </p>
             </div>
 
-            <Card className="relative overflow-hidden shadow-lg">
-              <div className="border-b border-border bg-muted/40 px-5 py-4">
+            <Card className="glass-strong relative overflow-hidden">
+              <div className="border-b border-border/60 bg-primary/5 px-5 py-4">
                 <p className="text-[11px] font-medium text-muted-foreground">
                   Nueva factura electrónica
                 </p>
@@ -247,7 +247,7 @@ export default async function FacturadorLandingPage() {
               return (
                 <Card key={b.titulo} className="h-full">
                   <CardContent className="p-5">
-                    <span className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+                    <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10">
                       <Icono className="size-4" />
                     </span>
                     <h3 className="mt-3 text-sm font-semibold">{b.titulo}</h3>
@@ -261,7 +261,7 @@ export default async function FacturadorLandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-border bg-muted/25">
+        <section className="border-y border-border/60 bg-card/25 backdrop-blur-md">
           <div className="mx-auto max-w-6xl px-4 py-14">
             <div className="max-w-2xl">
               <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -278,8 +278,8 @@ export default async function FacturadorLandingPage() {
                   key={plan.nombre}
                   className={
                     plan.destacado
-                      ? "border-primary/50 shadow-md"
-                      : "shadow-none"
+                      ? "glass-strong outline outline-1 -outline-offset-1 outline-secondary/50"
+                      : ""
                   }
                 >
                   <CardContent className="flex h-full flex-col p-6">
@@ -335,7 +335,7 @@ export default async function FacturadorLandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-8 text-xs text-muted-foreground">
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-border/60 px-4 py-8 text-xs text-muted-foreground">
         <p>EasyContab · Facturador Electrónico · Ecuador</p>
         <Link href="/login" className="hover:text-foreground">
           Acceso a contabilidad y facturación

@@ -107,7 +107,7 @@ function ModalNuevaEmpresa({
         onClick={onCerrar}
         className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
       />
-      <div className="relative my-4 w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+      <div className="glass-strong relative my-4 w-full max-w-md overflow-hidden rounded-3xl">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div>
             <h2 id={tituloId} className="text-base font-semibold tracking-tight">

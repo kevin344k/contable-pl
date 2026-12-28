@@ -4,10 +4,7 @@ import { cn } from "@/lib/format";
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "rounded-xl border border-border bg-card text-card-foreground shadow-xs",
-        className,
-      )}
+      className={cn("glass rounded-2xl text-card-foreground", className)}
       {...props}
     />
   );

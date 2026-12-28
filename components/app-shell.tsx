@@ -261,7 +261,7 @@ export function AppShell({
           <Link
             href="/empresas"
             onClick={cerrarMenus}
-            className="group flex items-center gap-2.5 rounded-lg border border-sidebar-border bg-card px-2.5 py-2 shadow-xs transition-colors hover:bg-sidebar-accent"
+            className="group flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-card/60 px-2.5 py-2 shadow-xs backdrop-blur-sm transition-colors hover:bg-sidebar-accent"
             title="Cambiar de empresa"
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-secondary-foreground">
@@ -301,10 +301,10 @@ export function AppShell({
                     onClick={cerrarMenus}
                     title={colapsado ? grupo.label : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-medium transition-colors",
                       activo
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent/60",
+                        ? "border-secondary/25 bg-sidebar-accent text-sidebar-accent-foreground shadow-xs"
+                        : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent/60",
                       colapsado && "justify-center px-0",
                     )}
                   >
@@ -329,8 +329,10 @@ export function AppShell({
                   }
                   title={colapsado ? grupo.label : undefined}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-                    "text-sidebar-foreground hover:bg-sidebar-accent/60",
+                    "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
+                    grupoActivo === grupo.label
+                      ? "bg-sidebar-accent/70 text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent/60",
                     colapsado && "justify-center px-0",
                   )}
                 >
@@ -359,10 +361,10 @@ export function AppShell({
                             href={rutaEmpresa(empresa.id, item)}
                             onClick={cerrarMenus}
                             className={cn(
-                              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors",
+                              "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
                               activo
-                                ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                                : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                                ? "border border-secondary/25 bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-xs"
+                                : "border border-transparent text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
                             )}
                           >
                             <span className="truncate">{item.label}</span>
@@ -411,11 +413,11 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-svh bg-background">
+    <div className="flex min-h-svh">
       {/* Sidebar escritorio */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex",
+          "sidebar-glass sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border text-sidebar-foreground transition-[width] duration-200 md:flex",
           colapsado ? "w-[68px]" : "w-64",
         )}
       >
@@ -431,14 +433,14 @@ export function AppShell({
             className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
             onClick={() => setMovilAbierto(false)}
           />
-          <aside className="animate-fade-in-up absolute inset-y-0 left-0 flex w-72 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl">
+          <aside className="sidebar-glass animate-fade-in-up absolute inset-y-0 left-0 flex w-72 flex-col border-r border-sidebar-border text-sidebar-foreground shadow-2xl">
             {sidebar}
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur md:px-5">
+        <header className="glass-subtle sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/70 px-3 md:px-5">
           <button
             type="button"
             onClick={() => setMovilAbierto(true)}
@@ -507,7 +509,7 @@ export function AppShell({
                 </kbd>
               </div>
               {busquedaAbierta && busqueda.trim() !== "" && (
-                <div className="animate-fade-in-up absolute right-0 z-50 mt-1.5 w-72 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+                <div className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-72 rounded-xl p-1 text-popover-foreground">
                   {resultados.length === 0 ? (
                     <p className="px-3 py-4 text-center text-xs text-muted-foreground">
                       Sin resultados para “{busqueda}”
@@ -559,7 +561,7 @@ export function AppShell({
                 <ChevronDown className="size-3.5 text-muted-foreground" />
               </button>
               {menuUsuario && (
-                <div className="animate-fade-in-up absolute right-0 z-50 mt-1.5 w-60 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
+                <div className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-60 rounded-xl p-1.5 text-popover-foreground">
                   <div className="border-b border-border px-2.5 pt-1 pb-2.5">
                     <p className="text-sm font-medium">{usuario.nombres}</p>
                     <p className="truncate text-xs text-muted-foreground">

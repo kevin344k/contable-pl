@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.6rem;
+  --radius: 0.8rem;
 
   --background: oklch(0.985 0.003 85);
   --foreground: oklch(0.235 0.024 260);
@@ -133,10 +133,82 @@ body {
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(
+      60rem 38rem at 8% -10%,
+      color-mix(in oklch, var(--primary) 9%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      48rem 32rem at 100% 0%,
+      color-mix(in oklch, var(--secondary) 11%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      60rem 40rem at 50% 112%,
+      color-mix(in oklch, var(--primary) 6%, transparent),
+      transparent 68%
+    );
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Superficies translúcidas con efecto glass, consistentes en claro/oscuro */
+.glass {
+  background: color-mix(in oklch, var(--card) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--card) 55%, var(--border));
+  box-shadow:
+    0 1px 0 0 color-mix(in oklch, white 55%, transparent) inset,
+    0 18px 50px -30px color-mix(in oklch, var(--primary) 36%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.dark .glass {
+  background: color-mix(in oklch, var(--card) 60%, transparent);
+  border-color: color-mix(in oklch, var(--border) 72%, white 8%);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.06) inset,
+    0 18px 50px -30px oklch(0 0 0 / 0.55);
+}
+
+.glass-strong {
+  background: color-mix(in oklch, var(--card) 86%, transparent);
+  border: 1px solid color-mix(in oklch, var(--card) 60%, var(--border));
+  box-shadow:
+    0 1px 0 0 color-mix(in oklch, white 60%, transparent) inset,
+    0 24px 60px -32px color-mix(in oklch, var(--primary) 42%, transparent);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+.dark .glass-strong {
+  background: color-mix(in oklch, var(--card) 78%, transparent);
+  border-color: color-mix(in oklch, var(--border) 78%, white 8%);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.07) inset,
+    0 24px 60px -32px oklch(0 0 0 / 0.65);
+}
+
+.glass-subtle {
+  background: color-mix(in oklch, var(--card) 55%, transparent);
+  border: 1px solid color-mix(in oklch, var(--card) 40%, var(--border));
+  backdrop-filter: blur(16px) saturate(130%);
+}
+
+.dark .glass-subtle {
+  background: color-mix(in oklch, var(--card) 45%, transparent);
+  border-color: color-mix(in oklch, var(--border) 65%, white 6%);
+}
+
+.sidebar-glass {
+  background: color-mix(in oklch, var(--sidebar) 76%, transparent);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.dark .sidebar-glass {
+  background: color-mix(in oklch, var(--sidebar) 74%, transparent);
 }
 
 h1,

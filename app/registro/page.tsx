@@ -31,7 +31,7 @@ export default async function RegistroPage({
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted/30 px-4 py-10">
+    <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="mb-6 flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
@@ -49,7 +49,7 @@ export default async function RegistroPage({
           </div>
         </div>
 
-        <Card className="shadow-sm">
+        <Card className="glass-strong rounded-3xl">
           <CardHeader>
             <CardTitle className="text-xl">Crea tu cuenta</CardTitle>
             <CardDescription>

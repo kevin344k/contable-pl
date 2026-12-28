@@ -1646,3 +1646,14 @@ avance.
   Playwright de `/facturador`, `/login` y `/empresa/5/facturacion` (fonts
   Source Sans 3 / Source Serif 4 aplicadas, colores cargados, 0 errores de
   consola). Cambios locales sin desplegar aún al VPS.
+
+### Ajuste visual: efecto glass moderno
+
+- Se agregó un sistema de superficies translúcidas (`glass`, `glass-strong`,
+  `glass-subtle`, `sidebar-glass`) en `app/globals.css`: fondo marfil con
+  halos suaves azul marino/naranja, `backdrop-filter` blur + saturación,
+  bordes translúcidos y sombras profundas. Las tarjetas (`Card`), inputs,
+  selects, textareas, botones outline, sidebar, header del AppShell, landing,
+  login y registro usan el nuevo estilo; se mantiene la tipografía formal y la
+  paleta azul marino + naranja secundario. Verificado en local con Playwright
+  (`backdrop-filter: blur(22px) saturate(1.45)` aplicado) y 0 errores de consola.

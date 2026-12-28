@@ -33,7 +33,7 @@ export function ConfiguracionFacturacion({
   >(guardarConfiguracionFacturacionAction.bind(null, empresaId), {});
 
   return (
-    <details className="mb-4 rounded-xl border border-border bg-card text-card-foreground shadow-xs">
+    <details className="glass mb-4 rounded-2xl text-card-foreground">
       <summary className="flex cursor-pointer select-none list-none items-center gap-2.5 px-4 py-3 text-sm font-medium hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
         <Settings2 className="size-4 text-primary" />
         <span className="flex-1">

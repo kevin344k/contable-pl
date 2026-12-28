@@ -52,7 +52,7 @@ export default async function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       {/* Panel de marca */}
-      <div className="relative hidden overflow-hidden bg-[oklch(0.22_0.04_260)] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <div className="relative hidden overflow-hidden border-r border-white/10 bg-[oklch(0.22_0.04_260)] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,oklch(0.42_0.075_255/0.6),transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,oklch(0.64_0.155_52/0.38),transparent_62%)]"
@@ -105,7 +105,7 @@ export default async function LoginPage() {
 
       {/* Formulario */}
       <div className="flex items-center justify-center px-5 py-10 sm:px-10">
-        <div className="w-full max-w-sm">
+        <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-9">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
               <Landmark className="size-5" />

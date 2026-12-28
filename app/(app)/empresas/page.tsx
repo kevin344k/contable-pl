@@ -37,8 +37,8 @@ export default async function EmpresasPage({
   const sinEmpresas = usuario.membresias.length === 0;
 
   return (
-    <div className="min-h-svh bg-background">
-      <header className="border-b border-border bg-card/60">
+    <div className="min-h-svh">
+      <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Landmark className="size-4" />
