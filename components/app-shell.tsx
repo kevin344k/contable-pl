@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { MENU, menuPlano, rutaEmpresa, type MenuItem } from "@/lib/menu";
 import { logoutAction } from "@/app/actions/auth";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 
 type EmpresaResumen = {
@@ -119,11 +118,12 @@ export function AppShell({
   const [movilAbierto, setMovilAbierto] = React.useState(false);
   const [colapsado, setColapsado] = React.useState(false);
   const [menuUsuario, setMenuUsuario] = React.useState(false);
-  const [empresaModalAbierto, setEmpresaModalAbierto] = React.useState(false);
+  const [empresaMenuAbierto, setEmpresaMenuAbierto] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
   const [busquedaAbierta, setBusquedaAbierta] = React.useState(false);
   const inputBusqueda = React.useRef<HTMLInputElement>(null);
   const refUsuario = React.useRef<HTMLDivElement>(null);
+  const refEmpresa = React.useRef<HTMLDivElement>(null);
 
   const tema = React.useSyncExternalStore(
     (cb) => {
@@ -138,7 +138,7 @@ export function AppShell({
     setMovilAbierto(false);
     setBusquedaAbierta(false);
     setMenuUsuario(false);
-    setEmpresaModalAbierto(false);
+    setEmpresaMenuAbierto(false);
   }
 
   React.useEffect(() => {
@@ -152,7 +152,7 @@ export function AppShell({
         setBusquedaAbierta(false);
         setMenuUsuario(false);
         setMovilAbierto(false);
-        setEmpresaModalAbierto(false);
+        setEmpresaMenuAbierto(false);
       }
     }
     window.addEventListener("keydown", onKey);
@@ -163,6 +163,9 @@ export function AppShell({
     function onClick(e: MouseEvent) {
       if (refUsuario.current && !refUsuario.current.contains(e.target as Node)) {
         setMenuUsuario(false);
+      }
+      if (refEmpresa.current && !refEmpresa.current.contains(e.target as Node)) {
+        setEmpresaMenuAbierto(false);
       }
     }
     document.addEventListener("mousedown", onClick);
@@ -421,26 +424,6 @@ export function AppShell({
             <MenuIcon className="size-5" />
           </button>
 
-          {/* Empresa activa */}
-          <button
-            type="button"
-            onClick={() => {
-              setEmpresaModalAbierto(true);
-              setBusquedaAbierta(false);
-              setMenuUsuario(false);
-            }}
-            className="glass-subtle flex h-9 min-w-0 max-w-[120px] shrink items-center gap-2 rounded-lg px-2 text-left text-[13px] font-medium shadow-xs transition-colors hover:bg-accent sm:max-w-[220px] sm:px-2.5"
-            title="Ver información de la empresa"
-          >
-            <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-              <Building2 className="size-3.5" />
-            </span>
-            <span className="min-w-0 flex-1 truncate">
-              {empresa.nombreComercial || empresa.razonSocial}
-            </span>
-            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-          </button>
-
           {/* Breadcrumb */}
           <nav
             aria-label="Ruta"
@@ -472,6 +455,46 @@ export function AppShell({
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5">
+            {/* Empresa activa */}
+            <div className="relative" ref={refEmpresa}>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmpresaMenuAbierto((v) => !v);
+                  setBusquedaAbierta(false);
+                  setMenuUsuario(false);
+                }}
+                aria-haspopup="menu"
+                aria-expanded={empresaMenuAbierto}
+                className="glass-subtle flex h-9 min-w-[140px] max-w-[200px] shrink items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium shadow-xs transition-colors hover:bg-accent sm:max-w-[300px] sm:min-w-[200px] sm:px-4"
+                title={empresa.nombreComercial || empresa.razonSocial}
+              >
+                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                  <Building2 className="size-3.5" />
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  {empresa.nombreComercial || empresa.razonSocial}
+                </span>
+                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+              </button>
+              {empresaMenuAbierto && (
+                <div
+                  role="menu"
+                  className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-56 rounded-xl p-1.5 text-popover-foreground"
+                >
+                  <Link
+                    href="/empresas"
+                    role="menuitem"
+                    onClick={() => setEmpresaMenuAbierto(false)}
+                    className="flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm hover:bg-accent"
+                  >
+                    <LogOut className="size-4 text-destructive" />
+                    Cerrar sesión
+                  </Link>
+                </div>
+              )}
+            </div>
+
             {/* Buscador global */}
             <div className="relative">
               <div
@@ -584,114 +607,6 @@ export function AppShell({
         </main>
       </div>
 
-      {empresaModalAbierto && (
-        <div
-          className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="empresa-modal-title"
-        >
-          <button
-            type="button"
-            aria-label="Cerrar"
-            onClick={() => setEmpresaModalAbierto(false)}
-            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
-          />
-          <div className="glass-strong relative my-4 w-full max-w-md overflow-hidden rounded-3xl shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <Building2 className="size-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
-                    Empresa activa
-                  </p>
-                  <h2
-                    id="empresa-modal-title"
-                    className="truncate text-base font-semibold tracking-tight"
-                  >
-                    {empresa.nombreComercial || empresa.razonSocial}
-                  </h2>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEmpresaModalAbierto(false)}
-                aria-label="Cerrar"
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <div className="px-5 py-4">
-              <dl className="grid gap-x-4 gap-y-3 text-xs sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <dt className="text-muted-foreground">Razón social</dt>
-                  <dd className="mt-0.5 font-medium">
-                    {empresa.razonSocial}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">RUC</dt>
-                  <dd className="mt-0.5 font-mono font-medium">
-                    {empresa.identificacion}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Plan</dt>
-                  <dd className="mt-0.5 font-medium">
-                    {esContabilidad
-                      ? "Contabilidad"
-                      : "Facturador Electrónico"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Tu rol</dt>
-                  <dd className="mt-0.5 font-medium">
-                    {esContador ? "Contador" : "Cliente · solo lectura"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Usuario</dt>
-                  <dd className="mt-0.5 truncate font-medium">
-                    {usuario.nombres}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="flex flex-col gap-2 border-t border-border/70 bg-card/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <Link
-                href="/empresas"
-                onClick={() => setEmpresaModalAbierto(false)}
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "sm",
-                  className: "w-full sm:w-auto",
-                })}
-              >
-                <Building2 />
-                Ver mis empresas
-              </Link>
-              <form action={logoutAction} className="w-full sm:w-auto">
-                <button
-                  type="submit"
-                  className={buttonVariants({
-                    variant: "destructive",
-                    size: "sm",
-                    className: "w-full sm:w-auto",
-                  })}
-                >
-                  <LogOut />
-                  Cerrar sesión
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
