@@ -114,6 +114,8 @@ export function AppShell({
   );
 
   // Overrides manuales del acordeón; por defecto solo el grupo activo está abierto.
+  const primerExtra = gruposVisibles.findIndex((g) => Boolean(g.extra));
+
   const [abiertos, setAbiertos] = React.useState<Record<string, boolean>>({});
   const [movilAbierto, setMovilAbierto] = React.useState(false);
   const [colapsado, setColapsado] = React.useState(false);
@@ -282,8 +284,24 @@ export function AppShell({
 
       <nav className="flex-1 overflow-y-auto px-3 py-3">
         <ul className="flex flex-col gap-0.5">
-          {gruposVisibles.map((grupo) => {
+          {gruposVisibles.map((grupo, index) => {
             const Icono = grupo.icon;
+            const separadorExtra =
+              index === primerExtra && primerExtra > 0 ? (
+                <li
+                  key={`separador-${grupo.label}`}
+                  className={cn(
+                    "mt-3 border-t border-sidebar-border pt-2",
+                    colapsado && "mx-1",
+                  )}
+                >
+                  {!colapsado && (
+                    <p className="px-2.5 pb-1 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      Funcionalidades extra
+                    </p>
+                  )}
+                </li>
+              ) : null;
 
             // Entrada directa (sin submenú)
             if (!grupo.items) {
@@ -294,30 +312,37 @@ export function AppShell({
               };
               const activo = esActivo(item);
               return (
-                <li key={grupo.label}>
-                  <Link
-                    href={rutaEmpresa(empresa.id, item)}
-                    onClick={cerrarMenus}
-                    title={colapsado ? grupo.label : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-                      activo
-                        ? "bg-primary/10 text-primary"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent/60",
-                      colapsado && "justify-center px-0",
-                    )}
-                  >
-                    <Icono className="size-4 shrink-0" />
-                    {!colapsado && <span className="truncate">{grupo.label}</span>}
-                  </Link>
-                </li>
+                <React.Fragment key={grupo.label}>
+                  {separadorExtra}
+                  <li>
+                    <Link
+                      href={rutaEmpresa(empresa.id, item)}
+                      onClick={cerrarMenus}
+                      title={colapsado ? grupo.label : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                        activo
+                          ? "bg-primary/10 text-primary"
+                          : "text-sidebar-foreground hover:bg-sidebar-accent/60",
+                        colapsado && "justify-center px-0",
+                      )}
+                    >
+                      <Icono className="size-4 shrink-0" />
+                      {!colapsado && (
+                        <span className="truncate">{grupo.label}</span>
+                      )}
+                    </Link>
+                  </li>
+                </React.Fragment>
               );
             }
 
             const abierto = abiertos[grupo.label] ?? grupoActivo === grupo.label;
 
             return (
-              <li key={grupo.label}>
+              <React.Fragment key={grupo.label}>
+                {separadorExtra}
+                <li>
                 <button
                   type="button"
                   onClick={() =>
@@ -373,7 +398,8 @@ export function AppShell({
                     })}
                   </ul>
                 )}
-              </li>
+                </li>
+              </React.Fragment>
             );
           })}
         </ul>

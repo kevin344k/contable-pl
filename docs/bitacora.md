@@ -1709,3 +1709,10 @@ avance.
 - Se actualizaron todas las referencias al logo final recortado por el usuario:
   **`/short-logo-2.png`** (PNG transparente 1395×310) en sidebar, landing,
   login, registro y `/empresas`.
+
+### Sidebar: Facturador Electrónico como funcionalidad extra
+
+- Se movió **Facturador Electrónico** del inicio del menú a una sección
+  separada al final del sidebar, debajo de una línea divisoria con la etiqueta
+  **«Funcionalidades extra»**, sin duplicar el acceso. Verificado con
+  Playwright: aparece una sola vez y es el último ítem del menú.

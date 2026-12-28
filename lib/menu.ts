@@ -43,6 +43,7 @@ export type MenuGroup = {
   descripcion?: string;
   soloContador?: boolean;
   soloContabilidad?: boolean;
+  extra?: boolean;
   items?: MenuItem[];
 };
 
@@ -56,13 +57,6 @@ export const MENU: MenuGroup[] = [
     icon: LayoutDashboard,
     slug: "dashboard",
     descripcion: "Resumen del mes, KPIs y vencimientos.",
-  },
-  {
-    label: "Facturador Electrónico",
-    icon: Receipt,
-    slug: "facturacion",
-    descripcion:
-      "Facturador Electrónico by EasyContab: emisión de facturas SRI, RIDE y estado de autorización.",
   },
   {
     label: "Administración",
@@ -218,6 +212,14 @@ export const MENU: MenuGroup[] = [
     icon: LifeBuoy,
     slug: "soporte",
     descripcion: "Centro de ayuda, tutoriales y contacto con soporte.",
+  },
+  {
+    label: "Facturador Electrónico",
+    icon: Receipt,
+    slug: "facturacion",
+    extra: true,
+    descripcion:
+      "Facturador Electrónico by EasyContab: emisión de facturas SRI, RIDE y estado de autorización.",
   },
 ];
 
