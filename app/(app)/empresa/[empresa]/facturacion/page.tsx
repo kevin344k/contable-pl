@@ -138,12 +138,6 @@ export default async function FacturacionPage({
         titulo="Facturador Electrónico"
         descripcion="Facturador Electrónico by EasyContab · Emite facturas al SRI, da seguimiento a su autorización y descarga el RIDE y el XML."
       >
-        <Badge variant="secondary">by EasyContab</Badge>
-        <Badge variant={emp.plan === "FACTURADOR" ? "outline" : "outline"}>
-          {emp.plan === "FACTURADOR"
-            ? "Plan Facturador Electrónico"
-            : "Plan Contabilidad"}
-        </Badge>
         {esContador && (
           <Link
             href={`/empresa/${emp.id}/facturacion/nueva`}
