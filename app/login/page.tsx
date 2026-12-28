@@ -39,14 +39,7 @@ const BENEFICIOS = [
 export default async function LoginPage() {
   const usuario = await getUsuarioActual();
   if (usuario) {
-    const primera = usuario.membresias[0];
-    redirect(
-      primera
-        ? primera.empresa.plan === "FACTURADOR"
-          ? `/empresa/${primera.empresa.id}/facturacion`
-          : `/empresa/${primera.empresa.id}/dashboard`
-        : "/empresas",
-    );
+    redirect("/empresas");
   }
 
   return (

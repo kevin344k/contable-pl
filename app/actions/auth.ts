@@ -118,18 +118,7 @@ export async function registroAction(
 }
 
 async function irAlInicio(usuarioId: number): Promise<never> {
-  const membresia = await prisma.membresia.findFirst({
-    where: { usuarioId, activo: true },
-    orderBy: { empresaId: "asc" },
-    select: { empresaId: true, empresa: { select: { plan: true } } },
-  });
-  if (membresia) {
-    redirect(
-      membresia.empresa.plan === "FACTURADOR"
-        ? `/empresa/${membresia.empresaId}/facturacion`
-        : `/empresa/${membresia.empresaId}/dashboard`,
-    );
-  }
+  void usuarioId;
   redirect("/empresas");
 }
 

@@ -1742,3 +1742,10 @@ avance.
   queda centrado (32×32) y clicable; al expandir vuelve el logo y el botón de
   contraer a la derecha. Verificado con Playwright: 68 px ↔ 256 px y sin
   errores de consola.
+
+### Login siempre lleva a las cards de empresas
+
+- `loginAction`, `demoAction`, el redirect de usuarios ya logueados en
+  `/login` y la raíz `/` ahora redirigen a **`/empresas`** en lugar de abrir
+  directamente el dashboard o facturación de la primera empresa. Verificado con
+  Playwright en modo demo (2 cards visibles, `/` también lleva a `/empresas`).
