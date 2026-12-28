@@ -223,9 +223,9 @@ export function AppShell({
           ) : (
             <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
               <Image
-                src="/short-logo.png"
-                width={640}
-                height={125}
+                src="/short-logo-2.png"
+                width={1395}
+                height={310}
                 alt="EasyContab"
                 className="h-9 w-auto"
                 priority

@@ -1705,3 +1705,7 @@ avance.
   con fondo blanco; se convirtió a PNG con transparencia real (640×125, fondo
   removido con suavizado) y se actualizaron todas las referencias del navbar,
   sidebar, login, registro y `/empresas` a `/short-logo.png`.
+
+- Se actualizaron todas las referencias al logo final recortado por el usuario:
+  **`/short-logo-2.png`** (PNG transparente 1395×310) en sidebar, landing,
+  login, registro y `/empresas`.

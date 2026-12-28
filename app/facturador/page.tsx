@@ -88,9 +88,9 @@ export default async function FacturadorLandingPage() {
           <Link href="/facturador" className="flex items-center gap-2.5">
             <span className="rounded-xl bg-white/95 px-2 py-1 shadow-sm">
               <Image
-                src="/short-logo.png"
-                width={640}
-                height={125}
+                src="/short-logo-2.png"
+                width={1395}
+                height={310}
                 alt="EasyContab"
                 className="h-7 w-auto sm:h-9"
                 priority
