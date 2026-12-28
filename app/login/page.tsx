@@ -106,7 +106,7 @@ export default async function LoginPage() {
       {/* Formulario */}
       <div className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-9">
-          <div className="mb-7">
+          <div className="mb-7 flex justify-center">
             <Image
               src="/logo-easycontab-slogan.png"
               width={760}
