@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Landmark,
   ArrowRight,
   Building2,
   LogOut,
@@ -40,11 +40,15 @@ export default async function EmpresasPage({
     <div className="min-h-svh">
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-2.5 px-4">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Landmark className="size-4" />
-          </span>
-          <span className="font-serif text-base font-semibold tracking-tight">
-            EasyContab
+          <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+            <Image
+              src="/logo-easycontab.png"
+              width={640}
+              height={355}
+              alt="EasyContab"
+              className="h-8 w-auto"
+              priority
+            />
           </span>
           <span className="ml-auto text-xs text-muted-foreground">
             {usuario.nombres}

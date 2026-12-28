@@ -1666,3 +1666,18 @@ avance.
   aviso en el formulario de Nueva factura: consumidor final solo hasta USD
   50.00; para montos mayores se debe seleccionar un cliente con RUC/cédula o
   dividir el comprobante.
+
+### Identidad basada en el logo oficial
+
+- Se incorporaron los logos entregados en `public/`: versión transparente sin
+  slogan (`logo-easycontab.png`, usada en sidebar, landing, login, registro y
+  `/empresas`) y versión con slogan (`logo-easycontab-slogan.png`, usada en
+  login). Se generaron versiones optimizadas para web a partir de los archivos
+  originales.
+- **Paleta extraída del logo:** azul principal `#005ACE`, azul marino
+  `#012257`, teal `#02A7B8` y dorado `#F5B400`. En la UI el azul es
+  `--primary` y el dorado `--secondary`; el teal se usa en acentos, foco,
+  degradados y fondos. Se actualizaron claro/oscuro, glass, landing y login.
+- **Tipografía:** títulos, marca y botones destacados usan **Montserrat**
+  (coherente con el wordmark); el cuerpo/UI mantiene **Source Sans 3** y los
+  códigos/montos **Geist Mono**.

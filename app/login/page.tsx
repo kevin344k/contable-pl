@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Landmark,
   ShieldCheck,
   BarChart3,
   BookOpen,
@@ -52,23 +52,25 @@ export default async function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       {/* Panel de marca */}
-      <div className="relative hidden overflow-hidden border-r border-white/10 bg-[oklch(0.22_0.04_260)] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <div className="relative hidden overflow-hidden border-r border-white/10 bg-[#061c3d] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,oklch(0.42_0.075_255/0.6),transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,oklch(0.64_0.155_52/0.38),transparent_62%)]"
+          className="absolute inset-0 bg-[radial-gradient(60rem_35rem_at_15%_-10%,#005ace99,transparent_60%),radial-gradient(45rem_30rem_at_105%_110%,#02a7b866,transparent_62%)]"
         />
-        <div className="relative flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-secondary text-secondary-foreground shadow-sm">
-            <Landmark className="size-5" />
-          </span>
-          <div>
-            <p className="font-serif text-lg font-semibold tracking-tight">
-              EasyContab
-            </p>
-            <p className="text-[11px] text-white/65 uppercase tracking-wider">
-              Facturación electrónica y contabilidad · Ecuador
-            </p>
+        <div className="relative flex flex-col items-start gap-3">
+          <div className="rounded-2xl bg-white/95 p-3 shadow-xl backdrop-blur">
+            <Image
+              src="/logo-easycontab.png"
+              width={640}
+              height={355}
+              alt="EasyContab"
+              className="h-14 w-auto"
+              priority
+            />
           </div>
+          <p className="text-[11px] text-white/65 uppercase tracking-wider">
+            Facturación electrónica y contabilidad · Ecuador
+          </p>
         </div>
 
         <div className="relative max-w-lg">
@@ -106,17 +108,16 @@ export default async function LoginPage() {
       {/* Formulario */}
       <div className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-9">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Landmark className="size-5" />
-            </span>
-            <div>
-              <p className="font-serif text-lg font-semibold tracking-tight">
-                EasyContab
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Facturador Electrónico by EasyContab
-              </p>
+          <div className="mb-7">
+            <div className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-sm">
+              <Image
+                src="/logo-easycontab-slogan.png"
+                width={760}
+                height={465}
+                alt="EasyContab — Tu contabilidad, más fácil y en orden"
+                className="h-auto w-52"
+                priority
+              />
             </div>
           </div>
 

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import {
   Geist_Mono,
+  Montserrat,
   Source_Sans_3,
-  Source_Serif_4,
 } from "next/font/google";
 import "./globals.css";
 
@@ -13,8 +13,8 @@ const sourceSans = Source_Sans_3({
   display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
   display: "swap",
 });
@@ -43,7 +43,7 @@ export default async function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${sourceSans.variable} ${sourceSerif.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
+      className={`${sourceSans.variable} ${montserrat.variable} ${geistMono.variable} h-full antialiased${tema === "dark" ? " dark" : ""}`}
     >
       <body className="min-h-full">{children}</body>
     </html>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -215,19 +216,20 @@ export function AppShell({
           onClick={cerrarMenus}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Landmark className="size-4" />
-          </span>
-          {!colapsado && (
-            <span className="flex flex-col leading-none">
-              <span className="font-serif text-base font-semibold tracking-tight">
-                EasyContab
-              </span>
-              <span className="mt-1 text-[9px] font-medium tracking-wide text-muted-foreground uppercase">
-                {esContabilidad
-                  ? "Contabilidad · Ecuador"
-                  : "Facturador Electrónico"}
-              </span>
+          {colapsado ? (
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+              <Landmark className="size-4" />
+            </span>
+          ) : (
+            <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+              <Image
+                src="/logo-easycontab.png"
+                width={640}
+                height={355}
+                alt="EasyContab"
+                className="h-9 w-auto"
+                priority
+              />
             </span>
           )}
         </Link>

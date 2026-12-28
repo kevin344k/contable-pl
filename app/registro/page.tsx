@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Landmark, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
 import { RegistroForm } from "@/components/registro-form";
 import {
@@ -26,27 +27,33 @@ export default async function RegistroPage({
   if (usuario) {
     const primera = usuario.membresias[0];
     redirect(
-      primera ? `/empresa/${primera.empresa.id}/dashboard` : "/empresas",
+      primera
+        ? primera.empresa.plan === "FACTURADOR"
+          ? `/empresa/${primera.empresa.id}/facturacion`
+          : `/empresa/${primera.empresa.id}/dashboard`
+        : "/empresas",
     );
   }
 
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10">
       <div className="w-full max-w-lg">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <Landmark className="size-5" />
+        <div className="mb-6 flex flex-col items-start gap-2">
+          <span className="rounded-2xl bg-white/90 px-2.5 py-1.5 shadow-xs">
+            <Image
+              src="/logo-easycontab.png"
+              width={640}
+              height={355}
+              alt="EasyContab"
+              className="h-10 w-auto"
+              priority
+            />
           </span>
-          <div>
-            <p className="font-serif text-lg font-semibold tracking-tight">
-              EasyContab
-            </p>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-              {plan === "FACTURADOR"
-                ? "Facturador Electrónico by EasyContab"
-                : "Facturación electrónica y contabilidad · Ecuador"}
-            </p>
-          </div>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            {plan === "FACTURADOR"
+              ? "Facturador Electrónico by EasyContab"
+              : "Facturación electrónica y contabilidad · Ecuador"}
+          </p>
         </div>
 
         <Card className="glass-strong rounded-3xl">

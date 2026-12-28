@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -6,7 +7,6 @@ import {
   Check,
   Calculator,
   FileText,
-  Landmark,
   Receipt,
   ShieldCheck,
   Sparkles,
@@ -86,15 +86,22 @@ export default async function FacturadorLandingPage() {
       <header className="glass-subtle sticky top-0 z-30 border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4">
           <Link href="/facturador" className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Landmark className="size-4" />
+            <span className="rounded-xl bg-white/90 px-2 py-1 shadow-xs">
+              <Image
+                src="/logo-easycontab.png"
+                width={640}
+                height={355}
+                alt="EasyContab"
+                className="h-9 w-auto"
+                priority
+              />
             </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-serif text-base font-semibold tracking-tight">
-                EasyContab
+            <span className="hidden flex-col leading-none border-l border-border/70 pl-2.5 sm:flex">
+              <span className="text-[11px] font-semibold tracking-wide">
+                Facturador Electrónico
               </span>
-              <span className="mt-0.5 hidden text-[9px] font-medium tracking-wide text-muted-foreground uppercase sm:block">
-                Facturador Electrónico by EasyContab
+              <span className="mt-1 text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+                by EasyContab
               </span>
             </span>
             <Badge variant="secondary" className="hidden md:inline-flex">
@@ -136,7 +143,7 @@ export default async function FacturadorLandingPage() {
 
       <main>
         <section className="relative overflow-hidden border-b border-border">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45rem_22rem_at_20%_-20%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_70%),radial-gradient(30rem_18rem_at_95%_5%,color-mix(in_oklch,var(--secondary)_16%,transparent),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45rem_22rem_at_20%_-20%,color-mix(in_oklch,var(--brand-blue)_18%,transparent),transparent_70%),radial-gradient(30rem_18rem_at_95%_5%,color-mix(in_oklch,var(--brand-gold)_18%,transparent),transparent_70%),radial-gradient(30rem_20rem_at_50%_110%,color-mix(in_oklch,var(--brand-teal)_14%,transparent),transparent_70%)]" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24">
             <div>
               <Badge variant="secondary" className="mb-4">

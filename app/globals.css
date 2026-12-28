@@ -5,83 +5,89 @@
 :root {
   --radius: 0.8rem;
 
-  --background: oklch(0.985 0.003 85);
-  --foreground: oklch(0.235 0.024 260);
+  /* Paleta tomada del logo EasyContab */
+  --brand-navy: #012257;
+  --brand-blue: #005ace;
+  --brand-teal: #02a7b8;
+  --brand-gold: #f5b400;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.024 260);
+  --background: #f5faff;
+  --foreground: #0b2350;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.024 260);
+  --card: #ffffff;
+  --card-foreground: #0b2350;
 
-  /* Azul marino institucional como color principal */
-  --primary: oklch(0.31 0.055 260);
-  --primary-foreground: oklch(0.99 0.003 85);
+  --popover: #ffffff;
+  --popover-foreground: #0b2350;
 
-  /* Naranja sobrio como color secundario */
-  --secondary: oklch(0.64 0.155 52);
-  --secondary-foreground: oklch(0.99 0.004 80);
+  /* Azul del wordmark "contab" */
+  --primary: #005ace;
+  --primary-foreground: #ffffff;
 
-  --muted: oklch(0.962 0.005 85);
-  --muted-foreground: oklch(0.535 0.02 260);
+  /* Dorado de la moneda del logo como color secundario */
+  --secondary: #f2a900;
+  --secondary-foreground: #0a2350;
 
-  --accent: oklch(0.955 0.026 65);
-  --accent-foreground: oklch(0.29 0.04 260);
+  --muted: #ebf4fc;
+  --muted-foreground: #526a8f;
 
-  --destructive: oklch(0.56 0.2 27);
-  --destructive-foreground: oklch(0.985 0 0);
+  --accent: #e4f7f9;
+  --accent-foreground: #0a3a5c;
 
-  --success: oklch(0.55 0.125 152);
-  --warning: oklch(0.72 0.15 75);
+  --destructive: #d64545;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.91 0.007 85);
-  --input: oklch(0.89 0.008 85);
-  --ring: oklch(0.64 0.155 52);
+  --success: #0f9f8a;
+  --warning: #f2a900;
 
-  --sidebar: oklch(0.978 0.004 85);
-  --sidebar-foreground: oklch(0.29 0.025 260);
-  --sidebar-accent: oklch(0.955 0.026 65);
-  --sidebar-accent-foreground: oklch(0.29 0.045 260);
-  --sidebar-border: oklch(0.91 0.007 85);
+  --border: #d9e7f5;
+  --input: #c9dbee;
+  --ring: #02a7b8;
+
+  --sidebar: #f2f9ff;
+  --sidebar-foreground: #0b2a5e;
+  --sidebar-accent: #e5f5fb;
+  --sidebar-accent-foreground: #082552;
+  --sidebar-border: #d7e7f6;
 }
 
 .dark {
-  --background: oklch(0.16 0.015 260);
-  --foreground: oklch(0.955 0.005 85);
+  --background: #06152f;
+  --foreground: #eaf3ff;
 
-  --card: oklch(0.205 0.018 260);
-  --card-foreground: oklch(0.955 0.005 85);
+  --card: #0d2242;
+  --card-foreground: #eaf3ff;
 
-  --popover: oklch(0.205 0.018 260);
-  --popover-foreground: oklch(0.955 0.005 85);
+  --popover: #0d2242;
+  --popover-foreground: #eaf3ff;
 
-  --primary: oklch(0.7 0.075 255);
-  --primary-foreground: oklch(0.16 0.02 260);
+  --primary: #4a9bff;
+  --primary-foreground: #06152f;
 
-  --secondary: oklch(0.69 0.15 55);
-  --secondary-foreground: oklch(0.16 0.02 260);
+  --secondary: #f5b400;
+  --secondary-foreground: #06152f;
 
-  --muted: oklch(0.25 0.015 260);
-  --muted-foreground: oklch(0.69 0.012 85);
+  --muted: #122a4b;
+  --muted-foreground: #95b1d1;
 
-  --accent: oklch(0.28 0.035 60);
-  --accent-foreground: oklch(0.96 0.005 85);
+  --accent: #11344e;
+  --accent-foreground: #e5f7fb;
 
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: #f06b6b;
+  --destructive-foreground: #06152f;
 
-  --success: oklch(0.7 0.13 152);
-  --warning: oklch(0.8 0.14 80);
+  --success: #2cc7ab;
+  --warning: #f5b400;
 
-  --border: oklch(0.29 0.015 260);
-  --input: oklch(0.32 0.015 260);
-  --ring: oklch(0.69 0.15 55);
+  --border: #1c3858;
+  --input: #274a6d;
+  --ring: #22c3d3;
 
-  --sidebar: oklch(0.18 0.015 260);
-  --sidebar-foreground: oklch(0.89 0.006 85);
-  --sidebar-accent: oklch(0.27 0.035 60);
-  --sidebar-accent-foreground: oklch(0.96 0.005 85);
-  --sidebar-border: oklch(0.27 0.015 260);
+  --sidebar: #081a35;
+  --sidebar-foreground: #d7e8fb;
+  --sidebar-accent: #123054;
+  --sidebar-accent-foreground: #f1f8ff;
+  --sidebar-border: #1a3554;
 }
 
 @theme inline {
@@ -118,7 +124,8 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -136,17 +143,17 @@ body {
   background-image:
     radial-gradient(
       60rem 38rem at 8% -10%,
-      color-mix(in oklch, var(--primary) 9%, transparent),
+      color-mix(in oklch, var(--brand-blue) 10%, transparent),
       transparent 62%
     ),
     radial-gradient(
       48rem 32rem at 100% 0%,
-      color-mix(in oklch, var(--secondary) 11%, transparent),
+      color-mix(in oklch, var(--brand-gold) 13%, transparent),
       transparent 62%
     ),
     radial-gradient(
       60rem 40rem at 50% 112%,
-      color-mix(in oklch, var(--primary) 6%, transparent),
+      color-mix(in oklch, var(--brand-teal) 9%, transparent),
       transparent 68%
     );
   background-attachment: fixed;
@@ -214,12 +221,12 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
 ::selection {
-  background: oklch(0.64 0.155 52 / 0.22);
+  background: color-mix(in oklch, var(--brand-teal) 24%, transparent);
 }
 
 * {
