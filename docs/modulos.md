@@ -814,7 +814,7 @@ del alcance futuro.
 ## 9.2 Facturación electrónica — SaaS Facturador (MVP) 🚧
 
 - **Rutas:** landing pública `/facturador` (en el host
-  `facturador.lasbsproductivity.com` el `/` se reescribe a `/facturador`) y
+  `facturador.labsproductivity.com` el `/` se reescribe a `/facturador`) y
   módulo por empresa `/empresa/{id}/facturacion`, `/facturacion/nueva`,
   descargas `.../facturacion/{facturaId}/ride` y `.../xml`.
 - **Planes:** `Empresa.plan` = `FACTURADOR` (por defecto en registro desde el

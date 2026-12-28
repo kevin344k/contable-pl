@@ -93,7 +93,7 @@ menú lateral), con marca, código e identidad propias.
   automática desde el SRI necesita credenciales de SRI en Línea (pendiente
   Fase 6). Ver [`modulos.md`](./modulos.md) §9.1.
 - **SaaS Facturador — plan Facturador / Contabilidad 🚧 MVP (28-12-2026):**
-  landing pública `/facturador` (host `facturador.lasbsproductivity.com` vía
+  landing pública `/facturador` (host `facturador.labsproductivity.com` vía
   `FACTURADOR_HOST` + Caddy), registro con `?plan=FACTURADOR`, planes
   `FACTURADOR` y `CONTABILIDAD` (gating de menú, páginas y acciones), emisión
   de facturas electrónicas con `@betalyx/facturacion-ec` (XML XAdES-BES con el

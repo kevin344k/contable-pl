@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const FACTURADOR_HOST =
   process.env.FACTURADOR_HOST?.toLowerCase() ??
-  "facturador.lasbsproductivity.com";
+  "facturador.labsproductivity.com";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -20,7 +20,7 @@
 }
 
 # Subdominio del facturador (landing y módulo /facturador).
-{$DOMINIO_FACTURADOR:facturador.lasbsproductivity.com} {
+{$DOMINIO_FACTURADOR:facturador.labsproductivity.com} {
 	encode zstd gzip
 	reverse_proxy app:3000
 	import seguridad

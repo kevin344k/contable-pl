@@ -41,7 +41,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-contable}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Contable}
-      FACTURADOR_HOST: ${FACTURADOR_HOST:-facturador.lasbsproductivity.com}
+      FACTURADOR_HOST: ${FACTURADOR_HOST:-facturador.labsproductivity.com}
       SRI_RUC_PROVEEDOR_SISTEMA: ${SRI_RUC_PROVEEDOR_SISTEMA:-}
     depends_on:
       db:
@@ -60,7 +60,7 @@ services:
       - "443:443"
     environment:
       DOMINIO: ${DOMINIO:?Define DOMINIO en .env (ej. contable.midominio.com)}
-      DOMINIO_FACTURADOR: ${DOMINIO_FACTURADOR:-facturador.lasbsproductivity.com}
+      DOMINIO_FACTURADOR: ${DOMINIO_FACTURADOR:-facturador.labsproductivity.com}
       CORREO_SSL: ${CORREO_SSL:-admin@example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

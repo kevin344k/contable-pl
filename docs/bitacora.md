@@ -1576,7 +1576,7 @@ avance.
   rechazan a empresas con plan Facturador (`requireEmpresaContabilidad`).
 - **Landing y subdominio:** nueva landing pública `/facturador` con planes y
   CTA a registro; `proxy.ts` reescribe `/` a `/facturador` cuando el host es
-  `FACTURADOR_HOST` (`facturador.lasbsproductivity.com`), y se agregó el bloque
+  `FACTURADOR_HOST` (`facturador.labsproductivity.com`), y se agregó el bloque
   del subdominio en `Caddyfile` + variables en los compose de despliegue.
 - **Modelo de facturación:** `SecuenciaSri`, `FacturaElectronica` y
   `FacturaElectronicaDetalle`; en `Empresa` se agregaron `plan`, `ambienteSri`
