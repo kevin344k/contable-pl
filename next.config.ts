@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  serverExternalPackages: ["@prisma/client", "@betalyx/facturacion-ec"],
+  serverExternalPackages: ["@prisma/client", "@betalyx/facturacion-ec", "pdfkit"],
   async headers() {
     return [
       {

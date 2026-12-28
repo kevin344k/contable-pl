@@ -102,13 +102,17 @@ menú lateral), con marca, código e identidad propias.
   En plan Contabilidad la factura autorizada crea Venta + ComprobanteSri para
   revisión contable. Pendientes: upgrade/cobro de planes, NC/ND/retenciones/
   guías en UI, anulación, envío por correo/WhatsApp y publicar el subdominio.
+- **Declaraciones SRI — Formulario 104 (IVA) ✅ Fase 1 (28-12-2026):**
+  cálculo mensual desde ventas, compras, gastos y retenciones de IVA;
+  borrador guardado, registro de declaración presentada, sustitutivas
+  vinculadas, historial y exportación PDF/CSV. Pendiente: Formulario 103,
+  DIMM y envío automático al SRI.
 - **Cascarón** (ruta y permisos listos, sin lógica de negocio): comprobantes de
   retención como documento, Asiento de cierre, Índices financieros y ATS;
-  Declaraciones SRI, Nómina, Firmador PDF (firmar/validar), resto de Informes y
-  Soporte.
+  Nómina, Firmador PDF (firmar/validar), resto de Informes y Soporte.
 - **Siguiente paso:** ver [`requerimientos-cliente.md`](./requerimientos-cliente.md)
   y [`roadmap.md`](./roadmap.md) — resto de Fase 3 (comprobante de retención
-  como documento, ATS, formularios 103/104, anulados con motivo), descarga
+  como documento, ATS, formulario 103/DIMM, anulados con motivo), descarga
   automática SOAP del SRI (Fase 6; el `.p12` ya se sube cifrado, faltan las
   credenciales de SRI en Línea y el ambiente) y resto de Fase 2 (asiento de
   cierre, índices financieros).

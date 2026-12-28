@@ -1777,3 +1777,27 @@ avance.
   cascada y revalida `/empresas`.
 - Verificado con Playwright: modal/confirmación, borrado real de empresa
   temporal (BD 0), botón deshabilitado para cliente demo y 0 errores de consola.
+
+### Declaraciones SRI — Fase 1: Formulario 104 (IVA)
+
+- Nueva pantalla funcional `/empresa/{id}/declaraciones-sri` (antes cascarón)
+  con selector de período mensual (por defecto el mes anterior) y vencimiento
+  SRI según el 9.º dígito del RUC.
+- Cálculo preliminar del **Formulario 104**: ventas gravadas 15 % y tarifa
+  0 %, IVA generado, IVA crédito de compras y gastos, retenciones de IVA
+  sufridas (restan) y practicadas (suman), resultado a pagar o crédito a favor.
+  Excluye documentos anulados y muestra el detalle desplegable de documentos
+  considerados.
+- Modelo `DeclaracionSri` (migración `20261228234112_declaraciones_sri`) con
+  snapshot JSON de casilleros y resumen, valor a pagar, crédito, tipo
+  `ORIGINAL`/`SUSTITUTIVA` y estado `BORRADOR`/`PRESENTADA`.
+- Acciones: guardar/actualizar borrador, descartar borrador, marcar como
+  presentada (modal con número, fecha no futura y observación) y generar
+  sustitutiva cuando ya hay una presentada en el período.
+- Exportación **PDF** (pdfkit) y **CSV** por declaración guardada; historial
+  por empresa con enlaces de descarga.
+- Solo `CONTADOR` y plan `CONTABILIDAD`; el cliente recibe 404 y no ve el ítem.
+- Verificado con E2E Playwright: 54 checks ✓ (cálculo 2026-11 demo, borrador,
+  actualización, presentación, PDF/CSV, sustitutiva, descarte, permisos de
+  cliente y 0 errores de consola). Documentación actualizada en
+  `docs/modulos.md` y `docs/README.md`.

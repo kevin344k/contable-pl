@@ -27,7 +27,7 @@ Leyenda de estados:
 | Compras | 2 | ✅ (con asiento y «Ver») |
 | Gastos | 1 | ✅ (con asiento y «Ver») |
 | Contabilidad 🔒 | 8 | ✅ 5 (Plan de cuentas, Centros de costo, Libro diario, Generar diarios, Retenciones) · 🚧 3 |
-| Declaraciones SRI 🔒 | 1 | 🚧 |
+| Declaraciones SRI 🔒 | 1 | ✅ Fase 1: Formulario 104 (IVA) · 🚧 103, DIMM y envío automático |
 | Nómina 🔒 | 8 | 🚧 |
 | Firmador PDF 🔒 | 2 | 🚧 |
 | Firma electrónica 🔒 | 1 | ✅ Certificado `.p12` cifrado + carga XML/CSV del SRI |
@@ -707,13 +707,14 @@ espera de confirmación de L. Almeida.
 
 ---
 
-## 7. Declaraciones SRI 🔒 🚧
+## 7. Declaraciones SRI 🔒
 
 | | |
 |---|---|
 | **Ruta** | `/empresa/{id}/declaraciones-sri` |
-| **Estado** | 🚧 Cascarón |
-| **Código** | `lib/sri.ts` (solo calendario de vencimientos) |
+| **Estado** | ✅ Funcional (28-12-2026) — Fase 1: Formulario 104 (IVA) · 🚧 103, DIMM y envío automático |
+| **Código** | `app/(app)/empresa/[empresa]/declaraciones-sri/page.tsx`, `components/declaracion-104.tsx`, `components/acciones-declaracion.tsx`, `lib/declaraciones-sri.ts`, `lib/declaraciones/calcular.ts`, `lib/declaraciones/pdf.ts`, `lib/declaraciones/registro.ts`, `app/actions/declaraciones.ts`, rutas `[id]/pdf` y `[id]/csv`, `lib/sri.ts` (vencimientos por 9.º dígito del RUC) |
+| **Modelos** | `DeclaracionSri` + enums `TipoDeclaracionSri` (`ORIGINAL`/`SUSTITUTIVA`) y `EstadoDeclaracionSri` (`BORRADOR`/`PRESENTADA`) — migración `20261228234112_declaraciones_sri` |
 
 **Para qué sirve (Contafácil):** preparar y presentar las obligaciones
 mensuales y anuales del SRI a partir de los datos contables del periodo:
@@ -724,11 +725,42 @@ mensuales y anuales del SRI a partir de los datos contables del periodo:
   practicadas por la empresa.
 - **DIMM:** declaración de impuesto a la renta de personas naturales y
   establecimientos permanentes.
-- **Declaraciones sustitutivas** y control de fechas de vencimiento (hoy ya se
-  calcula el vencimiento por 9.º dígito del RUC en el dashboard).
+- **Declaraciones sustitutivas** y control de fechas de vencimiento.
 
-**Pendiente:** todo el cálculo a partir de ventas/compras/retenciones y la
-exportación de los formularios.
+**Implementado en Fase 1 (Formulario 104 — IVA):**
+- Cálculo preliminar por período mensual (selector `YYYY-MM`, por defecto el
+  mes anterior) desde ventas, compras y gastos **no anulados**:
+  - Ventas gravadas cuando el IVA del documento es mayor a 0 y tarifa 0 % para
+    el resto; IVA generado = suma del IVA de ventas.
+  - IVA crédito = IVA de compras + IVA de gastos.
+  - Retenciones de IVA: sufridas en ventas (restan) y practicadas en compras
+    (suman); resultado = IVA generado − crédito − retenciones sufridas +
+    retenciones practicadas.
+  - Resultado: IVA a pagar o crédito tributario a favor.
+- Vencimiento SRI del período según el 9.º dígito del RUC y semáforo
+  (al día / por vencer / vencido).
+- **Borrador guardado** con snapshot JSON de casilleros y resumen; se puede
+  actualizar o descartar (solo borradores).
+- **Marcar como presentada** con modal que pide número de declaración, fecha de
+  presentación (no futura) y observación opcional; congela los valores y
+  bloquea la edición.
+- **Sustitutivas:** si ya existe una presentada en el período, el siguiente
+  guardado se crea como `SUSTITUTIVA` vinculada a la última presentada y puede
+  registrarse como presentada.
+- **Historial** por empresa con período, tipo, estado, número, fecha,
+  resultado y descargas **PDF** (pdfkit) y **CSV**.
+- Nota visible de que es un **borrador preliminar sujeto a revisión del
+  contador**; los casilleros oficiales del SRI se validarán antes del envío
+  automático.
+- Permisos: solo `CONTADOR` (página, acciones y descargas PDF/CSV); el cliente
+  recibe 404 y no ve el ítem en el menú. Requiere plan `CONTABILIDAD`.
+- Verificado con E2E Playwright: 54 checks ✓ (cálculo, borrador, actualizar,
+  presentar, PDF/CSV, sustitutiva, descartar, permisos de cliente y 0 errores
+  de consola).
+
+**Pendiente:** Formulario 103 (retenciones de renta), DIMM, envío automático al
+SRI en Línea, mapeo validado de casilleros oficiales y tasas por documento
+(hoy la venta no guarda tarifa de IVA por línea, se infiere por IVA > 0).
 
 ---
 

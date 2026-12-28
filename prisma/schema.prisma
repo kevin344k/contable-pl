@@ -144,6 +144,19 @@ enum PlanCuentasTipo {
   COMPLETO_SCVS
 }
 
+/// Tipo de declaración tributaria guardada: original del período o
+/// sustitutiva que reemplaza a una declaración ya presentada.
+enum TipoDeclaracionSri {
+  ORIGINAL
+  SUSTITUTIVA
+}
+
+/// Estado de la declaración: borrador calculado o ya presentada al SRI.
+enum EstadoDeclaracionSri {
+  BORRADOR
+  PRESENTADA
+}
+
 model Empresa {
   id              Int      @id @default(autoincrement())
   identificacion  String   @unique
@@ -182,6 +195,7 @@ model Empresa {
   credencialSri    CredencialSri?
   facturasElectronicas FacturaElectronica[]
   secuenciasSri    SecuenciaSri[]
+  declaracionesSri DeclaracionSri[]
 }
 
 model Usuario {
@@ -197,6 +211,7 @@ model Usuario {
   certificadosSubidos CertificadoEmpresa[]
   credencialesSriSubidas CredencialSri[]
   facturasCreadas      FacturaElectronica[] @relation("FacturaCreadaPor")
+  declaracionesGeneradas DeclaracionSri[] @relation("DeclaracionGeneradaPor")
 }
 
 /// Certificado de firma electrónica (.p12/.pfx) que el contador sube para la
@@ -619,6 +634,40 @@ model CentroCosto {
 
   @@unique([empresaId, codigo])
   @@index([empresaId])
+}
+
+/// Declaración tributaria guardada por empresa y período (fase 1: Formulario
+/// 104 de IVA). `casilleros` y `resumen` guardan la foto de los valores al
+/// momento de guardar/presentar, para que una declaración presentada no cambie
+/// si después se editan ventas, compras o gastos del período.
+model DeclaracionSri {
+  id                  Int                  @id @default(autoincrement())
+  empresaId           Int
+  formulario          String               @default("104") // 104 | 103 | DIMM (solo 104 por ahora)
+  periodo             String // YYYY-MM
+  tipo                TipoDeclaracionSri   @default(ORIGINAL)
+  estado              EstadoDeclaracionSri @default(BORRADOR)
+  numeroDeclaracion   String?
+  fechaPresentacion   DateTime?
+  observacion         String?              @db.Text
+  casilleros          Json
+  resumen             Json
+  valorAPagar         Decimal              @default(0) @db.Decimal(14, 2)
+  creditoTributario   Decimal              @default(0) @db.Decimal(14, 2)
+  generadoPorId       Int?
+  sustitutivaDeId     Int?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  empresa       Empresa         @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  generadoPor   Usuario?        @relation("DeclaracionGeneradaPor", fields: [generadoPorId], references: [id], onDelete: SetNull)
+  sustitutivaDe DeclaracionSri? @relation("DeclaracionSustitutiva", fields: [sustitutivaDeId], references: [id], onDelete: SetNull)
+  sustitutivas  DeclaracionSri[] @relation("DeclaracionSustitutiva")
+
+  @@index([empresaId, formulario, periodo])
+  @@index([empresaId, estado])
+  @@index([generadoPorId])
+  @@index([sustitutivaDeId])
 }
 
 /// Asiento del libro diario. `origen` + `origenId` vinculan los asientos
