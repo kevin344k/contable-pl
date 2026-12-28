@@ -1764,3 +1764,16 @@ avance.
   es posible de forma fiable (el cliente siempre recibe HTML/CSS/JS); estas
   medidas endurecen la entrega sin romper la app. Los secretos (BD, `.p12`,
   credenciales SRI, `AUTH_SECRET`) siguen solo en servidor.
+
+### Empresas: eliminar empresa y quitar badge de rol en cards
+
+- Se quitó el badge de rol (`Contador` / `Cliente · solo lectura`) de las
+  cards de empresas.
+- Se agregó un botón con icono `Trash2` animado (wiggle al hover) en cada card
+  para eliminar la empresa, con modal que exige escribir `ELIMINAR`.
+  Solo se habilita para usuarios con rol CONTADOR en esa empresa; para el
+  resto queda deshabilitado y la server action también rechaza la operación.
+- `eliminarEmpresaAction` en `app/actions/empresa.ts` borra la empresa en
+  cascada y revalida `/empresas`.
+- Verificado con Playwright: modal/confirmación, borrado real de empresa
+  temporal (BD 0), botón deshabilitado para cliente demo y 0 errores de consola.

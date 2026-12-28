@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  LogOut,
-  ShieldCheck,
-  Eye,
-} from "lucide-react";
+import { ArrowRight, Building2, LogOut } from "lucide-react";
 import { requireUsuario } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logoutAction } from "@/app/actions/auth";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { NuevaEmpresa } from "@/components/nueva-empresa";
 import { PoweredBy } from "@/components/powered-by";
+import { EliminarEmpresa } from "@/components/eliminar-empresa";
 
 export const metadata: Metadata = { title: "Empresas" };
 
@@ -120,59 +114,53 @@ export default async function EmpresasPage({
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {usuario.membresias.map((m) => (
-              <Link
-                key={m.empresa.id}
-                href={
-                  m.empresa.plan === "FACTURADOR"
-                    ? `/empresa/${m.empresa.id}/facturacion`
-                    : `/empresa/${m.empresa.id}/dashboard`
-                }
-                className="group"
-              >
-                <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md">
-                  <CardContent className="flex h-full flex-col gap-4 p-5">
-                    <div className="flex items-start justify-between gap-3">
+              <div key={m.empresa.id} className="relative h-full">
+                <Link
+                  href={
+                    m.empresa.plan === "FACTURADOR"
+                      ? `/empresa/${m.empresa.id}/facturacion`
+                      : `/empresa/${m.empresa.id}/dashboard`
+                  }
+                  className="group block h-full"
+                >
+                  <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md">
+                    <CardContent className="flex h-full flex-col gap-4 p-5">
                       <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
                         <Building2 className="size-5" />
                       </span>
-                      <Badge variant={m.rol === "CONTADOR" ? "default" : "secondary"}>
-                        {m.rol === "CONTADOR" ? (
-                          <>
-                            <ShieldCheck className="size-3" />
-                            Contador
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="size-3" />
-                            Cliente · solo lectura
-                          </>
-                        )}
-                      </Badge>
-                    </div>
 
-                    <div>
-                      <p className="text-sm font-semibold tracking-tight">
-                        {m.empresa.razonSocial}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {m.empresa.nombreComercial
-                          ? `${m.empresa.nombreComercial} · `
-                          : ""}
-                        RUC {m.empresa.identificacion} ·{" "}
-                        {m.empresa.regimen === "RIMPE" ? "RIMPE" : "Régimen general"} ·{" "}
-                        {m.empresa.plan === "FACTURADOR"
-                          ? "Plan Facturador"
-                          : "Plan Contabilidad"}
-                      </p>
-                    </div>
+                      <div>
+                        <p className="text-sm font-semibold tracking-tight">
+                          {m.empresa.razonSocial}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {m.empresa.nombreComercial
+                            ? `${m.empresa.nombreComercial} · `
+                            : ""}
+                          RUC {m.empresa.identificacion} ·{" "}
+                          {m.empresa.regimen === "RIMPE"
+                            ? "RIMPE"
+                            : "Régimen general"}{" "}
+                          ·{" "}
+                          {m.empresa.plan === "FACTURADOR"
+                            ? "Plan Facturador"
+                            : "Plan Contabilidad"}
+                        </p>
+                      </div>
 
-                    <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                      Entrar
-                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </CardContent>
-                </Card>
-              </Link>
+                      <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+                        Entrar
+                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
+                <EliminarEmpresa
+                  empresaId={m.empresa.id}
+                  empresaNombre={m.empresa.razonSocial}
+                  puedeEliminar={m.rol === "CONTADOR"}
+                />
+              </div>
             ))}
           </div>
         )}

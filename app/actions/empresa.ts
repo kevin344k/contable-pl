@@ -15,6 +15,7 @@ export type EstadoParametrosEmpresa = {
 };
 
 export type EstadoCrearEmpresa = { error?: string };
+export type EstadoEliminarEmpresa = { error?: string; ok?: boolean };
 
 const casilla = z.preprocess(
   (v) => v === "on" || v === "true" || v === true || v === 1 || v === "1",
@@ -250,4 +251,35 @@ export async function crearEmpresaAction(
       ? `/empresa/${nuevaEmpresaId}/facturacion`
       : `/empresa/${nuevaEmpresaId}/dashboard`,
   );
+}
+
+/**
+ * Elimina una empresa completa (en cascada con sus datos) solo si el usuario
+ * actual es CONTADOR de esa empresa y escribe ELIMINAR como confirmación.
+ */
+export async function eliminarEmpresaAction(
+  empresaId: number,
+  _prev: EstadoEliminarEmpresa,
+  formData: FormData,
+): Promise<EstadoEliminarEmpresa> {
+  void _prev;
+  const usuario = await requireUsuario();
+  const membresia = usuario.membresias.find((m) => m.empresa.id === empresaId);
+  if (!membresia || membresia.rol !== "CONTADOR") {
+    return { error: "No tienes permiso para eliminar esta empresa." };
+  }
+  const confirmacion = String(formData.get("confirmacion") ?? "")
+    .trim()
+    .toUpperCase();
+  if (confirmacion !== "ELIMINAR") {
+    return { error: "Escribe ELIMINAR para confirmar." };
+  }
+  try {
+    await prisma.empresa.delete({ where: { id: empresaId } });
+  } catch (e) {
+    console.error("eliminarEmpresaAction", e);
+    return { error: "No se pudo eliminar la empresa. Intenta nuevamente." };
+  }
+  revalidatePath("/empresas");
+  return { ok: true };
 }

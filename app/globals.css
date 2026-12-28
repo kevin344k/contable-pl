@@ -260,3 +260,20 @@ h3 {
 .animate-fade-in-up {
   animation: fade-in-up 0.25s ease-out both;
 }
+
+@keyframes trash-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(12deg) scale(1.08);
+  }
+}
+
+.trash-btn:hover:not(:disabled) svg {
+  animation: trash-wiggle 0.4s ease-in-out;
+}
