@@ -1734,3 +1734,11 @@ avance.
 - **Administración** se movió al final del menú y **Firma y acceso SRI** quedó
   penúltima, justo antes de **Soporte**; **Facturador Electrónico** sigue en la
   sección extra separada al final.
+
+### Fix: botón de colapsar sidebar
+
+- Al colapsar el sidebar (68 px) el logo y el botón de colapsar se aplastaban
+  en el encabezado. Ahora al colapsar se oculta el logo y el botón de expandir
+  queda centrado (32×32) y clicable; al expandir vuelve el logo y el botón de
+  contraer a la derecha. Verificado con Playwright: 68 px ↔ 256 px y sin
+  errores de consola.

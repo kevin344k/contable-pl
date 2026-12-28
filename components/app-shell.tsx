@@ -15,7 +15,6 @@ import {
   LogOut,
   Building2,
   X,
-  Landmark,
   CornerDownLeft,
 } from "lucide-react";
 import { MENU, menuPlano, rutaEmpresa, type MenuItem } from "@/lib/menu";
@@ -213,21 +212,22 @@ export function AppShell({
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
-        <Link
-          href={
-            esContabilidad
-              ? `/empresa/${empresa.id}/dashboard`
-              : `/empresa/${empresa.id}/facturacion`
-          }
-          onClick={cerrarMenus}
-          className="flex items-center gap-2.5 overflow-hidden"
-        >
-          {colapsado ? (
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <Landmark className="size-4" />
-            </span>
-          ) : (
+      <div
+        className={cn(
+          "flex h-14 items-center gap-2 border-b border-sidebar-border",
+          colapsado ? "justify-center px-2" : "px-4",
+        )}
+      >
+        {!colapsado && (
+          <Link
+            href={
+              esContabilidad
+                ? `/empresa/${empresa.id}/dashboard`
+                : `/empresa/${empresa.id}/facturacion`
+            }
+            onClick={cerrarMenus}
+            className="flex min-w-0 items-center gap-2.5 overflow-hidden"
+          >
             <Image
               src="/short-logo-2.png"
               width={1395}
@@ -236,14 +236,19 @@ export function AppShell({
               className="h-9 w-auto dark:brightness-0 dark:invert"
               priority
             />
-          )}
-        </Link>
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => setColapsado((v) => !v)}
-          className="ml-auto hidden size-8 place-items-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:grid"
+          className={cn(
+            "hidden size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:grid",
+            !colapsado && "ml-auto",
+          )}
           title={colapsado ? "Expandir menú" : "Contraer menú"}
-          aria-label="Contraer menú lateral"
+          aria-label={
+            colapsado ? "Expandir menú lateral" : "Contraer menú lateral"
+          }
         >
           {colapsado ? (
             <PanelLeftOpen className="size-4" />
