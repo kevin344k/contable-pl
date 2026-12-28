@@ -2,12 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  ShieldCheck,
-  BarChart3,
-  BookOpen,
-  Check,
-} from "lucide-react";
+import { ShieldCheck, BarChart3, BookOpen } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
 import { PoweredBy } from "@/components/powered-by";
 import { LoginForm } from "@/components/login-form";
@@ -132,10 +127,6 @@ export default async function LoginPage() {
             </Link>
           </p>
 
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-            <Check className="size-3 text-[var(--success)]" />
-            Conexión cifrada · datos aislados por empresa
-          </p>
           <div className="mt-5 flex justify-center">
             <PoweredBy />
           </div>
