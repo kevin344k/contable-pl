@@ -118,6 +118,11 @@ export const MENU: MenuGroup[] = [
       { label: "Índices financ.", slug: "contabilidad/indicadores-financieros", descripcion: "Indicadores financieros configurables." },
       { label: "Generar diarios", slug: "contabilidad/generador-diarios", descripcion: "Generación automática de asientos desde ventas y compras." },
       { label: "ATS", slug: "contabilidad/anexo-transaccional", descripcion: "Anexo Transaccional Simplificado en XML." },
+      {
+        label: "Declaraciones SRI",
+        slug: "declaraciones-sri",
+        descripcion: "Formularios 103 (Renta) y 104 (IVA), DIMM y sustitutivas.",
+      },
     ],
   },
   {
@@ -127,14 +132,6 @@ export const MENU: MenuGroup[] = [
     soloContabilidad: true,
     descripcion:
       "Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI y flujo Recibido → Procesado → Contabilizado.",
-  },
-  {
-    label: "Declaraciones SRI",
-    icon: Landmark,
-    slug: "declaraciones-sri",
-    soloContador: true,
-    soloContabilidad: true,
-    descripcion: "Formularios 103 (Renta) y 104 (IVA), DIMM y sustitutivas.",
   },
   {
     label: "Nómina",

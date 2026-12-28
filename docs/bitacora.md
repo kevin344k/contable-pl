@@ -1801,3 +1801,10 @@ avance.
   actualización, presentación, PDF/CSV, sustitutiva, descarte, permisos de
   cliente y 0 errores de consola). Documentación actualizada en
   `docs/modulos.md` y `docs/README.md`.
+
+### Menú: Declaraciones SRI dentro de Contabilidad
+
+- **Declaraciones SRI** dejó de ser un ítem de primer nivel y se movió como
+  submódulo dentro del grupo **Contabilidad** (después de ATS). La ruta
+  `/empresa/{id}/declaraciones-sri` y sus permisos no cambian; el breadcrumb
+  ahora muestra `Contabilidad / Declaraciones SRI`.
