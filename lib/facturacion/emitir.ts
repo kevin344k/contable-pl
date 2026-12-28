@@ -378,10 +378,23 @@ export async function emitirFacturaElectronica(
   }
 
   const estado = mapearEstado(resultado.estado);
-  const mensaje =
-    resultado.mensajeAmigable ||
-    resultado.mensajes.map((m) => m.mensaje).filter(Boolean).join(" · ") ||
-    "Sin respuesta del SRI.";
+  const detalleSri = resultado.mensajes
+    .map((m) =>
+      [
+        m.identificador ? `[${m.identificador}]` : "",
+        m.mensaje,
+        m.informacionAdicional ? `— ${m.informacionAdicional}` : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    )
+    .filter(Boolean)
+    .join(" | ");
+  const mensaje = resultado.mensajeAmigable
+    ? `${resultado.mensajeAmigable}${
+        !resultado.exito && detalleSri ? ` Detalle del SRI: ${detalleSri}` : ""
+      }`
+    : detalleSri || "Sin respuesta del SRI.";
 
   try {
     await prisma.facturaElectronica.update({
