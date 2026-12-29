@@ -257,7 +257,9 @@ export async function importarComprobantesAction(
       continue;
     } else {
       errores.push(
-        `${origen}: el comprobante ${data.numero} (emisor ${rucEmisor || "—"}, receptor ${rucReceptor || "—"}) no corresponde al RUC de la empresa ${rucEmpresa}.`,
+        `${origen}: el comprobante ${data.numero} no pertenece a ${ctx.empresa.razonSocial} (RUC ${rucEmpresa}). ` +
+          `Emisor: ${rucEmisor || "—"} · Receptor: ${rucReceptor || "—"}. ` +
+          `Verifica que el archivo sea el reporte del SRI de esta empresa; si es de otra empresa, cámbiala en el selector antes de importar.`,
       );
       continue;
     }

@@ -1873,3 +1873,13 @@ avance.
 - Verificado con el PDF real de la factura 001-022-000270506 (`pdftotext` y
   render PNG), y con Playwright en local: modal con iframe del PDF, pestaña de
   datos/asiento y 0 errores de consola.
+
+### Comprobantes SRI: mensajes de importación más claros
+
+- El error por RUC no coincidente ahora indica el nombre y RUC de la empresa
+  activa, el emisor y receptor del comprobante, y sugiere verificar el archivo
+  o cambiar de empresa en el selector antes de importar.
+- El resumen de importación aclara que los omitidos «ya existían en esta
+  empresa» y la ayuda del formulario indica que solo se aceptan comprobantes
+  cuyo emisor o receptor coincida con el RUC de la empresa activa y que los
+  duplicados se controlan por empresa.

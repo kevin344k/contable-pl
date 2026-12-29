@@ -41,7 +41,9 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
               retención, guía de remisión, liquidación de compra, nota de venta),
               un CSV con el mismo detalle o el reporte TXT de recibidos del SRI.
               Cada comprobante se clasifica como recibido o emitido según el RUC
-              de la empresa.
+              de la empresa. Solo se aceptan comprobantes cuyo emisor o
+              receptor coincida con el RUC de la empresa activa; los duplicados
+              se controlan por empresa.
             </p>
           </div>
         </div>
@@ -68,7 +70,8 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
                 {(estado.importados ?? 0) === 1 ? "" : "s"} importado
                 {(estado.importados ?? 0) === 1 ? "" : "s"} ·{" "}
                 {estado.omitidos ?? 0} omitido
-                {(estado.omitidos ?? 0) === 1 ? "" : "s"} (ya existían) ·{" "}
+                {(estado.omitidos ?? 0) === 1 ? "" : "s"} (ya existían en esta
+                empresa) ·{" "}
                 {errores.length} error{errores.length === 1 ? "" : "es"}
               </p>
               {errores.length > 0 && (
