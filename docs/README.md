@@ -75,15 +75,18 @@ menú lateral), con marca, código e identidad propias.
   detalle); el resto de Informes sigue en cascarón.
 - **Comprobantes SRI — R4 ✅ (base):** bandeja única de comprobantes
   electrónicos recibidos y emitidos en `comprobantes-sri` (nueva entrada de
-  menú, también legible por el cliente): importación XML/CSV del SRI con
+  menú, también legible por el cliente): importación XML/CSV/TXT del SRI con
   clasificación por RUC, deduplicación y reporte de errores; filtros por
   vista/tipo/estado SRI/fase; flujo **Recibido → Procesado** (crea o vincula
   Compra/Venta con retenciones R2) **→ Contabilizado** (asiento en la misma
   transacción, bloqueado), **Revisar y contabilizar** para ajustar el borrador
   (tercero, montos, retenciones, forma de pago, sustento, tipo de ingreso)
   antes de contabilizar, notas de crédito como asiento de reverso, anulados
-  bloqueados y ventana «Ver» con el asiento. La descarga automática SOAP del
-  SRI queda para la Fase 6. Ver [`modulos.md`](./modulos.md) §12.
+  bloqueados y ventana «Ver» con el asiento. Incluye un **indicador de plazo de
+  retención** para todas las empresas (prioridad alta / media / baja según
+  venza el plazo de 5 días hábiles, con días hábiles restantes) sobre compras
+  recibidas pendientes de procesar. La descarga automática SOAP del SRI queda
+  para la Fase 6. Ver [`modulos.md`](./modulos.md) §12.
 - **Firma electrónica — certificado `.p12` y carga XML ✅ (24-12-2026):** nuevo
   apartado en el sidebar **Firma electrónica** (solo contador) donde se sube el
   `.p12`/`.pfx` de la empresa con su contraseña (validado con `node-forge` y

@@ -916,7 +916,7 @@ lógica de negocio; puede abordarse al final o enlazarse a documentación extern
 | **Ruta** | `/empresa/{id}/comprobantes-sri` (entrada de menú «Comprobantes SRI», visible para contador y cliente) |
 | **Rol** | Contador (carga, procesa, contabiliza, anula, reactiva, elimina) y cliente (solo lectura + «Ver») |
 | **Estado** | ✅ Funcional (22-12-2026) — base R4; descarga automática SOAP del SRI pendiente (Fase 6). La carga XML/CSV también está disponible en `firma-electronica` |
-| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `app/actions/comprobantes-sri.ts`, `lib/comprobantes-sri.ts`, `lib/sri-xml.ts` |
+| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `components/indicador-plazo-retencion.tsx`, `app/actions/comprobantes-sri.ts`, `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`, `lib/plazo-retencion.ts` |
 | **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` (relaciones `compraId`/`ventaId` únicos opcionales y `creoDocumento`) — migración `20261222220904_comprobantes_sri` |
 
 **Para qué sirve (Contafácil):** centralizar en una sola ventana todos los
@@ -933,15 +933,21 @@ bloqueado y consultable con «Ver»).
 
 - **Importación (fase Recibido):** `lib/sri-xml.ts` parsea XML del SRI (con o
   sin namespaces; factura, nota de crédito/débito, comprobante de retención,
-  guía de remisión, liquidación de compra, nota de venta) y CSV con encabezados
-  (coma o punto y coma). `importarComprobantesAction` acepta varios archivos
-  XML/CSV o XML pegado, clasifica cada comprobante como **RECIBIDO** o
-  **EMITIDO** según el RUC de la empresa (emisor = empresa → emitido; receptor =
-  empresa → recibido; si no coincide lo rechaza), omite duplicados (misma clave
-  de acceso o mismo emisor+número+tipo+dirección) y devuelve el resumen
-  (importados, omitidos, errores por archivo/fila). El XML original se guarda en
-  `ComprobanteSri.xml`; las importaciones CSV quedan sin XML («Origen:
-  importado por CSV»). Tamaño máximo 2 MB por archivo.
+  guía de remisión, liquidación de compra, nota de venta), CSV con encabezados
+  y el reporte **TXT de recibidos del SRI** (columnas separadas por tabulador:
+  `RUC_EMISOR`, `RAZON_SOCIAL_EMISOR`, `TIPO_COMPROBANTE`, `SERIE_COMPROBANTE`,
+  `CLAVE_ACCESO`, `FECHA_EMISION`, `IDENTIFICACION_RECEPTOR`,
+  `VALOR_SIN_IMPUESTOS`, `IVA`, `IMPORTE_TOTAL`, etc.). El tipo de archivo se
+  detecta también por contenido (un reporte tabular con extensión `.xml` o un
+  XML renombrado `.txt` se procesan correctamente). `importarComprobantesAction`
+  acepta varios archivos XML/CSV/TXT o XML pegado, clasifica cada comprobante
+  como **RECIBIDO** o **EMITIDO** según el RUC de la empresa (emisor = empresa →
+  emitido; receptor = empresa → recibido; si no coincide lo rechaza), normaliza
+  la cédula de 10 dígitos al RUC de persona natural `cédula + 001` cuando
+  corresponde a la empresa, omite duplicados (misma clave de acceso o mismo
+  emisor+número+tipo+dirección) y devuelve el resumen (importados, omitidos,
+  errores por archivo/fila). El XML original se guarda en `ComprobanteSri.xml`;
+  las importaciones CSV/TXT quedan sin XML. Tamaño máximo 2 MB por archivo.
 - **Bandeja:** tarjetas de resumen (en bandeja con desglose recibidos /
   emitidos / anulados, y conteo por fase), pestañas **Recibidos / Emitidos /
   Todos** con contadores, filtros GET por texto (número, clave, RUC, razón
@@ -962,6 +968,22 @@ bloqueado y consultable con «Ver»).
   retención; valida que el comprobante esté AUTORIZADO, que la base sea > 0 y
   que total = base + IVA. Las guías de remisión y comprobantes de retención no
   generan Compra/Venta: se archivan como PROCESADO.
+- **Indicador de plazo de retención:** aplica para **todas las empresas** (no
+  exige estar marcada como agente de retención). La bandeja (vistas Recibidos y
+  Todos) muestra un resumen con semáforo de las compras recibidas autorizadas
+  pendientes de procesar con **prioridad alta** (vencidas, rojo), **prioridad
+  media** (por vencer, ámbar: quedan 2 días hábiles o menos o vence hoy) y
+  **prioridad baja** (a tiempo, verde), con el conteo de cada grupo. Cada fila
+  elegible muestra su badge **Prioridad alta / media / baja**, los días hábiles
+  restantes o los días vencidos y un tooltip con la fecha límite. El plazo se
+  calcula como **5 días hábiles desde `fechaEmision`** (lunes a viernes; no
+  descuenta feriados nacionales y usa la fecha de emisión porque el modelo aún
+  no guarda la fecha de autorización, criterio conservador). Aplica a
+  comprobantes que generan Compra (factura, notas de crédito/débito,
+  liquidación de compra); quedan fuera guías de remisión, comprobantes de
+  retención y comprobantes ya procesados. Lógica en `lib/plazo-retencion.ts`
+  (`calcularPlazoRetencion`, `esPendienteRetencion`) y UI en
+  `components/indicador-plazo-retencion.tsx`.
 - **Contabilizar (Procesado → Contabilizado):** contabiliza la Compra/Venta
   vinculada y genera su asiento en la misma transacción; si el asiento falla
   (p. ej. cuenta por defecto inactiva) hace rollback, muestra el error y el
@@ -989,10 +1011,17 @@ bloqueado y consultable con «Ver»).
   relacionado (`numDocModificado`) en la bandeja y en «Ver». `FormCompra` también
   ofrece Nota de crédito/débito.
 - **Ver (R3 ampliada):** `vistaComprobanteSri` reutiliza la ventana modal de
-  `components/ver-documento.tsx`: muestra tipo, número, clave de acceso, fecha,
+  `components/ver-documento.tsx`. Al abrir el ojito, la pestaña principal muestra
+  el **PDF/RIDE del comprobante** (generado en
+  `/empresa/{id}/comprobantes-sri/{id}/pdf`): para facturas usa el RIDE oficial
+  con QR de `@betalyx/facturacion-ec/ride` (`lib/comprobantes-sri-pdf.ts`), y si
+  el origen es el TXT/CSV sin detalle de ítems muestra una línea resumen; para
+  otros tipos o claves no válidas genera una representación gráfica equivalente.
+  La pestaña **Datos y asiento** conserva tipo, número, clave de acceso, fecha,
   emisor/receptor con RUC, estado SRI, fase, documento relacionado y vinculado,
   origen, montos y el asiento del documento vinculado (con badge «Cuadra») o un
   texto explicativo según la fase (recibido / procesado / archivado / anulado).
+  El modal incluye un enlace **Abrir PDF** en una pestaña nueva.
 - **Seed demo:** 10 comprobantes SRI por empresa (6 recibidos y 4 emitidos:
   facturas, notas de crédito con documento relacionado, comprobante de retención,
   guía de remisión y factura anulada), todos en fase RECIBIDO. No consumen el

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CheckCircle2,
   Eye,
+  ExternalLink,
   Info,
   Lock,
   TriangleAlert,
@@ -16,7 +18,7 @@ import type {
 } from "@/lib/documentos";
 import { cn, money } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -41,10 +43,17 @@ const ESTADO_META: Record<
  */
 export function VerDocumento({ documento }: { documento: DocumentoVista }) {
   const [abierto, setAbierto] = useState(false);
+  const [modo, setModo] = useState<"pdf" | "detalle">(
+    documento.pdfUrl ? "pdf" : "detalle",
+  );
   const disparadorRef = useRef<HTMLButtonElement>(null);
   const cerrarRef = useRef<HTMLButtonElement>(null);
   const tituloId = useId();
   const estado = ESTADO_META[documento.estado];
+  const tipoDoc = documento.campos.find(
+    (c) => c.etiqueta === "Tipo de comprobante",
+  )?.valor;
+  const etiquetaPdf = tipoDoc ? `${tipoDoc} PDF` : "Comprobante PDF";
 
   useEffect(() => {
     if (!abierto) return;
@@ -87,20 +96,28 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
         <Eye className="size-4" />
       </button>
 
-      {abierto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={tituloId}
-        >
+      {abierto &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={tituloId}
+          >
           <button
             type="button"
             aria-label="Cerrar"
             onClick={cerrar}
             className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
           />
-          <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+          <div
+            className={cn(
+              "relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl",
+              documento.pdfUrl
+                ? "h-[92vh] max-h-[92vh] max-w-5xl"
+                : "max-h-[90vh] max-w-2xl",
+            )}
+          >
             <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -127,12 +144,51 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              <p className="mb-4 flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-                <Lock className="mt-0.5 size-3.5 shrink-0" />
-                Vista de solo lectura. Revisa que el comprobante y su registro
-                sean correctos.
-              </p>
+            {documento.pdfUrl && (
+              <div className="flex items-center gap-1 border-b border-border bg-muted/30 px-4 py-1.5">
+                <button
+                  type="button"
+                  onClick={() => setModo("pdf")}
+                  className={cn(
+                    "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    modo === "pdf"
+                      ? "bg-card text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {etiquetaPdf}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModo("detalle")}
+                  className={cn(
+                    "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    modo === "detalle"
+                      ? "bg-card text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Datos y asiento
+                </button>
+              </div>
+            )}
+
+            {documento.pdfUrl && modo === "pdf" ? (
+              <div className="min-h-0 flex-1 bg-muted/30 p-2 sm:p-3">
+                <iframe
+                  key={documento.pdfUrl}
+                  src={`${documento.pdfUrl}#view=FitH`}
+                  title={`Comprobante PDF ${documento.referencia}`}
+                  className="h-full w-full rounded-lg border border-border bg-white"
+                />
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto px-5 py-4">
+                <p className="mb-4 flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+                  <Lock className="mt-0.5 size-3.5 shrink-0" />
+                  Vista de solo lectura. Revisa que el comprobante y su registro
+                  sean correctos.
+                </p>
 
               <section aria-label="Comprobante">
                 <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -208,25 +264,42 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
                   />
                 )}
               </section>
-            </div>
+              </div>
+            )}
 
-            <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Lock className="size-3" />
                 Solo lectura
               </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={cerrar}
-              >
-                Cerrar
-              </Button>
+              <div className="flex items-center gap-2">
+                {documento.pdfUrl && (
+                  <a
+                    href={documento.pdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                    )}
+                  >
+                    <ExternalLink />
+                    Abrir PDF
+                  </a>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={cerrar}
+                >
+                  Cerrar
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

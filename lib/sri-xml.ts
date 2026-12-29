@@ -192,10 +192,11 @@ export function parsearXmlSri(xml: string): ResultadoComprobanteSri {
   const limpio = limpiarXml(xml);
   const tipo = tipoDesdeRaiz(limpio);
   if (!tipo) {
+    const raiz =
+      /<([A-Za-z][A-Za-z0-9_.-]*)[\s>/]/.exec(limpio)?.[1] ?? "desconocida";
     return {
       ok: false,
-      error:
-        "No se reconoce el tipo de comprobante del XML (raíz o codDoc desconocidos).",
+      error: `No se reconoce el tipo de comprobante del XML (raíz «${raiz}» o codDoc desconocidos).`,
     };
   }
 
@@ -416,15 +417,19 @@ const COLUMNAS_CSV: Record<string, string> = {
   claveacceso: "claveacceso",
   numero: "numero",
   numerocomprobante: "numero",
+  seriecomprobante: "numero",
+  numeroserie: "numero",
   fechaemision: "fechaemision",
   fecha: "fechaemision",
   rucemisor: "rucemisor",
   razonsocialemisor: "razonsocialemisor",
   emisor: "razonsocialemisor",
   rucreceptor: "rucreceptor",
+  identificacionreceptor: "rucreceptor",
   razonsocialreceptor: "razonsocialreceptor",
   receptor: "razonsocialreceptor",
   baseimponible: "baseimponible",
+  valorsinimpuestos: "baseimponible",
   subtotal: "baseimponible",
   base: "baseimponible",
   iva: "iva",
@@ -438,12 +443,31 @@ const COLUMNAS_CSV: Record<string, string> = {
 };
 
 /**
- * Parsea un CSV de comprobantes con encabezados (separado por coma o punto y
- * coma). Columnas reconocidas: tipo, claveAcceso, numero, fechaEmision,
- * rucEmisor, razonSocialEmisor, rucReceptor, razonSocialReceptor,
- * baseImponible, iva, total, estadoSri, documentoRelacionado (y direccion
- * opcional). Devuelve un resultado por fila de datos para reportar errores sin
- * descartar las filas válidas.
+ * Normaliza el RUC contra la empresa: si el SRI reporta solo la cédula (10
+ * dígitos) de una persona natural cuyo RUC es cédula + "001", lo devuelve como
+ * el RUC de 13 dígitos registrado en la empresa.
+ */
+export function normalizarRucContraEmpresa(ruc: string, rucEmpresa: string): string {
+  const limpio = ruc.replace(/\D/g, "");
+  const empresa = rucEmpresa.replace(/\D/g, "");
+  if (
+    limpio.length === 10 &&
+    empresa.length === 13 &&
+    `${limpio}001` === empresa
+  ) {
+    return empresa;
+  }
+  return limpio;
+}
+
+/**
+ * Parsea un CSV/TSV de comprobantes con encabezados (separado por coma, punto y
+ * coma o tabulador; este último es el formato TXT de recibidos del SRI).
+ * Columnas reconocidas: tipo, claveAcceso, numero/serieComprobante,
+ * fechaEmision, rucEmisor, razonSocialEmisor, rucReceptor/identificacionReceptor,
+ * razonSocialReceptor, baseImponible/valorSinImpuestos, iva, total, estadoSri,
+ * documentoRelacionado (y direccion opcional). Devuelve un resultado por fila
+ * de datos para reportar errores sin descartar las filas válidas.
  */
 export function parsearCsvSri(texto: string): ResultadoComprobanteSri[] {
   const lineas = texto
@@ -455,11 +479,15 @@ export function parsearCsvSri(texto: string): ResultadoComprobanteSri[] {
     return [
       {
         ok: false,
-        error: "El CSV debe tener una fila de encabezados y al menos una fila de datos.",
+        error: "El archivo debe tener una fila de encabezados y al menos una fila de datos.",
       },
     ];
   }
-  const delim = lineas[0].includes(";") ? ";" : ",";
+  const delim = lineas[0].includes("\t")
+    ? "\t"
+    : lineas[0].includes(";")
+      ? ";"
+      : ",";
   const encabezados = parsearLineaCsv(lineas[0], delim).map((h) => {
     const clave = normalizarClave(h);
     return COLUMNAS_CSV[clave] ?? clave;

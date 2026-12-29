@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireEmpresa } from "@/lib/auth";
 import {
+  normalizarRucContraEmpresa,
   parsearCsvSri,
   parsearXmlSri,
   type ComprobanteSriImportado,
@@ -216,16 +217,22 @@ export async function importarComprobantesAction(
       continue;
     }
     const ext = nombre.toLowerCase().split(".").pop() ?? "";
-    const texto = await archivo.text();
-    if (ext === "xml") {
+    if (!["xml", "csv", "txt"].includes(ext)) {
+      errores.push(
+        `${nombre}: formato no soportado (solo .xml, .csv o .txt).`,
+      );
+      continue;
+    }
+    const texto = (await archivo.text()).replace(/^\uFEFF/, "");
+    // Detectar por contenido: el SRI a veces entrega el reporte tabular con
+    // extensión .xml, y también puede venir un XML renombrado como .txt.
+    if (texto.trimStart().startsWith("<")) {
       agregar(parsearXmlSri(texto), nombre);
-    } else if (ext === "csv") {
+    } else {
       const resultados = parsearCsvSri(texto);
       resultados.forEach((r, i) =>
         agregar(r, resultados.length > 1 ? `${nombre} [${i + 1}]` : nombre),
       );
-    } else {
-      errores.push(`${nombre}: formato no soportado (solo .xml o .csv).`);
     }
   }
   if (xmlPegado) agregar(parsearXmlSri(xmlPegado), "XML pegado");
@@ -235,8 +242,8 @@ export async function importarComprobantesAction(
   let omitidos = 0;
 
   for (const { data, origen } of pendientes) {
-    const rucEmisor = data.rucEmisor.replace(/\D/g, "");
-    const rucReceptor = data.rucReceptor.replace(/\D/g, "");
+    const rucEmisor = normalizarRucContraEmpresa(data.rucEmisor, rucEmpresa);
+    const rucReceptor = normalizarRucContraEmpresa(data.rucReceptor, rucEmpresa);
 
     let direccion: "RECIBIDO" | "EMITIDO";
     if (rucEmisor === rucEmpresa && rucReceptor !== rucEmpresa) {
@@ -275,6 +282,21 @@ export async function importarComprobantesAction(
       continue;
     }
 
+    const nombreEmisor = data.razonSocialEmisor.trim();
+    const razonSocialEmisor =
+      nombreEmisor && !/^\d+$/.test(nombreEmisor)
+        ? nombreEmisor
+        : direccion === "EMITIDO"
+          ? ctx.empresa.razonSocial
+          : rucEmisor;
+    const nombreReceptor = data.razonSocialReceptor.trim();
+    const razonSocialReceptor =
+      nombreReceptor && !/^\d+$/.test(nombreReceptor)
+        ? nombreReceptor
+        : direccion === "RECIBIDO"
+          ? ctx.empresa.razonSocial
+          : rucReceptor;
+
     try {
       await prisma.comprobanteSri.create({
         data: {
@@ -285,9 +307,9 @@ export async function importarComprobantesAction(
           numero: data.numero,
           fechaEmision: data.fechaEmision,
           rucEmisor,
-          razonSocialEmisor: data.razonSocialEmisor || rucEmisor,
+          razonSocialEmisor,
           rucReceptor,
-          razonSocialReceptor: data.razonSocialReceptor || rucReceptor,
+          razonSocialReceptor,
           baseImponible: data.baseImponible,
           iva: data.iva,
           total: data.total,

@@ -38,9 +38,10 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
             </h2>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Sube XML del SRI (factura, nota de crédito/débito, comprobante de
-              retención, guía de remisión, liquidación de compra, nota de venta)
-              o un CSV con el mismo detalle. Cada comprobante se clasifica como
-              recibido o emitido según el RUC de la empresa.
+              retención, guía de remisión, liquidación de compra, nota de venta),
+              un CSV con el mismo detalle o el reporte TXT de recibidos del SRI.
+              Cada comprobante se clasifica como recibido o emitido según el RUC
+              de la empresa.
             </p>
           </div>
         </div>
@@ -84,12 +85,12 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
 
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex min-w-[260px] flex-1 flex-col gap-1.5">
-              <Label htmlFor="sri-archivos">Archivos XML o CSV</Label>
+              <Label htmlFor="sri-archivos">Archivos XML, CSV o TXT</Label>
               <Input
                 id="sri-archivos"
                 name="archivos"
                 type="file"
-                accept=".xml,.csv,text/xml,application/xml,text/csv"
+                accept=".xml,.csv,.txt,text/xml,application/xml,text/csv,text/plain"
                 multiple
                 className="h-auto py-1.5 file:mr-3"
               />
@@ -106,7 +107,7 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
 
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer select-none hover:text-foreground">
-              ¿Sin archivo? Pega un XML o revisa el formato CSV
+              ¿Sin archivo? Pega un XML o revisa el formato CSV/TXT
             </summary>
             <div className="mt-2.5 flex flex-col gap-2">
               <Label htmlFor="sri-xml">Pegar XML</Label>
@@ -124,10 +125,13 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
                   razonSocialEmisor, rucReceptor, razonSocialReceptor,
                   baseImponible, iva, total, estadoSri, documentoRelacionado
                 </code>
-                . Fecha dd/mm/aaaa o aaaa-mm-dd; separador coma o punto y coma.
-                El tipo puede ser FACTURA, NOTA_CREDITO, NOTA_DEBITO,
-                COMPROBANTE_RETENCION, GUIA_REMISION, LIQUIDACION_COMPRA o
-                NOTA_VENTA.
+                . También se acepta el TXT de comprobantes recibidos del SRI
+                (columnas separadas por tabulador: RUC_EMISOR,
+                TIPO_COMPROBANTE, SERIE_COMPROBANTE, CLAVE_ACCESO, etc.).
+                Fecha dd/mm/aaaa o aaaa-mm-dd; separador coma, punto y coma o
+                tabulador. El tipo puede ser FACTURA, NOTA_CREDITO,
+                NOTA_DEBITO, COMPROBANTE_RETENCION, GUIA_REMISION,
+                LIQUIDACION_COMPRA o NOTA_VENTA.
               </p>
             </div>
           </details>

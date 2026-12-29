@@ -1808,3 +1808,68 @@ avance.
   submódulo dentro del grupo **Contabilidad** (después de ATS). La ruta
   `/empresa/{id}/declaraciones-sri` y sus permisos no cambian; el breadcrumb
   ahora muestra `Contabilidad / Declaraciones SRI`.
+
+### Comprobantes SRI: indicador de plazo de retención
+
+- Nuevo `lib/plazo-retencion.ts`: calcula el vencimiento a **5 días hábiles**
+  desde la fecha de emisión (lun–vie, sin feriados nacionales) y clasifica cada
+  compra recibida pendiente en **prioridad alta** (vencida), **prioridad media**
+  (por vencer: ≤2 días hábiles o vence hoy) o **prioridad baja** (a tiempo).
+- En `/empresa/{id}/comprobantes-sri` (vistas Recibidos y Todos, **para todas
+  las empresas** sin exigir el flag `agenteRetencion`) se agregó un card
+  resumen con conteo por prioridad y una columna **Plazo retención** con badge
+  **Prioridad alta / media / baja**, días restantes o vencidos y tooltip con la
+  fecha límite. Aplica a comprobantes recibidos autorizados en fase Recibido
+  que generan Compra; guías, comprobantes de retención y comprobantes
+  procesados no se marcan.
+- Verificado con `tsc --noEmit`, ESLint y render autenticado contra la BD demo:
+  card con 3 de prioridad alta, badges y tooltips por fila, 0 errores.
+  Documentado en `docs/modulos.md` §12 y `docs/README.md`.
+
+### Fix: modales de Comprobantes SRI recortados dentro de la fila
+
+- Al abrir **Procesar** (o **Ver** / **Revisar**) desde una fila, el modal
+  quedaba posicionado y recortado dentro de la tabla: el `backdrop-filter` de
+  `.glass` en la card crea un bloque contenedor para descendientes `fixed` y el
+  contenedor `overflow-x-auto` de la tabla lo recortaba.
+- `ModalProcesarComprobante`, `ModalRevisarComprobante` y `VerDocumento` ahora
+  renderizan su modal con `createPortal(..., document.body)`; también se portó
+  el aviso de error de `AccionesComprobanteSri`. Así ocupan todo el viewport,
+  quedan centrados y visibles por encima de la tabla.
+- Verificado con Playwright (Chrome headless): al hacer clic en **Procesar** y
+  **Ver**, el diálogo queda como hijo directo de `BODY` con rectángulo
+  `1280×800` (viewport completo), centrado y sin errores de consola.
+
+### Comprobantes SRI: importación de TXT del SRI y detección por contenido
+
+- La carga de comprobantes ahora acepta `.txt` además de `.xml` y `.csv`.
+  `parsearCsvSri` detecta tabuladores y aliases del reporte de recibidos del SRI
+  (`SERIE_COMPROBANTE`, `IDENTIFICACION_RECEPTOR`, `VALOR_SIN_IMPUESTOS`).
+- La acción detecta el formato por contenido: un reporte tabular con extensión
+  `.xml` o un XML renombrado como `.txt` también se procesa.
+- Se normaliza la cédula de 10 dígitos al RUC de persona natural `cédula + 001`
+  cuando coincide con la empresa, para que los recibidos del SRI se clasifiquen
+  como **RECIBIDO** (caso `0928947613` → `0928947613001`).
+- Verificado con el TXT real de 14 facturas: 14/14 filas parseadas y clasificadas
+  como recibidas; `tsc --noEmit` y ESLint sin errores.
+
+### Comprobantes SRI: vista PDF/RIDE en el ojito «Ver»
+
+- El ojito de la bandeja ahora abre el modal con una pestaña principal **Factura
+  PDF** (para facturas) que incrusta el RIDE generado en
+  `/empresa/{id}/comprobantes-sri/{id}/pdf`; la pestaña **Datos y asiento**
+  conserva la vista de solo lectura anterior.
+- `lib/comprobantes-sri-pdf.ts`: para facturas con clave de acceso de 49 dígitos
+  genera el RIDE con QR usando `@betalyx/facturacion-ec/ride` (si hay XML con
+  detalle de ítems los muestra; si viene del TXT/CSV usa una línea resumen
+  «Bienes y/o servicios según comprobante electrónico SRI»). Para otros tipos o
+  claves sintéticas genera una representación gráfica equivalente con PDFKit.
+- Importación corregida: si el reporte TXT/CSV no trae razón social del receptor
+  (el parser ponía el RUC), se guarda la razón social de la empresa; se
+  actualizaron los 14 comprobantes ya importados de la empresa 7.
+- `X-Frame-Options` pasa de `DENY` a `SAMEORIGIN` en Next, `Caddyfile` y el
+  proxy Caddy del VPS para permitir incrustar el PDF propio en el modal sin
+  abrir el sitio a terceros.
+- Verificado con el PDF real de la factura 001-022-000270506 (`pdftotext` y
+  render PNG), y con Playwright en local: modal con iframe del PDF, pestaña de
+  datos/asiento y 0 errores de consola.

@@ -7,6 +7,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   Ban,
   Check,
@@ -285,23 +286,25 @@ export function AccionesComprobanteSri({
         />
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-2.5 rounded-xl border border-destructive/30 bg-card p-3 text-left text-xs text-foreground shadow-xl"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
-          <p className="flex-1 leading-relaxed">{error}</p>
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            aria-label="Cerrar aviso"
-            className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+      {error &&
+        createPortal(
+          <div
+            role="alert"
+            className="fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-2.5 rounded-xl border border-destructive/30 bg-card p-3 text-left text-xs text-foreground shadow-xl"
           >
-            <X className="size-3.5" />
-          </button>
-        </div>
-      )}
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <p className="flex-1 leading-relaxed">{error}</p>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              aria-label="Cerrar aviso"
+              className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
@@ -392,7 +395,7 @@ function ModalProcesarComprobante({
     );
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4"
       role="dialog"
@@ -656,7 +659,8 @@ function ModalProcesarComprobante({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -795,7 +799,7 @@ function ModalRevisarComprobante({
     );
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4"
       role="dialog"
@@ -1113,6 +1117,7 @@ function ModalRevisarComprobante({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

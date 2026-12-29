@@ -22,7 +22,16 @@ import {
   AccionesComprobanteSri,
   type ComprobanteSriAccionInput,
 } from "@/components/acciones-comprobante-sri";
+import {
+  IndicadorPlazoRetencion,
+  ResumenPlazoRetencion,
+} from "@/components/indicador-plazo-retencion";
 import { VerDocumento } from "@/components/ver-documento";
+import {
+  calcularPlazoRetencion,
+  esPendienteRetencion,
+} from "@/lib/plazo-retencion";
+import { ahoraEcuador } from "@/lib/tiempo";
 import { vistaAsiento, vistaComprobanteSri } from "@/lib/documentos";
 import {
   SUSTENTO_TRIBUTARIO_DEFECTO,
@@ -140,6 +149,7 @@ export default async function ComprobantesSriPage({
     tiposRetencion,
     proveedores,
     clientes,
+    comprobantesPendientesRetencion,
   ] = await Promise.all([
     prisma.comprobanteSri.findMany({
       where,
@@ -232,12 +242,34 @@ export default async function ComprobantesSriPage({
           select: { id: true, razonSocial: true, identificacion: true },
         })
       : Promise.resolve([]),
+    prisma.comprobanteSri.findMany({
+      where: {
+        empresaId: emp.id,
+        direccion: "RECIBIDO",
+        estadoSri: "AUTORIZADO",
+        fase: "RECIBIDO",
+      },
+      select: {
+        id: true,
+        direccion: true,
+        tipo: true,
+        estadoSri: true,
+        fase: true,
+        fechaEmision: true,
+      },
+    }),
   ]);
 
   const credencialSri = await prisma.credencialSri.findUnique({
     where: { empresaId: emp.id },
     select: { id: true },
   });
+
+  const hoy = ahoraEcuador();
+  const plazosPendientesRetencion = comprobantesPendientesRetencion
+    .filter((c) => esPendienteRetencion(c))
+    .map((c) => calcularPlazoRetencion(c.fechaEmision, hoy));
+  const mostrarPlazoRetencion = vista !== "emitidos";
 
   const compraIds = comprobantes
     .map((c) => c.compraId)
@@ -311,7 +343,14 @@ export default async function ComprobantesSriPage({
     const documentoVinculado = vinculado
       ? `${vinculado.tipo} ${vinculado.numero} (${ESTADO_DOC_LABEL[vinculado.estado] ?? vinculado.estado})`
       : null;
-    const documento = vistaComprobanteSri(c, { documentoVinculado, asiento });
+    const documento = vistaComprobanteSri(c, {
+      documentoVinculado,
+      asiento,
+      pdfUrl: `/empresa/${emp.id}/comprobantes-sri/${c.id}/pdf`,
+    });
+    const plazoRetencion = esPendienteRetencion(c)
+      ? calcularPlazoRetencion(c.fechaEmision, hoy)
+      : null;
     const puedeAjustar = Boolean(
       c.fase === "PROCESADO" &&
         c.estadoSri === "AUTORIZADO" &&
@@ -363,7 +402,7 @@ export default async function ComprobantesSriPage({
         Boolean(c.compraId || c.ventaId),
       borrador,
     };
-    return { c, vinculado, documento, accion };
+    return { c, vinculado, documento, accion, plazoRetencion };
   });
 
   const hayFiltros = Boolean(q || tipoFiltro || estadoFiltro || faseFiltro);
@@ -438,6 +477,10 @@ export default async function ComprobantesSriPage({
           </CardContent>
         </Card>
       </div>
+
+      {mostrarPlazoRetencion && (
+        <ResumenPlazoRetencion plazos={plazosPendientesRetencion} />
+      )}
 
       {/* Pestañas Recibidos / Emitidos / Todos */}
       <nav
@@ -566,13 +609,16 @@ export default async function ComprobantesSriPage({
                   <TableHead className="text-right">Montos</TableHead>
                   <TableHead>Estado SRI</TableHead>
                   <TableHead>Fase</TableHead>
+                  {mostrarPlazoRetencion && (
+                    <TableHead>Plazo retención</TableHead>
+                  )}
                   <TableHead className="pr-5 text-right">
                     {esContador ? "Acciones" : "Ver"}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filas.map(({ c, vinculado, documento, accion }) => (
+                {filas.map(({ c, vinculado, documento, accion, plazoRetencion }) => (
                   <TableRow key={c.id}>
                     <TableCell className="pl-5 whitespace-nowrap text-muted-foreground tabular-nums">
                       {fechaCorta(c.fechaEmision)}
@@ -653,6 +699,17 @@ export default async function ComprobantesSriPage({
                         </p>
                       ) : null}
                     </TableCell>
+                    {mostrarPlazoRetencion && (
+                      <TableCell>
+                        {plazoRetencion ? (
+                          <IndicadorPlazoRetencion plazo={plazoRetencion} />
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground">
+                            —
+                          </span>
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell className="pr-5">
                       <div className="flex items-center justify-end gap-1">
                         <VerDocumento documento={documento} />

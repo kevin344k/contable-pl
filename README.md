@@ -10,7 +10,7 @@ de costo, libro diario/mayor, generador de diarios, asiento manual y ventana
 «Ver» con el comprobante y su asiento), los **porcentajes de retención**
 configurables con cálculo automático en Ventas/Compras y reportes de
 retenciones que cuadran con los valores guardados, y la **bandeja de
-Comprobantes SRI** con importación XML/CSV y flujo Recibido → Procesado →
+Comprobantes SRI** con importación XML/CSV/TXT y flujo Recibido → Procesado →
 Contabilizado.
 
 > **Marca propia**: la estructura de menú y flujos se inspiran en Contafácil,
@@ -132,7 +132,7 @@ Contabilizado.
 - **Comprobantes SRI (R4)**: bandeja en `comprobantes-sri` (nueva entrada de
   menú; contador y cliente en solo lectura) con tarjetas por fase, pestañas
   Recibidos/Emitidos/Todos, filtros por tipo/estado SRI/fase/texto; importación
-  de XML/CSV del SRI (clasificación recibido/emitido por RUC, deduplicación y
+  de XML/CSV/TXT del SRI (clasificación recibido/emitido por RUC, deduplicación y
   errores por archivo/fila); flujo **Recibido → Procesado** (identifica/crea
   proveedor o cliente por RUC, crea o vincula Compra/Venta pendiente con
   retenciones R2 y forma de pago/sustento) **→ Revisar y contabilizar**
@@ -242,7 +242,7 @@ components/
   consulta-sri.tsx                Hook/panel de consulta y autocompletado desde el SRI
   tipos-retencion.tsx             CRUD del catálogo de tipos de retención (R2)
   reporte-retenciones.tsx         Reporte de retenciones ventas/compras (R2)
-  importar-comprobantes-sri.tsx   Carga de XML/CSV del SRI (R4)
+  importar-comprobantes-sri.tsx   Carga de XML/CSV/TXT del SRI (R4)
   acciones-comprobante-sri.tsx    Modal Procesar y acciones de la bandeja SRI (R4)
   form-venta.tsx / form-compra.tsx
 lib/
@@ -258,7 +258,8 @@ lib/
   datos-tributarios.ts            Sustento tributario SRI (14 opciones) y tipos de contribuyente
   sri-consulta.ts                 Consulta server-side de la ficha pública del contribuyente (RUC/cédula)
   comprobantes-sri.ts             Tipos, estados SRI, fases y destino contable de comprobantes (R4)
-  sri-xml.ts                      Parser de XML/CSV de comprobantes electrónicos del SRI (R4)
+  sri-xml.ts                      Parser de XML/CSV/TXT de comprobantes electrónicos del SRI (R4)
+  comprobantes-sri-pdf.ts         Generador del RIDE/PDF para comprobantes SRI importados (R4)
   reglas-contables.ts             Labels contables, categorías de gasto y formato de número de asiento
   contabilidad/generador.ts       Generador de asientos (reglas, validaciones, lote, pendientes)
   documentos.ts                   View-models de solo lectura para la ventana «Ver»
@@ -454,7 +455,7 @@ contable.TU_IP.sslip.io {
 	header {
 		-Server
 		X-Content-Type-Options nosniff
-		X-Frame-Options DENY
+		X-Frame-Options SAMEORIGIN
 		Referrer-Policy strict-origin-when-cross-origin
 	}
 }

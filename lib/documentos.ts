@@ -91,6 +91,8 @@ export type DocumentoVista = {
   campos: CampoVista[];
   montos: MontoVista[];
   observacion?: string;
+  /** URL del PDF/RIDE del comprobante SRI (si está disponible). */
+  pdfUrl?: string;
   /** Texto propio para el bloque «sin asiento» (opcional). */
   sinAsientoTexto?: string;
   asiento?: AsientoVista | null;
@@ -350,6 +352,7 @@ export function vistaComprobanteSri(
   opciones?: {
     documentoVinculado?: string | null;
     asiento?: AsientoVista | null;
+    pdfUrl?: string;
   },
 ): DocumentoVista {
   const campos: CampoVista[] = [
@@ -380,7 +383,7 @@ export function vistaComprobanteSri(
   campos.push(
     {
       etiqueta: "Origen",
-      valor: c.xml ? "XML del SRI" : "Importado por CSV",
+      valor: c.xml ? "XML del SRI" : "Importado por TXT/CSV",
     },
     { etiqueta: "Registrado", valor: fechaCorta(c.createdAt) },
   );
@@ -416,6 +419,7 @@ export function vistaComprobanteSri(
       { etiqueta: "IVA", valor: aNumero(c.iva), tono: "normal" },
       { etiqueta: "Total del comprobante", valor: aNumero(c.total), tono: "total" },
     ],
+    pdfUrl: opciones?.pdfUrl,
     sinAsientoTexto,
     asiento: opciones?.asiento ?? null,
   };
