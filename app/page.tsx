@@ -8,13 +8,9 @@ import {
   Calculator,
   Check,
   CheckCircle2,
-  ExternalLink,
   FileSignature,
-  Globe,
   Layers,
   LockKeyhole,
-  Mail,
-  MapPin,
   MessageCircle,
   Phone,
   Receipt,
@@ -24,6 +20,7 @@ import {
 import { getUsuarioActual } from "@/lib/auth";
 import { cn } from "@/lib/format";
 import { PoweredBy } from "@/components/powered-by";
+import { ContactForm } from "@/components/contact-form";
 import { SiteHeader } from "@/components/site-header";
 import { SiteMotion } from "@/components/site-motion";
 
@@ -186,12 +183,7 @@ export default async function HomePage() {
 
           <div className="relative mx-auto grid max-w-6xl gap-14 px-5 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             <div>
-              <p className="site-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.055] px-4 py-1.5 text-[11px] font-medium tracking-wide text-slate-200 backdrop-blur-xl">
-                <Sparkles className="size-3.5 text-[#f5b400]" />
-                Facturación electrónica · Contabilidad · Firma digital
-              </p>
-
-              <h1 className="site-rise site-delay-1 mt-6 text-4xl leading-[1.06] font-semibold tracking-tight text-balance text-white sm:text-6xl">
+              <h1 className="site-rise site-delay-1 text-4xl leading-[1.06] font-semibold tracking-tight text-balance text-white sm:text-6xl">
                 Tu contabilidad,{" "}
                 <span className="site-gold">más fácil</span> y en orden.
               </h1>
@@ -276,65 +268,28 @@ export default async function HomePage() {
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(38rem_22rem_at_10%_10%,rgba(0,90,206,0.18),transparent_65%),radial-gradient(34rem_22rem_at_92%_85%,rgba(245,180,0,0.12),transparent_65%)]"
           />
           <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-              <div data-reveal>
+            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+              <div id="contacto" className="scroll-mt-28" data-reveal>
                 <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
                   Asesoría y contacto
                 </p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
-                  Leidy Alexandra Almeida Bravo
+                  Hablemos de tu empresa
                 </h2>
-                <p className="site-gold mt-2 text-sm font-semibold tracking-wide">
-                  Contadora Pública Autorizada · MBA
-                </p>
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
-                  Contabilidad, tributación y asesoría empresarial. Soluciones
-                  contables y tributarias para tu negocio.
+                  Cuéntanos qué necesitas y te contactamos. También puedes
+                  escribirnos directamente a{" "}
+                  <a
+                    href="mailto:contacto@easycontab.com"
+                    className="font-medium text-[#f8d47a] hover:underline"
+                  >
+                    contacto@easycontab.com
+                  </a>
+                  .
                 </p>
 
-                <div
-                  id="contacto"
-                  className="mt-6 grid scroll-mt-28 gap-2.5 sm:grid-cols-2"
-                >
-                  <a
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="site-btn-gold h-11 px-4 text-sm"
-                  >
-                    <MessageCircle className="size-4" />
-                    WhatsApp
-                  </a>
-                  <a
-                    href="tel:+593992229115"
-                    className="site-btn-glass h-11 px-4 text-sm"
-                  >
-                    <Phone className="size-4" />
-                    099 222 9115
-                  </a>
-                  <a
-                    href="mailto:leidy.almeida04@outlook.es"
-                    className="site-glass-soft flex min-w-0 items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white"
-                  >
-                    <Mail className="size-4 shrink-0 text-[#72e0ea]" />
-                    <span className="truncate">leidy.almeida04@outlook.es</span>
-                  </a>
-                  <div className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200">
-                    <MapPin className="size-4 shrink-0 text-[#f5b400]" />
-                    Guayaquil, Ecuador
-                  </div>
-                  <a
-                    href="https://www.linkedin.com/in/leidy-almeida-bravo-1560b884"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white sm:col-span-2"
-                  >
-                    <Globe className="size-4 shrink-0 text-[#72e0ea]" />
-                    <span className="truncate">
-                      LinkedIn: /in/leidy-almeida-bravo-1560b884
-                    </span>
-                    <ExternalLink className="ml-auto size-3.5 shrink-0 text-slate-400" />
-                  </a>
+                <div className="mt-6">
+                  <ContactForm />
                 </div>
               </div>
 
@@ -366,20 +321,9 @@ export default async function HomePage() {
                     </p>
                   ))}
                 </div>
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
-                  <a
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="site-btn-gold h-10 px-5 text-xs"
-                  >
-                    <MessageCircle className="size-3.5" />
-                    Agendar asesoría
-                  </a>
-                  <span className="text-[11px] text-slate-400">
-                    Atención personalizada
-                  </span>
-                </div>
+                <p className="mt-6 border-t border-white/10 pt-5 text-[11px] text-slate-400">
+                  Atención personalizada para empresas y emprendedores.
+                </p>
               </div>
             </div>
           </div>
@@ -781,19 +725,13 @@ export default async function HomePage() {
             </p>
             <ul className="mt-3 flex flex-col gap-2 text-xs text-slate-400">
               <li>
-                <a href="tel:+593992229115" className="hover:text-white">
-                  099 222 9115
-                </a>
-              </li>
-              <li>
                 <a
-                  href="mailto:leidy.almeida04@outlook.es"
+                  href="mailto:contacto@easycontab.com"
                   className="hover:text-white"
                 >
-                  leidy.almeida04@outlook.es
+                  contacto@easycontab.com
                 </a>
               </li>
-              <li>Guayaquil, Ecuador</li>
               <li>
                 <a
                   href="https://labsproductivity.com"
