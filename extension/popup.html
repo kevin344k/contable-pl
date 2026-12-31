@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EasyContab SRI — Recibidos</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="cabecera">
+        <img src="icons/icon48.png" alt="" width="32" height="32" />
+        <div>
+          <h1>EasyContab · SRI Recibidos</h1>
+          <p>Trae comprobantes recibidos por rango de fechas</p>
+        </div>
+      </header>
+
+      <section class="bloque">
+        <h2>Conexión con EasyContab</h2>
+        <label for="app-url">URL de EasyContab</label>
+        <input id="app-url" type="url" placeholder="https://contable.labsproductivity.com" autocomplete="off" />
+        <label for="token">Token de extensión</label>
+        <input id="token" type="password" placeholder="ecx_..." autocomplete="off" spellcheck="false" />
+        <div class="fila">
+          <button id="btn-probar" type="button" class="secundario">Probar conexión</button>
+          <span id="config-status" class="ayuda" role="status"></span>
+        </div>
+        <p class="nota">
+          Genera el token en EasyContab → empresa → Comprobantes SRI. La
+          extensión no pide ni guarda tu clave del SRI.
+        </p>
+      </section>
+
+      <section class="bloque">
+        <h2>Recorrido de recibidos</h2>
+        <button id="btn-abrir-sri" type="button" class="enlace">Abrir SRI → Comprobantes recibidos</button>
+
+        <div class="fila-dos">
+          <div>
+            <label for="desde">Desde</label>
+            <input id="desde" type="date" />
+          </div>
+          <div>
+            <label for="hasta">Hasta</label>
+            <input id="hasta" type="date" />
+          </div>
+        </div>
+        <div class="atajos">
+          <button type="button" class="chip" data-atajo="mes-anterior">Mes anterior</button>
+          <button type="button" class="chip" data-atajo="mes-actual">Mes actual</button>
+          <button type="button" class="chip" data-atajo="este-anio">Este año</button>
+        </div>
+
+        <div class="fila-dos">
+          <div>
+            <label for="tipo">Tipo de comprobante</label>
+            <select id="tipo">
+              <option value="01">Factura</option>
+              <option value="03">Nota de crédito</option>
+              <option value="04">Nota de débito</option>
+              <option value="06">Guía de remisión</option>
+              <option value="07">Comprobante de retención</option>
+              <option value="TODOS">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="max">Máx. por ejecución</label>
+            <input id="max" type="number" min="1" max="2000" step="1" value="300" />
+          </div>
+        </div>
+        <p id="rango-info" class="ayuda"></p>
+
+        <div class="acciones">
+          <button id="btn-iniciar" type="button" class="primario">Traer recibidos</button>
+          <button id="btn-reanudar" type="button" class="secundario oculto">Reanudar</button>
+          <button id="btn-detener" type="button" class="peligro" disabled>Detener</button>
+        </div>
+        <p id="job-aviso" class="nota" role="alert"></p>
+      </section>
+
+      <section class="bloque estado">
+        <div class="fila">
+          <h2>Estado</h2>
+          <span id="estado-badge" class="badge">Inactivo</span>
+        </div>
+        <p id="estado-mensaje" class="mensaje">Configura la conexión, abre el SRI, elige el rango y pulsa «Traer recibidos».</p>
+        <div class="barra" aria-hidden="true">
+          <div id="progreso-barra"></div>
+        </div>
+        <p id="progreso-consulta" class="ayuda"></p>
+        <dl class="stats">
+          <div><dt>XML descargados</dt><dd id="stat-descargados">0</dd></div>
+          <div><dt>Importados</dt><dd id="stat-importados">0</dd></div>
+          <div><dt>Omitidos</dt><dd id="stat-omitidos">0</dd></div>
+          <div><dt>Errores</dt><dd id="stat-errores">0</dd></div>
+        </dl>
+        <details id="detalle-errores" class="errores oculto">
+          <summary>Ver últimos errores</summary>
+          <ul id="errores-lista"></ul>
+        </details>
+      </section>
+
+      <footer class="pie">
+        La sesión del SRI se usa localmente en tu navegador. Solo se envían los
+        XML descargados a la URL de EasyContab configurada.
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -2,6 +2,12 @@
 
 Documento para continuar mañana desde la PC del trabajo. Fecha: **31-12-2026**.
 
+> **Estado (31-12-2026):** Fase 1 (token/endpoint/UI) y Fase 2 (extensión
+> `extension/` con recorrido por rango, paginación, descarga/envío de XML,
+> checkpoint, reanudar y espera de captcha) implementadas y verificadas en
+> local con mocks. Pendiente probar contra el portal real del SRI y publicar en
+> Chrome Web Store / Edge Add-ons. Ver `extension/README.md`.
+
 ## Objetivo
 
 Crear una extensión de Chrome/Edge (Manifest V3) que ayude a traer

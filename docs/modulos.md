@@ -915,9 +915,9 @@ lógica de negocio; puede abordarse al final o enlazarse a documentación extern
 |---|---|
 | **Ruta** | `/empresa/{id}/comprobantes-sri` (entrada de menú «Comprobantes SRI», visible para contador y cliente) |
 | **Rol** | Contador (carga, procesa, contabiliza, anula, reactiva, elimina) y cliente (solo lectura + «Ver») |
-| **Estado** | ✅ Funcional (22-12-2026) — base R4; **descarga automática de emitidos desde el portal SRI por rango de fechas (30-12-2026)**; recibidos por XML/CSV/TXT (captcha en el portal) y envío SOAP en Fase 6. La carga XML/CSV también está disponible en `firma-electronica` |
-| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/sincronizar-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `components/indicador-plazo-retencion.tsx`, `app/actions/comprobantes-sri.ts`, `app/actions/sri-emitidos.ts`, `lib/comprobantes-sri.ts`, `lib/comprobantes-sri-importar.ts`, `lib/sri-xml.ts`, `lib/sri-emitidos.ts`, `lib/sri-en-linea.ts`, `lib/plazo-retencion.ts` |
-| **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` (relaciones `compraId`/`ventaId` únicos opcionales y `creoDocumento`) — migración `20261222220904_comprobantes_sri` |
+| **Estado** | ✅ Funcional (22-12-2026) — base R4; **descarga automática de emitidos desde el portal SRI por rango de fechas (30-12-2026)**; **recibidos mediante extensión de navegador con token/API (31-12-2026)** y carga XML/CSV/TXT; envío SOAP en Fase 6. La carga XML/CSV también está disponible en `firma-electronica` |
+| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/sincronizar-sri.tsx`, `components/extension-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `app/api/extension/`, `lib/extension/token.ts`, `extension/` (Chrome/Edge MV3), `components/indicador-plazo-retencion.tsx`, `app/actions/comprobantes-sri.ts`, `app/actions/sri-emitidos.ts`, `lib/comprobantes-sri.ts`, `lib/comprobantes-sri-importar.ts`, `lib/sri-xml.ts`, `lib/sri-emitidos.ts`, `lib/sri-en-linea.ts`, `lib/plazo-retencion.ts` |
+| **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` — migración `20261222220904_comprobantes_sri`; `TokenExtension` (hash del token de la extensión) — migración `20261231135609_token_extension` |
 
 **Para qué sirve (Contafácil):** centralizar en una sola ventana todos los
 comprobantes electrónicos **recibidos y emitidos** por la empresa, clasificados
@@ -966,6 +966,17 @@ bloqueado y consultable con «Ver»).
   iniciar sesión y reintenta el día una vez. No requiere migración. Los
   **recibidos** siguen por XML/CSV/TXT porque el portal les exige un captcha
   invisible.
+- **Extensión de navegador para recibidos (31-12-2026):** sección «Extensión
+  de navegador · Recibidos del SRI» en la bandeja para generar/copiar/revocar
+  tokens (solo contador; hash SHA-256 en `TokenExtension`). La API
+  `GET /api/extension/ping` y `POST /api/extension/sri/comprobantes` autentica
+  con `Bearer`, valida empresa contador y guarda los XML con el mismo parser y
+  deduplicación. La extensión `extension/` (Manifest V3) usa la sesión abierta
+  del SRI: recorre rango Desde/Hasta (mes completo con día 0; parcial día por
+  día), pagina, descarga cada XML, filtra por fecha, reanuda con checkpoint y
+  claves procesadas, espera captcha si aparece y envía lotes automáticamente;
+  no lee ni guarda credenciales del SRI. Ver `extension/README.md` y
+  `docs/extension-sri-pasos.md`.
 - **Bandeja:** tarjetas de resumen (en bandeja con desglose recibidos /
   emitidos / anulados, y conteo por fase), pestañas **Recibidos / Emitidos /
   Todos** con contadores, filtros GET por texto (número, clave, RUC, razón

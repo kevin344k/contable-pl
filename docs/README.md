@@ -89,8 +89,10 @@ menú lateral), con marca, código e identidad propias.
   venza el plazo de 5 días hábiles, con días hábiles restantes) sobre compras
   recibidas pendientes de procesar. El botón **Sincronizar con SRI** descarga
   automáticamente los comprobantes **emitidos** del portal por rango de fechas
-  (día por día, hasta ayer, XML original, sin captcha); los recibidos siguen
-  por XML/CSV/TXT por el captcha del portal y el envío SOAP queda para Fase 6.
+  (día por día, hasta ayer, XML original, sin captcha); los recibidos se pueden
+traer con la **extensión de navegador** (`extension/`, token + endpoint seguro,
+recorrido por rango y envío automático de XML) o manualmente por XML/CSV/TXT; el
+envío SOAP queda para Fase 6.
   Ver [`modulos.md`](./modulos.md) §12.
 - **Firma electrónica — certificado `.p12` y carga XML ✅ (24-12-2026):** nuevo
   apartado en el sidebar **Firma electrónica** (solo contador) donde se sube el

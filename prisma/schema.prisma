@@ -196,6 +196,7 @@ model Empresa {
   facturasElectronicas FacturaElectronica[]
   secuenciasSri    SecuenciaSri[]
   declaracionesSri DeclaracionSri[]
+  tokensExtension  TokenExtension[]
 }
 
 model Usuario {
@@ -212,6 +213,27 @@ model Usuario {
   credencialesSriSubidas CredencialSri[]
   facturasCreadas      FacturaElectronica[] @relation("FacturaCreadaPor")
   declaracionesGeneradas DeclaracionSri[] @relation("DeclaracionGeneradaPor")
+  tokensExtension      TokenExtension[]
+}
+
+/// Token de acceso para la extensión de navegador que descarga comprobantes
+/// recibidos del SRI. Solo se guarda el hash SHA-256; el token en claro se
+/// muestra una única vez al generarlo y puede revocarse.
+model TokenExtension {
+  id         Int       @id @default(autoincrement())
+  empresaId  Int
+  usuarioId  Int
+  nombre     String    @default("Extensión Chrome")
+  tokenHash  String    @unique
+  activo     Boolean   @default(true)
+  ultimoUso  DateTime?
+  createdAt  DateTime  @default(now())
+
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([empresaId, activo])
+  @@index([usuarioId])
 }
 
 /// Certificado de firma electrónica (.p12/.pfx) que el contador sube para la

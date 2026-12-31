@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { FileText, Lock, Search, X } from "lucide-react";
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ImportarComprobantesSri } from "@/components/importar-comprobantes-sri";
+import { ExtensionSri } from "@/components/extension-sri";
 import { SincronizarSriButton } from "@/components/sincronizar-sri";
 import {
   AccionesComprobanteSri,
@@ -412,6 +414,33 @@ export default async function ComprobantesSriPage({
     { id: "todos", label: "Todos", n: total },
   ];
 
+  const tokensExtension = esContador
+    ? await prisma.tokenExtension.findMany({
+        where: { empresaId: emp.id },
+        orderBy: [{ activo: "desc" }, { createdAt: "desc" }],
+        take: 10,
+        select: {
+          id: true,
+          nombre: true,
+          activo: true,
+          createdAt: true,
+          ultimoUso: true,
+        },
+      })
+    : [];
+
+  const h = await headers();
+  const hostRaw = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const host = hostRaw.split(",")[0].trim();
+  const proto =
+    (h.get("x-forwarded-proto") ?? "").split(",")[0].trim() ||
+    (host.startsWith("localhost") || host.startsWith("127.")
+      ? "http"
+      : "https");
+  const origenApp = host
+    ? `${proto}://${host}`
+    : "https://contable.labsproductivity.com";
+
   return (
     <div>
       <PageHeader
@@ -427,7 +456,20 @@ export default async function ComprobantesSriPage({
       </PageHeader>
 
       {esContador ? (
-        <ImportarComprobantesSri empresaId={emp.id} />
+        <>
+          <ImportarComprobantesSri empresaId={emp.id} />
+          <ExtensionSri
+            empresaId={emp.id}
+            origen={origenApp}
+            tokens={tokensExtension.map((t) => ({
+              id: t.id,
+              nombre: t.nombre,
+              activo: t.activo,
+              createdAt: t.createdAt.toISOString(),
+              ultimoUso: t.ultimoUso?.toISOString() ?? null,
+            }))}
+          />
+        </>
       ) : (
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0" />

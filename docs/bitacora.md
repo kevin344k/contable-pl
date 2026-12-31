@@ -1940,3 +1940,29 @@ avance.
   maskable. Se eliminó el `app/favicon.ico` anterior.
 - `proxy.ts` excluye `*.webmanifest` del chequeo de sesión para que el
   navegador pueda leer el manifest sin iniciar sesión.
+
+### Extensión de navegador para comprobantes recibidos del SRI
+
+- **Backend:** modelo `TokenExtension` (migración `20261231135609_token_extension`)
+  con token aleatorio `ecx_…` guardado solo como hash SHA-256, revocable y con
+  `ultimoUso`. Acciones `generarTokenExtensionAction` y
+  `revocarTokenExtensionAction` (solo contador/plan Contabilidad), sección
+  **Extensión de navegador · Recibidos del SRI** en Comprobantes SRI (URL,
+  generar/copiar token, listar y revocar).
+- **API para la extensión:** `GET /api/extension/ping` y
+  `POST /api/extension/sri/comprobantes` con `Authorization: Bearer <token>`.
+  Validan token, usuario contador activo y empresa con plan Contabilidad;
+  reutilizan `parsearXmlSri` y `guardarComprobantesSri` (clasificación,
+  deduplicación y errores claros). `proxy.ts` excluye `api/extension/` de la
+  cookie de sesión y se permite CORS solo para orígenes `chrome-extension://`.
+- **Extensión (`extension/`):** Manifest V3 con popup (URL, token, rango
+  Desde/Hasta con atajos, tipo, límite, progreso y Detener/Reanudar),
+  `background.js` (ping y envío de lotes XML) y `content.js` (recorrido por
+  rango: mes completo con día 0, parcial día por día; paginación; descarga de
+  XML con la sesión del SRI; validación por clave; filtro por fecha; guarda
+  claves procesadas y checkpoint; espera captcha; no lee ni guarda credenciales
+  del SRI).
+- Verificado: E2E backend 23 checks ✓ (token hash/revocación, ping/OPTIONS,
+  importación XML, duplicados, RUC ajeno, errores y limpieza), popup con Chrome
+  mock (rango, reanudar, conexión) y content script con fixture SRI (mes
+  completo día 0, rango parcial día 5 y 6, envío de lote y deduplicación).

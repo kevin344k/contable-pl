@@ -152,8 +152,9 @@ Contabilizado.
 - Balances e informes contables, asiento de cierre e índices financieros.
 - Comprobantes de retención emitidos/recibidos como documento contable y su
   asiento, ATS XML, formularios 103/104, DIMM, envío/autorización SOAP del SRI
-  con certificado `.p12` y descarga automática de comprobantes recibidos
-  (captcha en el portal; los emitidos ya se descargan por rango de fechas).
+  con certificado `.p12` y publicación/pruebas en el SRI real de la extensión
+  de navegador para recibidos (`extension/`; los emitidos ya se descargan por
+  rango de fechas desde el servidor).
 - Nómina: empleados, roles de pago, IESS, préstamos, anticipos.
 - Firmador PDF con certificado `.p12` y web services SOAP del SRI.
 - Importación de Excel/CSV, exportación a Excel/PDF, RIDE.
