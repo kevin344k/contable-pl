@@ -203,14 +203,14 @@ export default async function HomePage() {
             <div className="site-rise site-delay-2 relative mx-auto w-full max-w-[400px]">
               <div className="site-glow" />
               <div className="site-glass relative overflow-hidden rounded-[2.2rem] p-2">
-                <div className="relative overflow-hidden rounded-[1.8rem] bg-[#012257]">
+                <div className="relative overflow-hidden rounded-[1.8rem] bg-black">
                   <Image
                     src="/asesora-leidy-almeida.jpg"
                     width={1227}
                     height={1600}
                     alt="Leidy Alexandra Almeida Bravo, Contadora Pública Autorizada · MBA"
                     priority
-                    className="h-[430px] w-full object-cover object-top mix-blend-screen sm:h-[500px]"
+                    className="h-[430px] w-full object-cover object-top sm:h-[500px]"
                   />
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/50 bg-[#012257]/85 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#f8d47a] uppercase backdrop-blur-xl">
