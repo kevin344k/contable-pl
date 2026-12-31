@@ -12,11 +12,19 @@ import { createHash } from "node:crypto";
  * al navegador ni usar un navegador automatizado.
  */
 
-const SRI_ORIGIN = "https://srienlinea.sri.gob.ec";
+export const SRI_ORIGIN = "https://srienlinea.sri.gob.ec";
 export const SRI_PORTAL_URL = `${SRI_ORIGIN}/sri-en-linea/`;
-const SRI_RECIBIDOS_URL =
-  `${SRI_ORIGIN}/comprobantes-electronicos-internet/pages/consultas/recibidos/comprobantesRecibidos.jsf` +
-  "?pathMPT=Facturacion";
+/**
+ * Entrada de autenticación de SRI en Línea (SPA Angular). Debe iniciarse con
+ * su cliente Keycloak (`app-sri-claves-angular`) y no entrando directo a un
+ * `.jsf` legado: si se entra por `tuportal-internet` o un `GeneraToken.jsp`,
+ * el portal cierra la sesión al volver del login.
+ */
+export const SRI_LOGIN_URL =
+  `${SRI_ORIGIN}/auth/realms/Internet/protocol/openid-connect/auth` +
+  "?client_id=app-sri-claves-angular" +
+  `&redirect_uri=${encodeURIComponent(`${SRI_ORIGIN}/sri-en-linea/contribuyente/perfil`)}` +
+  "&response_type=code&scope=openid%20profile%20email";
 
 const TIMEOUT_MS = 20_000;
 const MAX_REDIRECCIONES = 12;
@@ -32,9 +40,44 @@ export type ResultadoAccesoSri =
   | { ok: true; mensaje: string }
   | { ok: false; mensaje: string };
 
-type JarCookies = Map<string, string>;
+type CookieSri = {
+  nombre: string;
+  valor: string;
+  dominio: string;
+  hostOnly: boolean;
+  path: string;
+  secure: boolean;
+  expira: number | null;
+};
 
-function guardarCookies(jar: JarCookies, respuesta: Response) {
+/**
+ * Tarro de cookies con dominio y ruta, como un navegador. El SRI repite
+ * nombres como `JSESSIONID` en `/tuportal-internet`, `/auth` y
+ * `/comprobantes-electronicos-internet`; guardar solo un valor por nombre
+ * pisaba la sesión del portal y hacía que el login se cerrara al volver.
+ */
+export type JarCookies = Map<string, CookieSri>;
+
+export function crearJarSri(): JarCookies {
+  return new Map();
+}
+
+function claveCookie(dominio: string, path: string, nombre: string) {
+  return `${dominio}|${path}|${nombre}`;
+}
+
+function pathPorDefecto(pathname: string) {
+  if (!pathname || !pathname.startsWith("/")) return "/";
+  const idx = pathname.lastIndexOf("/");
+  if (idx <= 0) return "/";
+  return pathname.slice(0, idx);
+}
+
+function guardarCookies(
+  jar: JarCookies,
+  respuesta: Response,
+  urlSolicitud: string,
+) {
   const setCookies =
     typeof respuesta.headers.getSetCookie === "function"
       ? respuesta.headers.getSetCookie()
@@ -42,25 +85,127 @@ function guardarCookies(jar: JarCookies, respuesta: Response) {
         ? [respuesta.headers.get("set-cookie") as string]
         : [];
 
+  let hostSolicitud: string;
+  let pathSolicitud: string;
+  try {
+    const u = new URL(urlSolicitud);
+    hostSolicitud = u.hostname.toLowerCase();
+    pathSolicitud = u.pathname || "/";
+  } catch {
+    return;
+  }
+
   for (const raw of setCookies) {
-    const first = raw.split(";")[0] ?? "";
+    const partes = raw.split(";");
+    const first = (partes.shift() ?? "").trim();
     const idx = first.indexOf("=");
     if (idx <= 0) continue;
     const nombre = first.slice(0, idx).trim();
     const valor = first.slice(idx + 1).trim();
-    if (!valor || /max-age=0/i.test(raw)) {
-      jar.delete(nombre);
+
+    let dominio = hostSolicitud;
+    let hostOnly = true;
+    let path = pathPorDefecto(pathSolicitud);
+    let secure = false;
+    let expira: number | null = null;
+    let borrar = !valor;
+
+    for (const atributo of partes) {
+      const [claveRaw, ...resto] = atributo.trim().split("=");
+      const clave = claveRaw.trim().toLowerCase();
+      const valorAtributo = resto.join("=").trim();
+      if (clave === "domain" && valorAtributo) {
+        dominio = valorAtributo.replace(/^\./, "").toLowerCase();
+        hostOnly = false;
+      } else if (clave === "path" && valorAtributo.startsWith("/")) {
+        path = valorAtributo;
+      } else if (clave === "secure") {
+        secure = true;
+      } else if (clave === "max-age") {
+        const segundos = Number(valorAtributo);
+        if (Number.isFinite(segundos)) {
+          if (segundos <= 0) borrar = true;
+          else expira = Date.now() + segundos * 1000;
+        }
+      } else if (clave === "expires") {
+        const t = Date.parse(valorAtributo);
+        if (Number.isFinite(t)) {
+          if (t <= Date.now()) borrar = true;
+          else if (expira === null) expira = t;
+        }
+      }
+    }
+
+    // Un dominio de cookie debe pertenecer al host que la emite.
+    if (
+      !hostOnly &&
+      hostSolicitud !== dominio &&
+      !hostSolicitud.endsWith(`.${dominio}`)
+    ) {
+      continue;
+    }
+
+    const clave = claveCookie(dominio, path, nombre);
+    if (borrar) {
+      jar.delete(clave);
+      // Al expirar una cookie de Path=/ también se limpian variantes hijas
+      // que el navegador eliminaría si coinciden nombre y dominio.
+      if (path === "/") {
+        for (const k of [...jar.keys()]) {
+          const c = jar.get(k);
+          if (c && c.nombre === nombre && c.dominio === dominio) {
+            jar.delete(k);
+          }
+        }
+      }
     } else {
-      jar.set(nombre, valor);
+      jar.set(clave, {
+        nombre,
+        valor,
+        dominio,
+        hostOnly,
+        path,
+        secure,
+        expira,
+      });
     }
   }
 }
 
-function cookieHeader(jar: JarCookies) {
-  return [...jar.entries()].map(([nombre, valor]) => `${nombre}=${valor}`).join("; ");
+function cookieHeader(jar: JarCookies, urlSolicitud: string) {
+  let u: URL;
+  try {
+    u = new URL(urlSolicitud);
+  } catch {
+    return "";
+  }
+  const host = u.hostname.toLowerCase();
+  const path = u.pathname || "/";
+  const ahora = Date.now();
+  const cookies: CookieSri[] = [];
+
+  for (const [clave, c] of jar.entries()) {
+    if (c.expira !== null && c.expira <= ahora) {
+      jar.delete(clave);
+      continue;
+    }
+    const dominioOk = c.hostOnly
+      ? host === c.dominio
+      : host === c.dominio || host.endsWith(`.${c.dominio}`);
+    if (!dominioOk) continue;
+    const pathOk =
+      path === c.path ||
+      (path.startsWith(c.path) &&
+        (c.path.endsWith("/") || path[c.path.length] === "/"));
+    if (!pathOk) continue;
+    cookies.push(c);
+  }
+
+  cookies.sort((a, b) => b.path.length - a.path.length);
+  return cookies.map((c) => `${c.nombre}=${c.valor}`).join("; ");
 }
 
-async function solicitar(
+export async function solicitarSri(
   url: string,
   options: { method?: string; body?: string; headers?: Record<string, string> },
   jar: JarCookies,
@@ -74,19 +219,20 @@ async function solicitar(
   };
 
   for (let i = 0; i <= MAX_REDIRECCIONES; i += 1) {
+    const cookie = cookieHeader(jar, urlActual);
     const respuesta = await fetch(urlActual, {
       method: metodo,
       body,
       headers: {
         ...headers,
-        ...(jar.size > 0 ? { Cookie: cookieHeader(jar) } : {}),
+        ...(cookie ? { Cookie: cookie } : {}),
       },
       redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
-    guardarCookies(jar, respuesta);
+    guardarCookies(jar, respuesta, urlActual);
 
     const location = respuesta.headers.get("location");
     if (
@@ -189,24 +335,37 @@ export function normalizarUsuarioSri(usuario: string, ciAdicional?: string | nul
   };
 }
 
+export type ResultadoInicioSesionSri =
+  | {
+      ok: true;
+      jar: JarCookies;
+      url: string;
+      html: string;
+      mensaje: string;
+    }
+  | { ok: false; mensaje: string };
+
 /**
- * Verifica que las credenciales permitan iniciar sesión en SRI en Línea.
- * No ejecuta consultas de comprobantes (el portal protegido con captcha se
- * maneja aparte); solo confirma el acceso a la cuenta.
+ * Inicia sesión en SRI en Línea (Keycloak) con las credenciales del
+ * contribuyente y devuelve la sesión (cookies) junto con la página final.
+ * No ejecuta consultas de comprobantes; `urlInicial` permite pedir que el
+ * portal redirija a una pantalla concreta después del login.
  */
-export async function verificarAccesoSriEnLinea({
+export async function iniciarSesionSriEnLinea({
   usuario,
   ciAdicional,
   clave,
+  urlInicial = SRI_LOGIN_URL,
 }: {
   usuario: string;
   ciAdicional?: string | null;
   clave: string;
-}): Promise<ResultadoAccesoSri> {
-  const jar: JarCookies = new Map();
+  urlInicial?: string;
+}): Promise<ResultadoInicioSesionSri> {
+  const jar: JarCookies = crearJarSri();
 
   try {
-    const inicial = await solicitar(SRI_RECIBIDOS_URL, {}, jar);
+    const inicial = await solicitarSri(urlInicial, {}, jar);
     if (!inicial.html.includes("kc-form-login")) {
       return {
         ok: false,
@@ -237,7 +396,7 @@ export async function verificarAccesoSriEnLinea({
     datos.set("password", prepararClaveSri(clave));
     datos.set("login", "Ingresar");
 
-    const respuesta = await solicitar(
+    const respuesta = await solicitarSri(
       formulario.accion,
       {
         method: "POST",
@@ -290,6 +449,9 @@ export async function verificarAccesoSriEnLinea({
 
     return {
       ok: true,
+      jar,
+      url: respuesta.url,
+      html: respuesta.html,
       mensaje: "Acceso a SRI en Línea verificado correctamente.",
     };
   } catch (error) {
@@ -300,11 +462,35 @@ export async function verificarAccesoSriEnLinea({
           "El SRI tardó demasiado en responder. Intenta nuevamente en unos minutos.",
       };
     }
-    console.error("verificarAccesoSriEnLinea", error);
+    console.error("iniciarSesionSriEnLinea", error);
     return {
       ok: false,
       mensaje:
         "No se pudo conectar con SRI en Línea. Verifica la conexión e intenta nuevamente.",
     };
   }
+}
+
+/**
+ * Verifica que las credenciales permitan iniciar sesión en SRI en Línea.
+ * No ejecuta consultas de comprobantes (el portal protegido con captcha se
+ * maneja aparte); solo confirma el acceso a la cuenta.
+ */
+export async function verificarAccesoSriEnLinea({
+  usuario,
+  ciAdicional,
+  clave,
+}: {
+  usuario: string;
+  ciAdicional?: string | null;
+  clave: string;
+}): Promise<ResultadoAccesoSri> {
+  const resultado = await iniciarSesionSriEnLinea({
+    usuario,
+    ciAdicional,
+    clave,
+  });
+  return resultado.ok
+    ? { ok: true, mensaje: resultado.mensaje }
+    : { ok: false, mensaje: resultado.mensaje };
 }
