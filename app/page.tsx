@@ -217,19 +217,6 @@ export default async function HomePage() {
                   Conocer los planes
                 </Link>
               </div>
-
-              <div className="site-rise site-delay-4 mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300">
-                {[
-                  "Facturas autorizadas por el SRI",
-                  "RIDE PDF con QR",
-                  "Firma electrónica desde $9",
-                ].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="size-3.5 text-[#f5b400]" />
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <div className="site-rise site-delay-2 relative mx-auto w-full max-w-[400px]">
