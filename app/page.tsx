@@ -152,7 +152,6 @@ const ASESORIA_SERVICIOS = [
   "Cumplimiento legal y planificación fiscal",
   "Afiliación del IESS",
   "Creación de empresas SAS",
-  "Generación de firmas electrónicas",
 ];
 
 export default async function HomePage() {
@@ -258,7 +257,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Asesoría y contacto */}
+        {/* Asesoría */}
         <section
           id="asesoria"
           className="relative scroll-mt-24 overflow-hidden border-b border-white/10 bg-[#051732] py-16 sm:py-20"
@@ -268,63 +267,30 @@ export default async function HomePage() {
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(38rem_22rem_at_10%_10%,rgba(0,90,206,0.18),transparent_65%),radial-gradient(34rem_22rem_at_92%_85%,rgba(245,180,0,0.12),transparent_65%)]"
           />
           <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-              <div id="contacto" className="scroll-mt-28" data-reveal>
-                <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
-                  Asesoría y contacto
-                </p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
-                  Hablemos de tu empresa
-                </h2>
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
-                  Cuéntanos qué necesitas y te contactamos. También puedes
-                  escribirnos directamente a{" "}
-                  <a
-                    href="mailto:contacto@easycontab.com"
-                    className="font-medium text-[#f8d47a] hover:underline"
-                  >
-                    contacto@easycontab.com
-                  </a>
-                  .
-                </p>
+            <div className="max-w-2xl" data-reveal>
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+                Asesoría
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+                Asesoría contable y tributaria
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                Soluciones contables y tributarias para tu negocio.
+              </p>
+            </div>
 
-                <div className="mt-6">
-                  <ContactForm />
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ASESORIA_SERVICIOS.map((servicio, index) => (
+                <div
+                  key={servicio}
+                  data-reveal
+                  style={{ transitionDelay: `${(index % 3) * 80}ms` }}
+                  className="site-glass-soft flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[13px] text-slate-200 transition-colors hover:border-[#f5b400]/30"
+                >
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
+                  {servicio}
                 </div>
-              </div>
-
-              <div
-                className="site-glass rounded-[2rem] p-6 sm:p-8"
-                data-reveal
-              >
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-[#005ace]/25 text-[#9dccff]">
-                    <ShieldCheck className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      Servicios de asesoría
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      Acompañamiento contable y tributario
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                  {ASESORIA_SERVICIOS.map((servicio) => (
-                    <p
-                      key={servicio}
-                      className="flex items-start gap-2 text-[13px] text-slate-200"
-                    >
-                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
-                      {servicio}
-                    </p>
-                  ))}
-                </div>
-                <p className="mt-6 border-t border-white/10 pt-5 text-[11px] text-slate-400">
-                  Atención personalizada para empresas y emprendedores.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -665,6 +631,43 @@ export default async function HomePage() {
           </div>
         </section>
 
+
+        {/* Contacto */}
+        <section
+          id="contacto"
+          className="relative scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#061a38] py-16 sm:py-20"
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_24rem_at_15%_15%,rgba(0,90,206,0.2),transparent_65%),radial-gradient(34rem_22rem_at_90%_85%,rgba(245,180,0,0.12),transparent_65%)]"
+          />
+          <div className="relative mx-auto grid max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+            <div data-reveal>
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+                Contacto
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+                Hablemos de tu empresa
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
+                Cuéntanos qué necesitas y te contactamos. También puedes
+                escribirnos directamente a{" "}
+                <a
+                  href="mailto:contacto@easycontab.com"
+                  className="font-medium text-[#f8d47a] hover:underline"
+                >
+                  contacto@easycontab.com
+                </a>
+                .
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs text-slate-200">
+                <span className="size-2 rounded-full bg-[#f5b400] shadow-[0_0_12px_rgba(245,180,0,0.7)]" />
+                Atención personalizada para empresas y emprendedores
+              </div>
+            </div>
+            <ContactForm />
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-white/10 bg-[#030f24]">
