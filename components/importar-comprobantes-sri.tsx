@@ -28,24 +28,13 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
   return (
     <Card className="mb-4">
       <CardContent className="p-5">
-        <div className="mb-3 flex items-start gap-2.5">
+        <div className="mb-3 flex items-center gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <FileUp className="size-4" />
           </span>
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight">
-              Cargar comprobantes del SRI
-            </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Sube XML del SRI (factura, nota de crédito/débito, comprobante de
-              retención, guía de remisión, liquidación de compra, nota de venta),
-              un CSV con el mismo detalle o el reporte TXT de recibidos del SRI.
-              Cada comprobante se clasifica como recibido o emitido según el RUC
-              de la empresa. Solo se aceptan comprobantes cuyo emisor o
-              receptor coincida con el RUC de la empresa activa; los duplicados
-              se controlan por empresa.
-            </p>
-          </div>
+          <h2 className="text-sm font-semibold tracking-tight">
+            Cargar comprobantes
+          </h2>
         </div>
 
         <form action={formAction} className="flex flex-col gap-3">
@@ -66,13 +55,11 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
             >
               <p className="flex items-center gap-1.5 font-medium">
                 <CheckCircle2 className="size-3.5 text-[var(--success)]" />
-                {estado.importados ?? 0} comprobante
-                {(estado.importados ?? 0) === 1 ? "" : "s"} importado
+                {estado.importados ?? 0} importado
                 {(estado.importados ?? 0) === 1 ? "" : "s"} ·{" "}
                 {estado.omitidos ?? 0} omitido
-                {(estado.omitidos ?? 0) === 1 ? "" : "s"} (ya existían en esta
-                empresa) ·{" "}
-                {errores.length} error{errores.length === 1 ? "" : "es"}
+                {(estado.omitidos ?? 0) === 1 ? "" : "s"} · {errores.length}{" "}
+                error{errores.length === 1 ? "" : "es"}
               </p>
               {errores.length > 0 && (
                 <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[11px] text-muted-foreground">
@@ -88,7 +75,7 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
 
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex min-w-[260px] flex-1 flex-col gap-1.5">
-              <Label htmlFor="sri-archivos">Archivos XML, CSV o TXT</Label>
+              <Label htmlFor="sri-archivos">Archivos XML / CSV / TXT</Label>
               <Input
                 id="sri-archivos"
                 name="archivos"
@@ -104,16 +91,16 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
               ) : (
                 <FileUp />
               )}
-              {pendiente ? "Importando…" : "Importar comprobantes"}
+              {pendiente ? "Importando…" : "Importar"}
             </Button>
           </div>
 
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer select-none hover:text-foreground">
-              ¿Sin archivo? Pega un XML o revisa el formato CSV/TXT
+              Pegar XML
             </summary>
             <div className="mt-2.5 flex flex-col gap-2">
-              <Label htmlFor="sri-xml">Pegar XML</Label>
+              <Label htmlFor="sri-xml">XML del comprobante</Label>
               <Textarea
                 id="sri-xml"
                 name="xmlPegado"
@@ -121,21 +108,6 @@ export function ImportarComprobantesSri({ empresaId }: { empresaId: number }) {
                 placeholder="<factura>…</factura>"
                 className="font-mono text-[11px]"
               />
-              <p className="text-[11px] leading-relaxed">
-                CSV con encabezados:{" "}
-                <code className="break-all">
-                  tipo, claveAcceso, numero, fechaEmision, rucEmisor,
-                  razonSocialEmisor, rucReceptor, razonSocialReceptor,
-                  baseImponible, iva, total, estadoSri, documentoRelacionado
-                </code>
-                . También se acepta el TXT de comprobantes recibidos del SRI
-                (columnas separadas por tabulador: RUC_EMISOR,
-                TIPO_COMPROBANTE, SERIE_COMPROBANTE, CLAVE_ACCESO, etc.).
-                Fecha dd/mm/aaaa o aaaa-mm-dd; separador coma, punto y coma o
-                tabulador. El tipo puede ser FACTURA, NOTA_CREDITO,
-                NOTA_DEBITO, COMPROBANTE_RETENCION, GUIA_REMISION,
-                LIQUIDACION_COMPRA o NOTA_VENTA.
-              </p>
             </div>
           </details>
         </form>

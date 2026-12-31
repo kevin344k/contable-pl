@@ -6,8 +6,6 @@ import {
   CalendarDays,
   CheckCircle2,
   DownloadCloud,
-  ExternalLink,
-  FileUp,
   Loader2,
   RefreshCw,
   Square,
@@ -22,9 +20,6 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-const SRI_PORTAL_URL =
-  "https://srienlinea.sri.gob.ec/comprobantes-electronicos-internet/pages/consultas/recibidos/comprobantesRecibidos.jsf?pathMPT=Facturacion";
 
 function hoyEcuadorIso() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -278,8 +273,7 @@ export function SincronizarSriButton({
                     Traer comprobantes del SRI
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Comprobantes electrónicos emitidos, día por día y sin
-                    descargar uno por uno
+                    Emitidos por rango de fechas
                   </p>
                 </div>
               </div>
@@ -300,14 +294,13 @@ export function SincronizarSriButton({
                   <div className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2.5 text-xs leading-relaxed">
                     <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-primary" />
                     <span>
-                      Primero guarda las credenciales de SRI en Línea de esta
-                      empresa en{" "}
+                      Guarda primero las credenciales de SRI en Línea en{" "}
                       <Link
                         href={`/empresa/${empresaId}/firma-electronica#credenciales-sri`}
                         className="font-medium text-primary underline-offset-2 hover:underline"
                         onClick={cerrar}
                       >
-                        Firma y acceso SRI → Credenciales de SRI en Línea
+                        Firma y acceso SRI
                       </Link>
                       .
                     </span>
@@ -322,20 +315,6 @@ export function SincronizarSriButton({
 
               {tieneCredenciales && (
                 <>
-                  <div className="rounded-lg border border-border bg-muted/40 px-3 py-3 text-xs leading-relaxed text-muted-foreground">
-                    <p className="font-medium text-foreground">
-                      Facturas y comprobantes emitidos
-                    </p>
-                    <p className="mt-1">
-                      El SRI permite consultar los comprobantes{" "}
-                      <strong>emitidos</strong> día por día, hasta ayer. Aquí se
-                      recorren automáticamente todos los días del rango, se leen
-                      todas las páginas y se descarga el <strong>XML</strong> de
-                      cada comprobante nuevo para dejarlo en la bandeja de
-                      Comprobantes SRI. Los que ya existen se omiten.
-                    </p>
-                  </div>
-
                   <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr]">
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="sri-emitidos-desde">Desde</Label>
@@ -382,8 +361,7 @@ export function SincronizarSriButton({
 
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                     <CalendarDays className="size-3.5" />
-                    Hasta ayer ({ayer}). El día de hoy el SRI recién lo muestra
-                    mañana.
+                    Hasta ayer ({ayer}).
                   </div>
 
                   {progreso && (
@@ -454,8 +432,7 @@ export function SincronizarSriButton({
                       {resultado.importados === 0 &&
                         resultado.omitidos === 0 && (
                           <p className="mt-1 text-[11px] text-muted-foreground">
-                            El SRI no devolvió comprobantes de ese tipo en los
-                            días consultados.
+                            Sin comprobantes en ese rango.
                           </p>
                         )}
                     </div>
@@ -516,62 +493,6 @@ export function SincronizarSriButton({
                     )}
                   </div>
 
-                  <details className="rounded-lg border border-border bg-muted/20 px-3 py-2.5 text-xs text-muted-foreground">
-                    <summary className="cursor-pointer select-none font-medium text-foreground">
-                      ¿Y los comprobantes recibidos?
-                    </summary>
-                    <p className="mt-2 leading-relaxed">
-                      El portal del SRI pide un captcha invisible para listar
-                      los comprobantes recibidos, por eso no se pueden traer
-                      automáticamente desde el servidor. Descarga el reporte{" "}
-                      <strong>TXT/XML</strong> de recibidos en SRI en Línea y
-                      súbelo aquí:
-                    </p>
-                    <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-4">
-                      <li>
-                        Abre SRI en Línea y entra a{" "}
-                        <strong>
-                          Facturación Electrónica → Comprobantes electrónicos
-                          recibidos
-                        </strong>
-                        .
-                      </li>
-                      <li>
-                        Elige el período y el tipo de comprobante, completa la
-                        consulta y descarga el <strong>reporte TXT</strong> o
-                        los <strong>XML</strong>.
-                      </li>
-                      <li>
-                        Vuelve aquí y súbelos en{" "}
-                        <strong>Cargar comprobantes del SRI</strong>.
-                      </li>
-                    </ol>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Link
-                        href={`/empresa/${empresaId}/firma-electronica#cargar-xml`}
-                        className={buttonVariants({
-                          variant: "outline",
-                          size: "sm",
-                        })}
-                        onClick={cerrar}
-                      >
-                        <FileUp />
-                        Cargar XML/CSV
-                      </Link>
-                      <a
-                        href={SRI_PORTAL_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonVariants({
-                          variant: "default",
-                          size: "sm",
-                        })}
-                      >
-                        <ExternalLink />
-                        Abrir SRI en Línea
-                      </a>
-                    </div>
-                  </details>
                 </>
               )}
             </div>

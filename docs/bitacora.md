@@ -1999,3 +1999,21 @@ avance.
 - Verificado con E2E Playwright: 16 checks ✓ (página de vinculación, token por
   postMessage, confirmación con empresa/RUC, fallback sin extensión, cliente sin
   acceso) y mocks de popup, background y bridge sin errores.
+
+### Comprobantes SRI: interfaz más limpia
+
+- Se redujo el texto explicativo de la bandeja: descripción corta de página,
+  aviso de solo lectura breve, tarjetas de fase simplificadas y resumen de plazo
+  de retención compacto (sin subtítulos largos).
+- **Cargar comprobantes** quedó compacto: sin párrafo introductorio ni guía
+  extensa de CSV/TXT; solo selector de archivos, botón Importar y «Pegar XML»
+  desplegable. El resumen de importación usa «N importados · M omitidos · E
+  errores».
+- **Extensión de navegador** quedó colapsada por defecto con una línea; al
+  abrir muestra el acceso a «Vincular con EasyContab», generación de token
+  manual y lista de tokens existentes.
+- El modal **Traer comprobantes del SRI** eliminó el bloque explicativo largo y
+  la guía de recibidos; conserva rango, tipo, avance y errores.
+- Los modales de procesar/revisar/ver dejaron solo la información necesaria.
+- Verificado con `tsc`, ESLint y Playwright en la bandeja demo (textos largos
+  eliminados, extensión colapsada/desplegable y 0 errores de consola).

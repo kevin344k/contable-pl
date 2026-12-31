@@ -460,26 +460,17 @@ function ModalProcesarComprobante({
           )}
 
           {destino === null ? (
-            <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-3 text-xs leading-relaxed text-muted-foreground">
-              Este tipo de comprobante no genera compra/venta ni asiento
-              contable. Al procesarlo queda clasificado y archivado en fase
-              Procesado.
+            <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-3 text-xs text-muted-foreground">
+              No genera compra/venta ni asiento. Queda en fase Procesado.
             </p>
           ) : (
             <div className="flex flex-col gap-3.5">
-              <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                Se identificará automáticamente el{" "}
-                <span className="font-medium text-foreground">
-                  {esCompra ? "proveedor" : "cliente"}
-                </span>{" "}
-                por RUC:{" "}
+              <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+                Se creará una {esCompra ? "compra" : "venta"} pendiente para{" "}
                 <span className="font-medium text-foreground">
                   {terceroNombre}
                 </span>{" "}
-                ({terceroRuc}). Si no existe, se creará. Se generará una{" "}
-                {esCompra ? "compra" : "venta"} en estado{" "}
-                <span className="font-medium text-foreground">Pendiente</span>{" "}
-                lista para contabilizar.
+                ({terceroRuc}).
               </p>
 
               <div className="grid gap-3.5 sm:grid-cols-2">
@@ -848,15 +839,11 @@ function ModalRevisarComprobante({
             </div>
           )}
 
-          <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-            Ajusta el borrador de la{" "}
-            <span className="font-medium text-foreground">
-              {esCompra ? "compra" : "venta"}
-            </span>{" "}
-            vinculada antes de contabilizar. Los datos del comprobante SRI
-            (base {money(c.baseImponible)}, IVA {money(c.iva)}, total{" "}
-            {money(c.total)}) no cambian.
-          </p>
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <Badge variant="outline">Base {money(c.baseImponible)}</Badge>
+            <Badge variant="outline">IVA {money(c.iva)}</Badge>
+            <Badge variant="default">Total {money(c.total)}</Badge>
+          </div>
 
           <div className="flex flex-col gap-3.5">
             <div className="grid gap-3.5 sm:grid-cols-2">

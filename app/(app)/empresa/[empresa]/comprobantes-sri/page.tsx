@@ -430,10 +430,7 @@ export default async function ComprobantesSriPage({
 
   return (
     <div>
-      <PageHeader
-        titulo="Comprobantes SRI"
-        descripcion="Bandeja de comprobantes electrónicos recibidos y emitidos: estado del SRI, flujo Recibido → Procesado → Contabilizado y revisión del asiento contable."
-      >
+      <PageHeader titulo="Comprobantes SRI" descripcion="Recibidos y emitidos.">
         {esContador && (
           <SincronizarSriButton
             empresaId={emp.id}
@@ -457,10 +454,9 @@ export default async function ComprobantesSriPage({
           />
         </>
       ) : (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
-          <Lock className="mt-0.5 size-3.5 shrink-0" />
-          Solo lectura: puedes consultar la bandeja, filtrar y abrir el detalle
-          de los comprobantes. El contador carga, procesa y contabiliza.
+        <div className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="size-3.5" />
+          Solo lectura.
         </div>
       )}
 
@@ -478,9 +474,7 @@ export default async function ComprobantesSriPage({
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">
-              Fase Recibido (por procesar)
-            </p>
+            <p className="text-[11px] text-muted-foreground">Recibido</p>
             <p className="mt-1 font-mono text-lg font-semibold">
               {nFaseRecibido}
             </p>
@@ -488,7 +482,7 @@ export default async function ComprobantesSriPage({
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">Fase Procesado</p>
+            <p className="text-[11px] text-muted-foreground">Procesado</p>
             <p className="mt-1 font-mono text-lg font-semibold">
               {nFaseProcesado}
             </p>
@@ -496,9 +490,7 @@ export default async function ComprobantesSriPage({
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">
-              Fase Contabilizado
-            </p>
+            <p className="text-[11px] text-muted-foreground">Contabilizado</p>
             <p className="mt-1 font-mono text-lg font-semibold">
               {nFaseContabilizado}
             </p>
@@ -623,8 +615,8 @@ export default async function ComprobantesSriPage({
                 {hayFiltros
                   ? "Prueba con otro número, RUC, tipo, estado o fase."
                   : esContador
-                    ? "Carga archivos XML/CSV del SRI con el formulario de arriba."
-                    : "Cuando tu contador importe comprobantes, aparecerán aquí."}
+                    ? "Importa XML, CSV o TXT."
+                    : "Aquí verás los comprobantes de tu empresa."}
               </p>
             </div>
           ) : (

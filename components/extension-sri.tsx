@@ -9,6 +9,7 @@ import {
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   KeyRound,
   Loader2,
@@ -47,9 +48,9 @@ function fechaHora(valor: string) {
 }
 
 /**
- * Configuración de la extensión de navegador para traer comprobantes recibidos
- * del SRI. Aquí el contador genera/revoca tokens y copia la URL de EasyContab;
- * la extensión no guarda ni solicita las credenciales del SRI.
+ * Configuración de la extensión de navegador para comprobantes recibidos.
+ * La vinculación principal se hace desde el popup con «Vincular con
+ * EasyContab»; aquí quedan los tokens manuales como respaldo.
  */
 export function ExtensionSri({
   empresaId,
@@ -111,168 +112,166 @@ export function ExtensionSri({
 
   return (
     <Card className="mb-4">
-      <CardContent className="p-5">
-        <div className="mb-3 flex items-start gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-            <KeyRound className="size-4" />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight">
-              Extensión de navegador · Recibidos del SRI
-            </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Genera un token para que la extensión de Chrome/Edge descargue los
-              comprobantes <strong>recibidos</strong> del SRI por rango de fechas
-              y los envíe a esta bandeja. La extensión usa la sesión que inicias
-              en el navegador y <strong>no guarda tu usuario ni clave del SRI</strong>.
-              Desde el popup de la extensión también puedes pulsar{" "}
-              <strong>«Vincular con EasyContab»</strong> para conectarla
-              automáticamente con la empresa, sin copiar tokens.
+      <CardContent className="p-0">
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-2.5 px-5 py-4 transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <KeyRound className="size-4" />
+            </span>
+            <span className="text-sm font-semibold tracking-tight">
+              Extensión de navegador
+            </span>
+            <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+          </summary>
+
+          <div className="border-t border-border/60 p-5 pt-4">
+            <p className="mb-3 text-xs text-muted-foreground">
+              En el popup pulsa{" "}
+              <strong className="font-medium text-foreground">
+                Vincular con EasyContab
+              </strong>{" "}
+              o genera un token manual.
             </p>
-          </div>
-        </div>
 
-        <form
-          action={formAction}
-          className="flex flex-col gap-2 sm:flex-row sm:items-end"
-        >
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Label htmlFor="token-nombre">Nombre del dispositivo (opcional)</Label>
-            <Input
-              id="token-nombre"
-              name="nombre"
-              placeholder="Ej. Chrome oficina"
-              maxLength={80}
-              disabled={generando}
-            />
-          </div>
-          <Button type="submit" size="sm" disabled={generando}>
-            {generando ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <ShieldCheck />
-            )}
-            {generando ? "Generando…" : "Generar token"}
-          </Button>
-        </form>
-
-        {estado.error && (
-          <p
-            role="alert"
-            className="mt-3 flex items-start gap-1.5 text-xs text-destructive"
-          >
-            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-            {estado.error}
-          </p>
-        )}
-
-        {tokenVisible && (
-          <div
-            role="status"
-            className="mt-3 rounded-xl border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_10%,transparent)] p-3"
-          >
-            <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--success)]">
-              <CheckCircle2 className="size-4" />
-              Token generado{estado.nombre ? ` para ${estado.nombre}` : ""}
-            </p>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Input
-                readOnly
-                value={estado.token}
-                aria-label="Token de extensión"
-                onFocus={(e) => e.currentTarget.select()}
-                className="font-mono text-[11px]"
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => estado.token && copiar(estado.token, "token")}
-              >
-                {copiado === "token" ? <Check /> : <Copy />}
-                {copiado === "token" ? "Copiado" : "Copiar token"}
+            <form
+              action={formAction}
+              className="flex flex-col gap-2 sm:flex-row sm:items-end"
+            >
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Label htmlFor="token-nombre">Dispositivo (opcional)</Label>
+                <Input
+                  id="token-nombre"
+                  name="nombre"
+                  placeholder="Ej. Chrome oficina"
+                  maxLength={80}
+                  disabled={generando}
+                />
+              </div>
+              <Button type="submit" size="sm" disabled={generando}>
+                {generando ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <ShieldCheck />
+                )}
+                {generando ? "Generando…" : "Generar token"}
               </Button>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Cópialo ahora: por seguridad{" "}
-              <strong className="text-foreground">no se volverá a mostrar</strong>.
-              Si lo pierdes, genera uno nuevo y revoca el anterior.
-            </p>
-          </div>
-        )}
+            </form>
 
-        {okRevocar && (
-          <p
-            role="status"
-            className="mt-3 flex items-center gap-1.5 text-xs text-[var(--success)]"
-          >
-            <CheckCircle2 className="size-3.5" />
-            {okRevocar}
-          </p>
-        )}
-        {errorRevocar && (
-          <p
-            role="alert"
-            className="mt-3 flex items-center gap-1.5 text-xs text-destructive"
-          >
-            <TriangleAlert className="size-3.5" />
-            {errorRevocar}
-          </p>
-        )}
+            {estado.error && (
+              <p
+                role="alert"
+                className="mt-3 flex items-start gap-1.5 text-xs text-destructive"
+              >
+                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                {estado.error}
+              </p>
+            )}
 
-        <div className="mt-4">
-          <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            Tokens de esta empresa
-          </p>
-          {tokens.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              Aún no hay tokens. Genera el primero para conectar la extensión.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
-              {tokens.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-xs font-medium">
-                        {t.nombre}
-                      </span>
-                      <Badge variant={t.activo ? "success" : "muted"}>
-                        {t.activo ? "Activo" : "Revocado"}
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      Creado {fechaHora(t.createdAt)} ·{" "}
-                      {t.ultimoUso
-                        ? `Último uso ${fechaHora(t.ultimoUso)}`
-                        : "Sin uso todavía"}
-                    </p>
-                  </div>
-                  {t.activo && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => revocar(t.id)}
-                      disabled={revocando && revocandoId === t.id}
-                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            {tokenVisible && (
+              <div
+                role="status"
+                className="mt-3 rounded-xl border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_10%,transparent)] p-3"
+              >
+                <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--success)]">
+                  <CheckCircle2 className="size-4" />
+                  Token generado{estado.nombre ? ` para ${estado.nombre}` : ""}
+                </p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Input
+                    readOnly
+                    value={estado.token}
+                    aria-label="Token de extensión"
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="font-mono text-[11px]"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      estado.token && copiar(estado.token, "token")
+                    }
+                  >
+                    {copiado === "token" ? <Check /> : <Copy />}
+                    {copiado === "token" ? "Copiado" : "Copiar"}
+                  </Button>
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Cópialo ahora; no se volverá a mostrar.
+                </p>
+              </div>
+            )}
+
+            {okRevocar && (
+              <p
+                role="status"
+                className="mt-3 flex items-center gap-1.5 text-xs text-[var(--success)]"
+              >
+                <CheckCircle2 className="size-3.5" />
+                {okRevocar}
+              </p>
+            )}
+            {errorRevocar && (
+              <p
+                role="alert"
+                className="mt-3 flex items-center gap-1.5 text-xs text-destructive"
+              >
+                <TriangleAlert className="size-3.5" />
+                {errorRevocar}
+              </p>
+            )}
+
+            {tokens.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                  Tokens
+                </p>
+                <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
+                  {tokens.map((t) => (
+                    <li
+                      key={t.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
                     >
-                      {revocando && revocandoId === t.id ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <Trash2 />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-xs font-medium">
+                            {t.nombre}
+                          </span>
+                          <Badge variant={t.activo ? "success" : "muted"}>
+                            {t.activo ? "Activo" : "Revocado"}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          Creado {fechaHora(t.createdAt)}
+                          {t.ultimoUso
+                            ? ` · Último uso ${fechaHora(t.ultimoUso)}`
+                            : ""}
+                        </p>
+                      </div>
+                      {t.activo && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => revocar(t.id)}
+                          disabled={revocando && revocandoId === t.id}
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          {revocando && revocandoId === t.id ? (
+                            <Loader2 className="animate-spin" />
+                          ) : (
+                            <Trash2 />
+                          )}
+                          Revocar
+                        </Button>
                       )}
-                      Revocar
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
       </CardContent>
     </Card>
   );

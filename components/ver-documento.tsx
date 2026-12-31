@@ -184,12 +184,6 @@ export function VerDocumento({ documento }: { documento: DocumentoVista }) {
               </div>
             ) : (
               <div className="flex-1 overflow-y-auto px-5 py-4">
-                <p className="mb-4 flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-                  <Lock className="mt-0.5 size-3.5 shrink-0" />
-                  Vista de solo lectura. Revisa que el comprobante y su registro
-                  sean correctos.
-                </p>
-
               <section aria-label="Comprobante">
                 <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                   Comprobante

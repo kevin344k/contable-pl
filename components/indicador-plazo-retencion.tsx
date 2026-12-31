@@ -71,17 +71,12 @@ export function ResumenPlazoRetencion({
 
   const titulo =
     estadoGeneral === "vencido"
-      ? `Tienes ${alta} ${alta === 1 ? "retención vencida" : "retenciones vencidas"} · prioridad alta`
+      ? `${alta} ${alta === 1 ? "retención vencida" : "retenciones vencidas"}`
       : estadoGeneral === "por_vencer"
-        ? `Tienes ${media} ${media === 1 ? "retención por vencer" : "retenciones por vencer"} · prioridad media`
+        ? `${media} ${media === 1 ? "retención por vencer" : "retenciones por vencer"}`
         : estadoGeneral === "a_tiempo"
-          ? "Estás a tiempo para tus retenciones · prioridad baja"
+          ? "Retenciones a tiempo"
           : "Sin retenciones pendientes";
-
-  const subtitulo =
-    total === 0
-      ? "No hay compras recibidas autorizadas pendientes de procesar."
-      : "Compras recibidas pendientes de procesar · plazo de 5 días hábiles desde la emisión (lun–vie, sin feriados).";
 
   const Icono =
     estadoGeneral === "vencido"
@@ -103,34 +98,31 @@ export function ResumenPlazoRetencion({
 
   return (
     <Card className="mb-4">
-      <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex min-w-0 items-start gap-3">
+      <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div
             className={cn(
-              "grid size-10 shrink-0 place-items-center rounded-xl",
+              "grid size-9 shrink-0 place-items-center rounded-lg",
               iconoClase,
             )}
           >
-            <Icono className="size-5" aria-hidden />
+            <Icono className="size-4" aria-hidden />
           </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">{titulo}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{subtitulo}</p>
-          </div>
+          <p className="text-sm font-semibold">{titulo}</p>
         </div>
         {total > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant="destructive">
               <TriangleAlert className="size-3" aria-hidden />
-              Prioridad alta · {alta}
+              Alta · {alta}
             </Badge>
             <Badge variant="warning">
               <Clock className="size-3" aria-hidden />
-              Prioridad media · {media}
+              Media · {media}
             </Badge>
             <Badge variant="success">
               <CircleCheck className="size-3" aria-hidden />
-              Prioridad baja · {baja}
+              Baja · {baja}
             </Badge>
           </div>
         )}
