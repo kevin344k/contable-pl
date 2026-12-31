@@ -2084,3 +2084,17 @@ avance.
   `/opt/tienda/Caddyfile` con respaldo y recarga en caliente.
 - Verificado en local: `tsc`, ESLint, build, `/api/version` y banner con
   Playwright simulando un build nuevo.
+
+#### Ajuste tras primer despliegue azul/verde en el VPS
+
+- El Caddyfile del proyecto vecino está montado como archivo individual; al
+  reemplazarlo con `sed -i` el contenedor seguía leyendo el inodo antiguo y
+  `caddy reload` decía “config is unchanged”. Se corrigió el script para
+  escribir el contenido dentro del contenedor (`sync_front_caddyfile`) antes
+  del reload y para verificar el nuevo build también por el dominio público
+  (`check_public_build`) con rollback del proxy si falla.
+- Se desplegó en producción `v1.0.0` con dos releases azul→verde consecutivos
+  (`blue` y luego `green`): el dominio público, `/login`, `/api/version` y
+  `facturador.*` respondieron 200; el banner **Nueva versión disponible** se
+  validó con Playwright en producción simulando un build más nuevo y sin
+  errores de consola. Estado activo: `contable-app-green`.

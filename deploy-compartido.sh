@@ -88,6 +88,25 @@ reload_proxy() {
   docker exec "$cid" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 }
 
+# El Caddyfile del proyecto vecino suele estar montado como archivo individual:
+# si se reemplaza el inodo en el host (sed -i), el contenedor sigue viendo el
+# archivo antiguo hasta reiniciarse. Escribimos el contenido dentro del
+# contenedor para conservar el inodo montado y que `caddy reload` lo lea.
+sync_front_caddyfile() {
+  docker exec -i "$FRONT_CADDY_CONTAINER" sh -c 'cat > /etc/caddy/Caddyfile' < "$FRONT_CADDYFILE"
+}
+
+reload_front_caddy() {
+  docker exec "$FRONT_CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+}
+
+check_public_build() {
+  local expected="$1"
+  [ -n "${DOMINIO:-}" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  curl -fsS --max-time 10 "https://${DOMINIO}/api/version" 2>/dev/null | grep -q "\"build\":\"${expected}\""
+}
+
 check_proxy_login() {
   local node_cid="$1"
   docker exec "$node_cid" node -e \
@@ -161,12 +180,14 @@ if [ "$OLD" = "legacy" ]; then
     BACKUP="${FRONT_CADDYFILE}.bak.$(date +%Y%m%d%H%M%S)"
     cp "$FRONT_CADDYFILE" "$BACKUP"
     sed -i 's/contable-app:3000/contable-proxy:3000/g' "$FRONT_CADDYFILE"
-    if docker exec "$FRONT_CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
+    sync_front_caddyfile
+    if reload_front_caddy \
       && wait_for "Caddy del VPS a través del proxy" check_proxy_login "$LEGACY_CID"; then
       echo "  Caddy del VPS ahora apunta a contable-proxy:3000 (respaldo: $BACKUP)"
     else
       cp "$BACKUP" "$FRONT_CADDYFILE"
-      docker exec "$FRONT_CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile || true
+      sync_front_caddyfile || true
+      reload_front_caddy || true
       echo "❌ No se pudo cambiar el Caddy del VPS al proxy; se restauró el Caddyfile."
       exit 1
     fi
@@ -208,7 +229,8 @@ echo "▶ Cambiando tráfico a contable-app-${TARGET}…"
 write_proxy_config "contable-app-${TARGET}:3000"
 reload_proxy
 
-if ! wait_for "proxy sirviendo el nuevo build" check_proxy_build "$TARGET_CID" "$BUILD"; then
+if ! wait_for "proxy sirviendo el nuevo build" check_proxy_build "$TARGET_CID" "$BUILD" \
+  || ! wait_for "dominio público sirviendo el nuevo build" check_public_build "$BUILD"; then
   echo "❌ El proxy no respondió con el nuevo build; se revierte al contenedor anterior."
   if [ "$OLD" = "legacy" ]; then
     write_proxy_config "${LEGACY_APP_CONTAINER}:3000"
