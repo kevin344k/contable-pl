@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { FileText, Lock, Search, X } from "lucide-react";
+import { DownloadCloud, FileText, Lock, Search, X } from "lucide-react";
 import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
@@ -54,6 +54,9 @@ import {
 import { cn, fechaCorta, money } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Comprobantes SRI" };
+
+const SRI_RECIBIDOS_URL =
+  "https://srienlinea.sri.gob.ec/comprobantes-electronicos-internet/pages/consultas/recibidos/comprobantesRecibidos.jsf?pathMPT=Facturacion";
 
 const VISTAS = ["recibidos", "emitidos", "todos"] as const;
 type Vista = (typeof VISTAS)[number];
@@ -432,27 +435,36 @@ export default async function ComprobantesSriPage({
     <div>
       <PageHeader titulo="Comprobantes SRI" descripcion="Recibidos y emitidos.">
         {esContador && (
-          <SincronizarSriButton
-            empresaId={emp.id}
-            tieneCredenciales={Boolean(credencialSri)}
-          />
+          <>
+            <a
+              href={SRI_RECIBIDOS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ size: "sm" })}
+            >
+              <DownloadCloud />
+              Importar recibidos desde el SRI
+            </a>
+            <SincronizarSriButton
+              empresaId={emp.id}
+              tieneCredenciales={Boolean(credencialSri)}
+            />
+            <ImportarComprobantesSri empresaId={emp.id} />
+          </>
         )}
       </PageHeader>
 
       {esContador ? (
-        <>
-          <ImportarComprobantesSri empresaId={emp.id} />
-          <ExtensionSri
-            empresaId={emp.id}
-            tokens={tokensExtension.map((t) => ({
-              id: t.id,
-              nombre: t.nombre,
-              activo: t.activo,
-              createdAt: t.createdAt.toISOString(),
-              ultimoUso: t.ultimoUso?.toISOString() ?? null,
-            }))}
-          />
-        </>
+        <ExtensionSri
+          empresaId={emp.id}
+          tokens={tokensExtension.map((t) => ({
+            id: t.id,
+            nombre: t.nombre,
+            activo: t.activo,
+            createdAt: t.createdAt.toISOString(),
+            ultimoUso: t.ultimoUso?.toISOString() ?? null,
+          }))}
+        />
       ) : (
         <div className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Lock className="size-3.5" />
@@ -461,37 +473,38 @@ export default async function ComprobantesSriPage({
       )}
 
       {/* Resumen */}
-      <div className="mb-4 grid gap-3 sm:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">En bandeja</p>
-            <p className="mt-1 font-mono text-lg font-semibold">{total}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {nRecibidos} recibidos · {nEmitidos} emitidos · {nAnulados}{" "}
-              anulados
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Card className="rounded-xl">
+          <CardContent className="p-3">
+            <p className="text-[10px] text-muted-foreground">En bandeja</p>
+            <p className="mt-0.5 font-mono text-base font-semibold">{total}</p>
+            <p className="truncate text-[10px] text-muted-foreground">
+              {nRecibidos} rec · {nEmitidos} emi · {nAnulados} anul
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">Recibido</p>
-            <p className="mt-1 font-mono text-lg font-semibold">
+        <Card className="rounded-xl">
+          <CardContent className="p-3">
+            <p className="text-[10px] text-muted-foreground">Recibido</p>
+            <p className="mt-0.5 font-mono text-base font-semibold">
               {nFaseRecibido}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">Procesado</p>
-            <p className="mt-1 font-mono text-lg font-semibold">
+        <Card className="rounded-xl">
+          <CardContent className="p-3">
+            <p className="text-[10px] text-muted-foreground">Procesado</p>
+            <p className="mt-0.5 font-mono text-base font-semibold">
               {nFaseProcesado}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-[11px] text-muted-foreground">Contabilizado</p>
-            <p className="mt-1 font-mono text-lg font-semibold">
+        <Card className="rounded-xl">
+          <CardContent className="p-3">
+            <p className="text-[10px] text-muted-foreground">
+              Contabilizado
+            </p>
+            <p className="mt-0.5 font-mono text-base font-semibold">
               {nFaseContabilizado}
             </p>
           </CardContent>

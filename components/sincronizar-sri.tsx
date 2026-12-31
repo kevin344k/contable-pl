@@ -241,9 +241,9 @@ export function SincronizarSriButton({
 
   return (
     <>
-      <Button type="button" size="sm" onClick={abrir}>
+      <Button type="button" size="sm" variant="outline" onClick={abrir}>
         <RefreshCw />
-        Sincronizar con SRI
+        Importar emitidos desde el SRI
       </Button>
 
       {abierto && (
@@ -270,11 +270,8 @@ export function SincronizarSriButton({
                     id="sincronizar-sri-titulo"
                     className="text-base font-semibold tracking-tight"
                   >
-                    Traer comprobantes del SRI
+                    Importar emitidos desde el SRI
                   </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Emitidos por rango de fechas
-                  </p>
                 </div>
               </div>
               <button

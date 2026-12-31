@@ -2017,3 +2017,18 @@ avance.
 - Los modales de procesar/revisar/ver dejaron solo la información necesaria.
 - Verificado con `tsc`, ESLint y Playwright en la bandeja demo (textos largos
   eliminados, extensión colapsada/desplegable y 0 errores de consola).
+
+### Comprobantes SRI: importación recibidos/emitidos y carga en modal
+
+- Botones superiores:
+  - **Importar recibidos desde el SRI** (abre en nueva pestaña la pantalla de
+    comprobantes recibidos del SRI para usar la extensión).
+  - **Importar emitidos desde el SRI** (antes «Sincronizar con SRI»; abre el
+    modal de descarga de emitidos por rango).
+  - **Cargar comprobantes** (abre un modal con la carga manual XML/CSV/TXT o
+    pegar XML; ya no ocupa una card fija en la bandeja).
+- La card **Extensión de navegador** quedó colapsada y más pequeña; las cuatro
+  tarjetas de resumen (En bandeja, Recibido, Procesado, Contabilizado) son más
+  compactas.
+- Verificado con `tsc`, ESLint y Playwright: botones, modales (cargar con
+  validación y emitidos), tamaños de resumen, sin errores de consola.
