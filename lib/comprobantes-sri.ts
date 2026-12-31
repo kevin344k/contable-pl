@@ -99,3 +99,27 @@ export function generaDocumentoContable(direccion: string, tipo: string) {
 
 export const FORMAS_PAGO_SRI = ["CREDITO", "CAJA", "BANCO"] as const;
 export const TIPOS_INGRESO_SRI = ["BIENES", "SERVICIOS"] as const;
+
+/**
+ * Tipos de comprobante del selector de «Comprobantes electrónicos emitidos»
+ * del portal del SRI. El valor es el `value` de la opción del formulario.
+ */
+export const TIPOS_EMITIDOS_SRI = [
+  { value: "1", tipo: "FACTURA", label: "Facturas" },
+  { value: "2", tipo: "LIQUIDACION_COMPRA", label: "Liquidaciones de compra" },
+  { value: "3", tipo: "NOTA_CREDITO", label: "Notas de crédito" },
+  { value: "4", tipo: "NOTA_DEBITO", label: "Notas de débito" },
+  { value: "5", tipo: "GUIA_REMISION", label: "Guías de remisión" },
+  { value: "6", tipo: "COMPROBANTE_RETENCION", label: "Retenciones" },
+] as const;
+
+export type TipoEmitidoSriValor =
+  | (typeof TIPOS_EMITIDOS_SRI)[number]["value"]
+  | "todos";
+
+export function tipoEmitidoSriLabel(valor: string) {
+  if (valor === "todos") return "Todos los tipos";
+  return (
+    TIPOS_EMITIDOS_SRI.find((t) => t.value === valor)?.label ?? valor
+  );
+}
