@@ -154,6 +154,39 @@ button:disabled {
   box-shadow: 0 4px 10px rgba(0, 90, 206, 0.2);
 }
 
+.ancho {
+  width: 100%;
+}
+
+.conexion {
+  margin-bottom: 8px;
+}
+
+.conexion .badge {
+  margin-bottom: 4px;
+}
+
+.conexion .mensaje {
+  margin: 0;
+}
+
+.manual {
+  margin-top: 9px;
+  font-size: 10.5px;
+  color: var(--suave);
+}
+
+.manual summary {
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  color: var(--azul-oscuro);
+}
+
+.manual[open] summary {
+  margin-bottom: 6px;
+}
+
 .secundario {
   background: #eaf1fb;
   color: var(--azul-oscuro);

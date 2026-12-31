@@ -21,17 +21,19 @@ async function leerJson(respuesta) {
   try {
     return texto ? JSON.parse(texto) : {};
   } catch {
-    return { ok: false, error: `Respuesta no válida de EasyContab (HTTP ${respuesta.status}).` };
+    return {
+      ok: false,
+      error: `Respuesta no válida de EasyContab (HTTP ${respuesta.status}).`,
+    };
   }
 }
 
-async function pedir(ruta, opciones = {}) {
-  const { appUrl, token } = await leerConfig();
-  if (!appUrl) throw new Error("Configura la URL de EasyContab en la extensión.");
-  if (!token) throw new Error("Configura el token de extensión en EasyContab.");
+async function pedirConToken(token, ruta, opciones = {}) {
+  if (!APP_URL) throw new Error("Falta configurar la URL de EasyContab.");
+  if (!token) throw new Error("Falta el token de extensión.");
   let respuesta;
   try {
-    respuesta = await fetch(`${appUrl}${ruta}`, {
+    respuesta = await fetch(`${APP_URL}${ruta}`, {
       ...opciones,
       headers: {
         Accept: "application/json",
@@ -42,7 +44,7 @@ async function pedir(ruta, opciones = {}) {
     });
   } catch {
     throw new Error(
-      "No se pudo conectar con EasyContab. Revisa la URL y tu conexión a internet.",
+      "No se pudo conectar con EasyContab. Revisa tu conexión a internet.",
     );
   }
   const data = await leerJson(respuesta);
@@ -54,12 +56,35 @@ async function pedir(ruta, opciones = {}) {
   return data;
 }
 
+async function pedir(ruta, opciones = {}) {
+  const { token } = await leerConfig();
+  return pedirConToken(token, ruta, opciones);
+}
+
 chrome.runtime.onMessage.addListener((mensaje, _remitente, sendResponse) => {
   if (!mensaje || typeof mensaje !== "object") return;
 
   if (mensaje.type === "ping") {
     pedir("/api/extension/ping", { method: "GET" })
       .then((data) => sendResponse({ ok: true, data }))
+      .catch((e) => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+
+  if (mensaje.type === "pairingToken") {
+    const token = typeof mensaje.token === "string" ? mensaje.token.trim() : "";
+    if (!/^ecx_[A-Za-z0-9_-]+$/.test(token)) {
+      sendResponse({ ok: false, error: "Token de vinculación inválido." });
+      return;
+    }
+    pedirConToken(token, "/api/extension/ping", { method: "GET" })
+      .then(async (data) => {
+        await chrome.storage.local.set({
+          easycontabToken: token,
+          easycontabEmpresa: data.empresa || null,
+        });
+        sendResponse({ ok: true, empresa: data.empresa || null });
+      })
       .catch((e) => sendResponse({ ok: false, error: e.message }));
     return true;
   }

@@ -20,25 +20,16 @@ function rutaComprobantes(empresaId: number) {
   return `/empresa/${empresaId}/comprobantes-sri`;
 }
 
-/** Genera un token nuevo (se devuelve una sola vez en claro) para la extensión. */
-export async function generarTokenExtensionAction(
+async function crearTokenExtensionParaEmpresa(
   empresaId: number,
-  _prev: EstadoTokenExtension,
-  formData: FormData,
+  nombre: string,
 ): Promise<EstadoTokenExtension> {
-  void _prev;
   const ctx = await requireEmpresaContabilidad(String(empresaId));
   if (!ctx.esContador) {
     return {
       error: "Tu usuario es de solo lectura y no puede generar tokens de extensión.",
     };
   }
-
-  const nombreRaw = String(formData.get("nombre") ?? "").trim();
-  if (nombreRaw.length > 80) {
-    return { error: "El nombre del token es demasiado largo (máximo 80 caracteres)." };
-  }
-  const nombre = nombreRaw || "Extensión Chrome";
 
   const { token, hash } = generarTokenExtension();
   try {
@@ -61,9 +52,41 @@ export async function generarTokenExtensionAction(
         "Token generado. Cópialo ahora: no se volverá a mostrar por seguridad.",
     };
   } catch (e) {
-    console.error("generarTokenExtensionAction", e);
+    console.error("crearTokenExtensionParaEmpresa", e);
     return { error: "No se pudo generar el token. Intenta nuevamente." };
   }
+}
+
+/** Genera un token nuevo (se devuelve una sola vez en claro) para la extensión. */
+export async function generarTokenExtensionAction(
+  empresaId: number,
+  _prev: EstadoTokenExtension,
+  formData: FormData,
+): Promise<EstadoTokenExtension> {
+  void _prev;
+  const nombreRaw = String(formData.get("nombre") ?? "").trim();
+  if (nombreRaw.length > 80) {
+    return { error: "El nombre del token es demasiado largo (máximo 80 caracteres)." };
+  }
+  const nombre = nombreRaw || "Extensión Chrome";
+  return crearTokenExtensionParaEmpresa(empresaId, nombre);
+}
+
+/**
+ * Auto-vinculación desde la página `/vincular-extension`: recibe el empresaId
+ * elegido por el contador con su sesión abierta y genera el token para la
+ * extensión. La página se lo envía al content script de la extensión.
+ */
+export async function vincularExtensionAction(
+  _prev: EstadoTokenExtension,
+  formData: FormData,
+): Promise<EstadoTokenExtension> {
+  void _prev;
+  const empresaId = Number(formData.get("empresaId"));
+  if (!Number.isInteger(empresaId) || empresaId <= 0) {
+    return { error: "Selecciona la empresa que quieres vincular." };
+  }
+  return crearTokenExtensionParaEmpresa(empresaId, "Extensión vinculada");
 }
 
 /** Revoca un token de extensión de la empresa (deja de funcionar de inmediato). */

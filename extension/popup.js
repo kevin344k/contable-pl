@@ -1,5 +1,7 @@
 /* Popup de la extensión EasyContab SRI — Recibidos. */
 (() => {
+  const APP_URL = "https://contable.productivitylabs.com";
+  const VINCULAR_URL = `${APP_URL}/vincular-extension`;
   const SRI_RECIBIDOS_URL =
     "https://srienlinea.sri.gob.ec/comprobantes-electronicos-internet/pages/consultas/recuperarComprobantes.jsf?pathMPT=Facturacion";
   const SRI_URL_RE = /^https:\/\/srienlinea\.sri\.gob\.ec\//;
@@ -108,7 +110,7 @@
       badge.className = "badge";
       mensaje.classList.remove("oculto");
       mensaje.textContent =
-        "Configura la conexión, abre el SRI, elige el rango y pulsa «Traer recibidos».";
+        "Vincula la extensión, abre el SRI, elige el rango y pulsa «Traer recibidos».";
       barra.style.width = "0%";
       consulta.textContent = "";
       $("stat-descargados").textContent = "0";
@@ -176,14 +178,78 @@
     const maxRaw = Number($("max").value);
     const max = Number.isFinite(maxRaw) && maxRaw > 0 ? Math.min(2000, Math.round(maxRaw)) : 300;
     $("max").value = String(max);
-    configGuardando = chrome.storage.local.set({
-      easycontabToken: token,
-      sriMax: max,
-    });
+    const datos = { sriMax: max };
+    if (token) datos.easycontabToken = token;
+    configGuardando = chrome.storage.local.set(datos);
     try {
       await configGuardando;
     } catch {
       // sin bloquear la UI
+    }
+  }
+
+  function mostrarConexion(vinculado, empresa, error) {
+    const badge = $("conexion-badge");
+    const texto = $("conexion-empresa");
+    const btn = $("btn-vincular");
+    if (vinculado && empresa?.razonSocial) {
+      badge.textContent = "Vinculado";
+      badge.className = "badge completado";
+      texto.textContent = `${empresa.razonSocial} · RUC ${empresa.identificacion || ""}`.trim();
+      btn.textContent = "Vincular otra empresa";
+      return;
+    }
+    if (error) {
+      badge.textContent = "Error de conexión";
+      badge.className = "badge error";
+      texto.textContent = error;
+      btn.textContent = "Vincular con EasyContab";
+      return;
+    }
+    badge.textContent = "Sin vincular";
+    badge.className = "badge";
+    texto.textContent = "Aún no has vinculado la extensión con una empresa.";
+    btn.textContent = "Vincular con EasyContab";
+  }
+
+  async function verificarConexion({ mostrarEstado = false } = {}) {
+    const { easycontabToken, easycontabEmpresa } =
+      await chrome.storage.local.get([
+        "easycontabToken",
+        "easycontabEmpresa",
+      ]);
+    const token = String(easycontabToken || "").trim();
+    if (!token) {
+      mostrarConexion(false, null);
+      if (mostrarEstado) {
+        setConfigStatus("Pega un token o vincula la extensión.", "error");
+      }
+      return;
+    }
+    if (easycontabEmpresa?.razonSocial) {
+      mostrarConexion(true, easycontabEmpresa);
+    }
+    try {
+      const r = await chrome.runtime.sendMessage({ type: "ping" });
+      if (r?.ok && r.data?.empresa) {
+        const empresa = r.data.empresa;
+        await chrome.storage.local.set({ easycontabEmpresa: empresa });
+        mostrarConexion(true, empresa);
+        if (mostrarEstado) {
+          setConfigStatus(
+            `Conectado: ${empresa.razonSocial} (RUC ${empresa.identificacion}).`,
+            "ok",
+          );
+        }
+      } else {
+        const msg = r?.error || "No se pudo conectar con EasyContab.";
+        mostrarConexion(false, easycontabEmpresa || null, msg);
+        if (mostrarEstado) setConfigStatus(msg, "error");
+      }
+    } catch (e) {
+      const msg = e?.message || "No se pudo conectar con EasyContab.";
+      mostrarConexion(false, easycontabEmpresa || null, msg);
+      if (mostrarEstado) setConfigStatus(msg, "error");
     }
   }
 
@@ -224,23 +290,13 @@
 
   async function probarConexion() {
     await guardarConfig();
-    setConfigStatus("Probando…", "");
-    try {
-      const r = await chrome.runtime.sendMessage({ type: "ping" });
-      if (r?.ok) {
-        const empresa = r.data?.empresa;
-        setConfigStatus(
-          empresa
-            ? `Conectado: ${empresa.razonSocial} (RUC ${empresa.identificacion}).`
-            : "Conexión correcta.",
-          "ok",
-        );
-      } else {
-        setConfigStatus(r?.error || "No se pudo conectar.", "error");
-      }
-    } catch (e) {
-      setConfigStatus(e?.message || "No se pudo conectar.", "error");
+    const { easycontabToken } = await chrome.storage.local.get("easycontabToken");
+    if (!String(easycontabToken || "").trim()) {
+      setConfigStatus("Pega un token o vincula la extensión.", "error");
+      return;
     }
+    setConfigStatus("Probando…", "");
+    await verificarConexion({ mostrarEstado: true });
   }
 
   async function iniciar(reanudar) {
@@ -248,7 +304,9 @@
     await guardarConfig();
     const { easycontabToken } = await chrome.storage.local.get("easycontabToken");
     if (!String(easycontabToken || "").trim()) {
-      mensajeJob("Configura primero el token de extensión en la sección Conexión.");
+      mensajeJob(
+        "Vincula primero la extensión con EasyContab usando el botón «Vincular con EasyContab».",
+      );
       return;
     }
 
@@ -379,6 +437,7 @@
     }
     renderJob(data.sriJob || null);
     await sincronizarEstadoConPestanas();
+    await verificarConexion();
 
     $("token").addEventListener("change", guardarConfig);
     $("max").addEventListener("change", guardarConfig);
@@ -392,6 +451,10 @@
       });
     });
 
+    $("btn-vincular").addEventListener("click", async () => {
+      await chrome.tabs.create({ url: VINCULAR_URL });
+      window.close();
+    });
     $("btn-probar").addEventListener("click", probarConexion);
     $("btn-abrir-sri").addEventListener("click", async () => {
       await guardarConfig();

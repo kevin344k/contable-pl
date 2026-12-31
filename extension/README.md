@@ -19,15 +19,17 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
 
 ## Instalación (modo desarrollador)
 
-1. En EasyContab entra a **Comprobantes SRI** (empresa con plan Contabilidad,
-   usuario contador).
-2. En **Extensión de navegador · Recibidos del SRI**, genera un **token** (se
-   muestra una sola vez).
-3. En Chrome/Edge abre `chrome://extensions` (o `edge://extensions`), activa
+1. En Chrome/Edge abre `chrome://extensions` (o `edge://extensions`), activa
    **Modo de desarrollador** y pulsa **Cargar descomprimida**.
-4. Selecciona la carpeta `extension/` de este repositorio.
-5. Abre el popup de la extensión, pega el token y pulsa **Probar conexión**.
-   La extensión se conecta directamente a `https://contable.productivitylabs.com`.
+2. Selecciona la carpeta `extension/` de este repositorio.
+3. Abre el popup de la extensión y pulsa **Vincular con EasyContab**.
+4. Se abrirá `https://contable.productivitylabs.com/vincular-extension` con tu
+   sesión de EasyContab iniciada (usuario contador). Elige la empresa y pulsa
+   **Vincular esta extensión**: el token se envía automáticamente a la
+   extensión y el popup mostrará **Vinculado** con el nombre y RUC de la
+   empresa.
+5. Como respaldo, en el popup se puede desplegar «¿Ya tienes un token?» y
+   pegar un token generado en **Comprobantes SRI** de EasyContab.
 
 ## Uso
 
@@ -42,13 +44,14 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
 
 ## Permisos
 
-- `storage`: guardar token, rango, avance y claves procesadas.
-- `tabs` / `scripting`: ubicar la pestaña del SRI y comunicarse con el content
-  script.
+- `storage`: guardar token, empresa vinculada, rango, avance y claves procesadas.
+- `tabs` / `scripting`: ubicar la pestaña del SRI, abrir la vinculación y
+  comunicarse con los content scripts.
 - `host_permissions`:
   - `https://srienlinea.sri.gob.ec/*`: consultar y descargar con la sesión del
     usuario.
-  - `https://contable.productivitylabs.com/*`: enviar los XML a EasyContab.
+  - `https://contable.productivitylabs.com/*`: enviar los XML a EasyContab y
+    recibir la auto-vinculación en `/vincular-extension`.
 
 ## Privacidad
 
@@ -61,7 +64,8 @@ autenticándose con el token de extensión generado en EasyContab.
 ```text
 extension/
 ├── manifest.json     # Manifest V3
-├── background.js     # service worker: ping y envío de lotes XML
+├── background.js     # service worker: ping, auto-vinculación y envío de lotes XML
+├── bridge.js         # puente de auto-vinculación en /vincular-extension
 ├── content.js        # recorrido por rango, paginación y descarga de XML
 ├── popup.html        # interfaz
 ├── popup.js

@@ -31,6 +31,11 @@
       "matches": ["https://srienlinea.sri.gob.ec/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://contable.productivitylabs.com/vincular-extension*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
     }
   ]
 }

@@ -125,6 +125,9 @@ export function ExtensionSri({
               comprobantes <strong>recibidos</strong> del SRI por rango de fechas
               y los envíe a esta bandeja. La extensión usa la sesión que inicias
               en el navegador y <strong>no guarda tu usuario ni clave del SRI</strong>.
+              Desde el popup de la extensión también puedes pulsar{" "}
+              <strong>«Vincular con EasyContab»</strong> para conectarla
+              automáticamente con la empresa, sin copiar tokens.
             </p>
           </div>
         </div>

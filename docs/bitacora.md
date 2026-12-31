@@ -1980,3 +1980,22 @@ avance.
 - Verificado: sintaxis de la extensión, `tsc`, ESLint, popup con Chrome mock
   (sin inputs/textos eliminados, conexión y envío de `iniciar`) y UI de la app
   sin input de URL.
+
+### Extensión SRI: auto-vinculación y empresa visible en el popup
+
+- Nueva página `/vincular-extension`: requiere sesión de EasyContab y lista las
+  empresas donde el usuario es contador con plan Contabilidad. Al elegir una y
+  pulsar **Vincular esta extensión**, la server action
+  `vincularExtensionAction` crea el token `TokenExtension`, la página lo envía
+  por `window.postMessage` y el content script `extension/bridge.js` lo guarda
+  en el navegador vía `background.js` (`pairingToken` valida el token contra
+  `/api/extension/ping` antes de guardarlo). Si la extensión no está instalada,
+  tras 2.5 s muestra el token como respaldo manual.
+- El popup ahora muestra **Vinculado** + nombre y RUC de la empresa devueltos
+  por el ping, con botón **Vincular con EasyContab** / **Vincular otra empresa**;
+  el campo de token manual quedó oculto en un desplegable de respaldo.
+- Manifest: segundo content script `bridge.js` limitado a
+  `https://contable.productivitylabs.com/vincular-extension*`.
+- Verificado con E2E Playwright: 16 checks ✓ (página de vinculación, token por
+  postMessage, confirmación con empresa/RUC, fallback sin extensión, cliente sin
+  acceso) y mocks de popup, background y bridge sin errores.

@@ -18,12 +18,20 @@
 
       <section class="bloque">
         <h2>Conexión con EasyContab</h2>
-        <label for="token">Token de extensión</label>
-        <input id="token" type="password" placeholder="ecx_..." autocomplete="off" spellcheck="false" />
-        <div class="fila">
-          <button id="btn-probar" type="button" class="secundario">Probar conexión</button>
-          <span id="config-status" class="ayuda" role="status"></span>
+        <div class="conexion">
+          <span id="conexion-badge" class="badge">Sin vincular</span>
+          <p id="conexion-empresa" class="mensaje">Aún no has vinculado la extensión con una empresa.</p>
         </div>
+        <button id="btn-vincular" type="button" class="primario ancho">Vincular con EasyContab</button>
+        <details class="manual">
+          <summary>¿Ya tienes un token? Pegarlo manualmente</summary>
+          <label for="token">Token de extensión</label>
+          <input id="token" type="password" placeholder="ecx_..." autocomplete="off" spellcheck="false" />
+          <div class="fila">
+            <button id="btn-probar" type="button" class="secundario">Probar conexión</button>
+            <span id="config-status" class="ayuda" role="status"></span>
+          </div>
+        </details>
       </section>
 
       <section class="bloque">
@@ -76,7 +84,7 @@
           <h2>Estado</h2>
           <span id="estado-badge" class="badge">Inactivo</span>
         </div>
-        <p id="estado-mensaje" class="mensaje">Configura la conexión, abre el SRI, elige el rango y pulsa «Traer recibidos».</p>
+        <p id="estado-mensaje" class="mensaje">Vincula la extensión, abre el SRI, elige el rango y pulsa «Traer recibidos».</p>
         <div class="barra" aria-hidden="true">
           <div id="progreso-barra"></div>
         </div>
