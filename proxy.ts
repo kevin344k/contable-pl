@@ -23,6 +23,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (
+    pathname === "/" ||
     pathname === "/login" ||
     pathname === "/registro" ||
     pathname === "/facturador" ||

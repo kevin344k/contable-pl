@@ -2043,3 +2043,25 @@ avance.
   escritorio y móvil, mostrando solo etiqueta y número (sin subtotales).
 - Verificado con Playwright en 1440×1000 y 390×844: una sola fila, alturas de
   ~55 px / ~47 px y 0 errores de consola; `tsc` y ESLint sin advertencias.
+
+### Nueva web pública de EasyContab en `/`
+
+- Se reemplazó la redirección de `/` por una landing pública moderna en tonos
+  azul marino, dorado y teal, con efecto glass y animaciones suaves de
+  aparición al hacer scroll (`data-reveal` + `SiteMotion`, respetando
+  `prefers-reduced-motion`).
+- Incluye: hero con logo `short-logo-2.png` y mock de factura autorizada; franja
+  de confianza; servicios (Facturador Electrónico, Contabilidad integral y Firma
+  electrónica); sección de **firma electrónica** con precios de la promoción
+  (desde $9 por 7 días; 30 días $14; 1 año $21; 2 años $32; 3 años $46; 4 años
+  $55; 5 años $65 con «Más ahorro», IVA incluido); planes de la plataforma
+  Facturador Electrónico y Contabilidad con CTA a `/registro`; sección de
+  asesoría con la foto `public/asesora-leidy-almeida.jpg` y datos de contacto
+  (WhatsApp, teléfono, correo, LinkedIn, Guayaquil); footer con
+  Powered by Productivity Labs.
+- Cabecera glass responsive con menú móvil (`components/site-header.tsx`);
+  `proxy.ts` deja pública la ruta `/`; el host `facturador.*` mantiene su
+  rewrite a `/facturador`.
+- Verificado con `tsc`, ESLint, `npm run build` y Playwright en escritorio y
+  móvil: secciones, precios, planes, enlaces de contacto, menú móvil, sin
+  overflow horizontal y 0 errores de consola.

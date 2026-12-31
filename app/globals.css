@@ -277,3 +277,196 @@ h3 {
 .trash-btn:hover:not(:disabled) svg {
   animation: trash-wiggle 0.4s ease-in-out;
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Web pública EasyContab                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+.site-page {
+  background-color: #04142e;
+}
+
+.site-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 35%,
+    black 15%,
+    transparent 82%
+  );
+}
+
+.site-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.03)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 26px 70px -34px rgba(2, 8, 23, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+
+.site-glass-soft {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+.site-gold {
+  background: linear-gradient(100deg, #f9dd91 0%, #f5b400 45%, #d99a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-btn-gold,
+.site-btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.site-btn-gold {
+  background: linear-gradient(110deg, #f8d67f 0%, #f5b400 50%, #e1a000 100%);
+  color: #061a38;
+  box-shadow:
+    0 12px 28px -14px rgba(245, 180, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.site-btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 34px -14px rgba(245, 180, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.site-btn-glass {
+  background: rgba(255, 255, 255, 0.055);
+  color: #f1f5ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+}
+
+.site-btn-glass:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.site-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: site-float 14s ease-in-out infinite;
+}
+
+.site-glow {
+  position: absolute;
+  inset: -15%;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(0, 90, 206, 0.65),
+    transparent 58%
+  ),
+  radial-gradient(circle at 75% 70%, rgba(2, 167, 184, 0.55), transparent 55%);
+}
+
+@keyframes site-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.04);
+  }
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-rise {
+  animation: site-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.site-float {
+  animation: site-float 10s ease-in-out infinite;
+}
+
+.site-delay-1 {
+  animation-delay: 0.1s;
+}
+.site-delay-2 {
+  animation-delay: 0.2s;
+}
+.site-delay-3 {
+  animation-delay: 0.3s;
+}
+.site-delay-4 {
+  animation-delay: 0.4s;
+}
+.site-delay-5 {
+  animation-delay: 0.5s;
+}
+
+.has-site-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.has-site-motion [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.site-page) {
+    scroll-behavior: auto;
+  }
+  .site-orb,
+  .site-rise,
+  .site-float {
+    animation: none !important;
+  }
+  .has-site-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
