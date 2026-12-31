@@ -1926,3 +1926,17 @@ avance.
   existen datos» correctamente para la cuenta de prueba. El parser XML se probó
   con XML de emitidos envuelto escapado y en CDATA. Falta probar la descarga de
   un día con comprobantes en la cuenta real.
+
+### Favicon e iconos PWA con `fav-icon.png`
+
+- Se tomó `public/fav-icon.png` como fuente y se generaron iconos cuadrados
+  con fondo blanco: `favicon-16x16.png`, `favicon-32x32.png`,
+  `apple-touch-icon.png` (180×180) e `icons/icon-192.png`,
+  `icons/icon-512.png` e `icons/maskable-512.png`.
+- `app/layout.tsx` declara los iconos, el manifest, `applicationName`,
+  `appleWebApp` y `themeColor` (#005ace).
+- Se agregó `app/manifest.ts` (`/manifest.webmanifest`) con nombre
+  **EasyContab**, `display: standalone`, colores de marca e iconos 192, 512 y
+  maskable. Se eliminó el `app/favicon.ico` anterior.
+- `proxy.ts` excluye `*.webmanifest` del chequeo de sesión para que el
+  navegador pueda leer el manifest sin iniciar sesión.
