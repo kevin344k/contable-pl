@@ -14,6 +14,8 @@ menú lateral), con marca, código e identidad propias.
 | [`requerimientos-cliente.md`](./requerimientos-cliente.md) | Requerimientos recibidos de L. Almeida (22-12-2026): plan de cuentas Super (R1 ✅), porcentajes de retención (R2 ✅), icono «Ver» (R3 ✅) y bandeja de comprobantes del SRI (R4 ✅ base; descarga SOAP pendiente de Fase 6). |
 | [`pendientes-contadora.md`](./pendientes-contadora.md) | Cosas pendientes por confirmar con la contadora: casillero 3440, impuesto Renta/IVA, porcentajes «Por definir», vigencia y listado completo de casilleros. |
 | [`bitacora.md`](./bitacora.md) | Registro cronológico de lo que se ha hecho, problemas encontrados y decisiones tomadas. |
+| [`mejoras-futuras.md`](./mejoras-futuras.md) | Documento vivo de mejoras futuras: módulo **SOLPED / Órdenes de Compra**, automatización de recibidos del SRI (extensión/por clave/TXT), y pendientes de otras fases. |
+| [`extension-sri-pasos.md`](./extension-sri-pasos.md) | Plan detallado para continuar la **extensión de Chrome para comprobantes recibidos del SRI** (token/endpoint, content script, pruebas y publicación en Chrome Web Store). |
 
 ## Reglas del proyecto
 
