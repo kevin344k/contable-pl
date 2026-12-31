@@ -2,16 +2,15 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireEmpresa } from "@/lib/auth";
 import {
-  normalizarRucContraEmpresa,
   parsearCsvSri,
   parsearXmlSri,
   type ComprobanteSriImportado,
   type ResultadoComprobanteSri as ResultadoParseoSri,
 } from "@/lib/sri-xml";
+import { guardarComprobantesSri } from "@/lib/comprobantes-sri-importar";
 import {
   destinoContable,
   faseComprobanteLabel,
@@ -238,104 +237,21 @@ export async function importarComprobantesAction(
   if (xmlPegado) agregar(parsearXmlSri(xmlPegado), "XML pegado");
 
   const rucEmpresa = ctx.empresa.identificacion.replace(/\D/g, "");
-  let importados = 0;
-  let omitidos = 0;
+  const resultado = await guardarComprobantesSri({
+    empresaId,
+    rucEmpresa,
+    razonSocialEmpresa: ctx.empresa.razonSocial,
+    pendientes,
+  });
+  errores.push(...resultado.errores);
 
-  for (const { data, origen } of pendientes) {
-    const rucEmisor = normalizarRucContraEmpresa(data.rucEmisor, rucEmpresa);
-    const rucReceptor = normalizarRucContraEmpresa(data.rucReceptor, rucEmpresa);
-
-    let direccion: "RECIBIDO" | "EMITIDO";
-    if (rucEmisor === rucEmpresa && rucReceptor !== rucEmpresa) {
-      direccion = "EMITIDO";
-    } else if (rucReceptor === rucEmpresa && rucEmisor !== rucEmpresa) {
-      direccion = "RECIBIDO";
-    } else if (rucEmisor === rucEmpresa && rucReceptor === rucEmpresa) {
-      errores.push(
-        `${origen}: el RUC del emisor y del receptor son el mismo (${rucEmpresa}); no se puede clasificar como recibido o emitido.`,
-      );
-      continue;
-    } else {
-      errores.push(
-        `${origen}: el comprobante ${data.numero} no pertenece a ${ctx.empresa.razonSocial} (RUC ${rucEmpresa}). ` +
-          `Emisor: ${rucEmisor || "—"} · Receptor: ${rucReceptor || "—"}. ` +
-          `Verifica que el archivo sea el reporte del SRI de esta empresa; si es de otra empresa, cámbiala en el selector antes de importar.`,
-      );
-      continue;
-    }
-
-    const existente = await prisma.comprobanteSri.findFirst({
-      where: {
-        empresaId,
-        OR: [
-          { claveAcceso: data.claveAcceso },
-          {
-            rucEmisor,
-            numero: data.numero,
-            tipo: data.tipo,
-            direccion,
-          },
-        ],
-      },
-      select: { id: true },
-    });
-    if (existente) {
-      omitidos++;
-      continue;
-    }
-
-    const nombreEmisor = data.razonSocialEmisor.trim();
-    const razonSocialEmisor =
-      nombreEmisor && !/^\d+$/.test(nombreEmisor)
-        ? nombreEmisor
-        : direccion === "EMITIDO"
-          ? ctx.empresa.razonSocial
-          : rucEmisor;
-    const nombreReceptor = data.razonSocialReceptor.trim();
-    const razonSocialReceptor =
-      nombreReceptor && !/^\d+$/.test(nombreReceptor)
-        ? nombreReceptor
-        : direccion === "RECIBIDO"
-          ? ctx.empresa.razonSocial
-          : rucReceptor;
-
-    try {
-      await prisma.comprobanteSri.create({
-        data: {
-          empresaId,
-          direccion,
-          tipo: data.tipo,
-          claveAcceso: data.claveAcceso,
-          numero: data.numero,
-          fechaEmision: data.fechaEmision,
-          rucEmisor,
-          razonSocialEmisor,
-          rucReceptor,
-          razonSocialReceptor,
-          baseImponible: data.baseImponible,
-          iva: data.iva,
-          total: data.total,
-          estadoSri: data.estadoSri,
-          fase: "RECIBIDO",
-          documentoRelacionado: data.documentoRelacionado ?? null,
-          xml: data.xml,
-        },
-      });
-      importados++;
-    } catch (e) {
-      if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === "P2002"
-      ) {
-        omitidos++;
-      } else {
-        errores.push(`${origen}: no se pudo guardar el comprobante ${data.numero}.`);
-      }
-    }
-  }
-
-  if (importados > 0 || omitidos > 0) revalidar(empresaId);
-  return { ok: true, importados, omitidos, errores };
+  if (resultado.importados > 0 || resultado.omitidos > 0) revalidar(empresaId);
+  return {
+    ok: true,
+    importados: resultado.importados,
+    omitidos: resultado.omitidos,
+    errores,
+  };
 }
 
 /**
