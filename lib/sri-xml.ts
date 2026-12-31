@@ -163,11 +163,32 @@ const TIPO_POR_RAIZ: Record<string, TipoComprobanteSriValor> = {
 const TIPO_POR_COD_DOC: Record<string, TipoComprobanteSriValor> = {
   "01": "FACTURA",
   "02": "NOTA_VENTA",
-  "03": "NOTA_CREDITO",
-  "04": "NOTA_DEBITO",
+  "03": "LIQUIDACION_COMPRA",
+  "04": "NOTA_CREDITO",
+  "05": "NOTA_DEBITO",
   "06": "GUIA_REMISION",
   "07": "COMPROBANTE_RETENCION",
 };
+
+/**
+ * El SRI entrega los XML del portal dentro de `<autorizacion><comprobante>`.
+ * El documento interno puede venir en CDATA o escapado (`&lt;factura…`).
+ * Devuelve el documento firmado para poder leerlo, conservando el original
+ * aparte en el comprobante.
+ */
+function desenvolverAutorizacion(limpio: string): string {
+  const m =
+    /<comprobante(?:\s[^>]*)?>([\s\S]*?)<\/comprobante>/i.exec(limpio);
+  if (!m) return limpio;
+  const crudo = m[1].trim();
+  const cdata = /^<!\[CDATA\[([\s\S]*?)\]\]>$/.exec(crudo);
+  const interno = cdata ? cdata[1] : decodificar(crudo);
+  return /<(factura|notaCredito|notaDebito|comprobanteRetencion|guiaRemision|liquidacionCompra|notaVenta)\b/i.test(
+    interno,
+  )
+    ? interno
+    : limpio;
+}
 
 function tipoDesdeRaiz(limpio: string): TipoComprobanteSriValor | null {
   const m = /<([A-Za-z][A-Za-z0-9_.-]*)[\s>/]/.exec(limpio);
@@ -189,7 +210,9 @@ export function parsearXmlSri(xml: string): ResultadoComprobanteSri {
   if (!xml || !xml.trim()) {
     return { ok: false, error: "El XML está vacío." };
   }
-  const limpio = limpiarXml(xml);
+  const limpioOriginal = limpiarXml(xml);
+  const estadoAutorizacion = tag(limpioOriginal, "estado");
+  const limpio = desenvolverAutorizacion(limpioOriginal);
   const tipo = tipoDesdeRaiz(limpio);
   if (!tipo) {
     const raiz =
@@ -314,7 +337,9 @@ export function parsearXmlSri(xml: string): ResultadoComprobanteSri {
 
   const claveAcceso =
     claveRaw || `SIN-CLAVE-${tipo}-${rucEmisor}-${numero}`;
-  const estadoRaw = tag(limpio, ["estadoSri", "estadoComprobante", "estado"]);
+  const estadoRaw =
+    tag(limpio, ["estadoSri", "estadoComprobante", "estado"]) ??
+    estadoAutorizacion;
   const documentoRelacionado =
     tag(limpio, ["numDocModificado", "numDocSustento"]) || null;
 
@@ -379,8 +404,9 @@ function normalizarTipoCsv(raw: string): TipoComprobanteSriValor | null {
   const codigos: Record<string, TipoComprobanteSriValor> = {
     "01": "FACTURA",
     "02": "NOTA_VENTA",
-    "03": "NOTA_CREDITO",
-    "04": "NOTA_DEBITO",
+    "03": "LIQUIDACION_COMPRA",
+    "04": "NOTA_CREDITO",
+    "05": "NOTA_DEBITO",
     "06": "GUIA_REMISION",
     "07": "COMPROBANTE_RETENCION",
   };
