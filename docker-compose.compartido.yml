@@ -1,20 +1,57 @@
 # Variante para un VPS que YA tiene otro proyecto usando los puertos 80/443
 # (por ejemplo, Caddy del proyecto "tienda" en la red tienda_default).
 #
-# - No publica puertos: la app se conecta a la red del proxy existente y el
-#   Caddy actual la alcanza por el nombre interno `contable-app:3000`.
+# - No publica puertos: el proxy interno `contable-proxy` se conecta a la red
+#   del proxy existente y el Caddy actual lo alcanza por `contable-proxy:3000`.
 # - Usa su propio Postgres aislado (servicio `contable-db`), sin tocar la base
 #   del otro proyecto.
+# - Despliegue azul/verde: `contable-app-blue` y `contable-app-green` comparten
+#   imagen, y `contable-proxy` (Caddy) apunta al color activo. El script
+#   `./deploy-compartido.sh` levanta el color nuevo, verifica salud y cambia el
+#   proxy sin detener el color anterior (cero downtime).
 # - Límites de memoria pensados para un VPS de 2 GB.
-# - No incluye Caddy propio (evita conflicto en 80/443).
 #
-# Uso:
-#   docker compose -f docker-compose.compartido.yml up -d --build
-#   ./deploy-compartido.sh
+# Uso: ./deploy-compartido.sh (no usar `up -d` directo para actualizar la app).
 #
 # Variables en .env (además de POSTGRES_PASSWORD y AUTH_SECRET):
 #   RED_COMPARTIDA=tienda_default   (red Docker del Caddy existente)
+#   APP_VERSION=1.0.0               (la actualiza el script de despliegue)
+#   APP_BUILD=...                   (identificador único de cada despliegue)
 name: contable
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@contable-db:5432/${POSTGRES_DB:-contable}?schema=public
+  AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env}
+  FACTURADOR_HOST: ${FACTURADOR_HOST:-facturador.labsproductivity.com}
+  SRI_RUC_PROVEEDOR_SISTEMA: ${SRI_RUC_PROVEEDOR_SISTEMA:-}
+  APP_VERSION: ${APP_VERSION:-1.0.0}
+  APP_BUILD: ${APP_BUILD:-dev}
+  NODE_ENV: production
+  NEXT_TELEMETRY_DISABLED: "1"
+
+x-app-base: &app-base
+  build:
+    context: .
+    target: runner
+  restart: unless-stopped
+  mem_limit: 480m
+  environment: *app-env
+  depends_on:
+    contable-db:
+      condition: service_healthy
+  networks: [compartida]
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/api/version').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+    start_period: 20s
 
 services:
   contable-db:
@@ -52,25 +89,25 @@ services:
     networks: [compartida]
     restart: "no"
 
-  contable-app:
-    build:
-      context: .
-      target: runner
+  # Proxy interno estable: el Caddy del VPS apunta a `contable-proxy:3000` y
+  # este proxy apunta al color activo (blue/green).
+  contable-proxy:
+    image: caddy:2-alpine
     restart: unless-stopped
-    mem_limit: 600m
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-contable}:${POSTGRES_PASSWORD}@contable-db:5432/${POSTGRES_DB:-contable}?schema=public
-      AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env}
-      FACTURADOR_HOST: ${FACTURADOR_HOST:-facturador.labsproductivity.com}
-      SRI_RUC_PROVEEDOR_SISTEMA: ${SRI_RUC_PROVEEDOR_SISTEMA:-}
-      NODE_ENV: production
-      NEXT_TELEMETRY_DISABLED: "1"
-    depends_on:
-      contable-db:
-        condition: service_healthy
-      contable-migrate:
-        condition: service_completed_successfully
+    mem_limit: 64m
+    command:
+      ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./proxy:/etc/caddy:ro
     networks: [compartida]
+
+  contable-app-blue:
+    <<: *app-base
+    profiles: ["blue"]
+
+  contable-app-green:
+    <<: *app-base
+    profiles: ["green"]
 
   # Respaldo diario de la base a ./backups (se conservan 14 días).
   contable-backup:

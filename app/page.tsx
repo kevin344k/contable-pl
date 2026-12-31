@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getUsuarioActual } from "@/lib/auth";
+import { getVersionInfo } from "@/lib/version";
 import { cn } from "@/lib/format";
 import { PoweredBy } from "@/components/powered-by";
 import { ContactForm } from "@/components/contact-form";
@@ -147,6 +148,7 @@ const ASESORIA_SERVICIOS = [
 export default async function HomePage() {
   const usuario = await getUsuarioActual();
   const logueado = Boolean(usuario);
+  const { version } = getVersionInfo();
 
   return (
     <div className="site-page relative min-h-svh overflow-x-hidden text-[#0b2350]">
@@ -712,7 +714,7 @@ export default async function HomePage() {
         </div>
         <div className="border-t border-[#d9e7f5] px-5 py-5 text-center text-[11px] text-[#7d92ad]">
           © {new Date().getFullYear()} EasyContab · Facturación electrónica,
-          contabilidad y firma electrónica · Ecuador
+          contabilidad y firma electrónica · Ecuador · v{version}
         </div>
       </footer>
     </div>

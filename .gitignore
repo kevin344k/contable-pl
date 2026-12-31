@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 .env
+
+# Estado del despliegue azul/verde (se conserva en el VPS)
+/.active-color
+/proxy/Caddyfile

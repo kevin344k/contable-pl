@@ -1,5 +1,6 @@
 import { requireEmpresa } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
+import { getVersionInfo } from "@/lib/version";
 
 export default async function EmpresaLayout({
   children,
@@ -10,6 +11,7 @@ export default async function EmpresaLayout({
 }) {
   const { empresa } = await params;
   const ctx = await requireEmpresa(empresa);
+  const { version } = getVersionInfo();
 
   return (
     <AppShell
@@ -26,6 +28,7 @@ export default async function EmpresaLayout({
       }}
       rol={ctx.rol}
       plan={ctx.empresa.plan}
+      version={version}
     >
       {children}
     </AppShell>

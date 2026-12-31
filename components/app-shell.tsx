@@ -58,12 +58,14 @@ export function AppShell({
   empresa,
   rol,
   plan,
+  version,
   children,
 }: {
   usuario: UsuarioResumen;
   empresa: EmpresaResumen;
   rol: "CONTADOR" | "CLIENTE";
   plan: PlanEmpresaVista;
+  version?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -393,6 +395,11 @@ export function AppShell({
       {!colapsado && (
         <div className="border-t border-sidebar-border/70 px-3 py-3 text-center">
           <PoweredBy className="text-[10px]" />
+          {version && (
+            <p className="mt-1 font-mono text-[9px] text-muted-foreground">
+              v{version}
+            </p>
+          )}
         </div>
       )}
     </div>

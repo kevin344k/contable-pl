@@ -2065,3 +2065,22 @@ avance.
 - Verificado con `tsc`, ESLint, `npm run build` y Playwright en escritorio y
   móvil: secciones, precios, planes, enlaces de contacto, menú móvil, sin
   overflow horizontal y 0 errores de consola.
+
+### Versionado y despliegue azul/verde sin downtime
+
+- Se agregó `lib/version.ts`, `GET /api/version` y el componente global
+  `VersionWatcher` en el layout raíz: compara el build cargado con el del
+  servidor cada 30 s y al enfocar la pestaña; si cambió muestra el aviso
+  **“Nueva versión disponible”** con botón **Actualizar ahora** (recarga) y
+  **Después**. La versión visible (`v1.0.0`) se muestra en el sidebar y footer.
+- `package.json` pasa a `1.0.0`; el despliegue inyecta `APP_VERSION` y
+  `APP_BUILD` únicos por release.
+- `docker-compose.compartido.yml` ahora usa `contable-proxy` (Caddy interno en
+  :3000) y dos backends con perfiles `contable-app-blue` / `contable-app-green`.
+- `deploy-compartido.sh` implementa despliegue azul/verde: migra, construye y
+  levanta el color inactivo, valida `/api/version` con el nuevo build, recarga
+  el proxy y solo entonces retira el contenedor anterior (con rollback del proxy
+  si falla). La primera vez migra `contable-app` detrás del proxy y actualiza
+  `/opt/tienda/Caddyfile` con respaldo y recarga en caliente.
+- Verificado en local: `tsc`, ESLint, build, `/api/version` y banner con
+  Playwright simulando un build nuevo.

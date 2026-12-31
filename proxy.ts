@@ -27,7 +27,8 @@ export function proxy(request: NextRequest) {
     pathname === "/login" ||
     pathname === "/registro" ||
     pathname === "/facturador" ||
-    pathname.startsWith("/facturador/")
+    pathname.startsWith("/facturador/") ||
+    pathname === "/api/version"
   ) {
     return NextResponse.next();
   }

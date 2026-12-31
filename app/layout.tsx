@@ -6,6 +6,8 @@ import {
   Source_Sans_3,
 } from "next/font/google";
 import { ConsoleBanner } from "@/components/console-banner";
+import { VersionWatcher } from "@/components/version-watcher";
+import { getVersionInfo } from "@/lib/version";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -67,6 +69,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const tema = (await cookies()).get("tema")?.value;
+  const { version, build } = getVersionInfo();
   return (
     <html
       lang="es"
@@ -75,6 +78,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full">
         <ConsoleBanner />
+        <VersionWatcher version={version} build={build} />
         {children}
       </body>
     </html>
