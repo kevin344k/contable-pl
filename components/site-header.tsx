@@ -20,7 +20,7 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
   const cerrar = () => setAbierto(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#04142e]/80 backdrop-blur-2xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d9e7f5]/80 bg-[#f5faff]/80 backdrop-blur-2xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:px-6">
         <Link
           href="/"
@@ -33,17 +33,17 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
             width={1395}
             height={310}
             alt="EasyContab"
-            className="h-7 w-auto brightness-0 invert sm:h-8"
+            className="h-7 w-auto sm:h-8"
             priority
           />
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-7 text-[13px] font-medium text-slate-300 lg:flex">
+        <nav className="ml-6 hidden items-center gap-7 text-[13px] font-medium text-[#526a8f] lg:flex">
           {ENLACES.map((enlace) => (
             <a
               key={enlace.href}
               href={enlace.href}
-              className="transition-colors hover:text-white"
+              className="transition-colors hover:text-[#005ace]"
             >
               {enlace.label}
             </a>
@@ -52,7 +52,7 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
 
         <div className="ml-auto flex items-center gap-2">
           {logueado ? (
-            <Link href="/empresas" className="site-btn-gold h-9 px-4 text-xs">
+            <Link href="/empresas" className="site-btn-primary h-9 px-4 text-xs">
               Ir a mi panel
               <ArrowRight className="size-3.5" />
             </Link>
@@ -60,13 +60,13 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
             <>
               <Link
                 href="/login"
-                className="hidden h-9 items-center rounded-full px-4 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"
+                className="hidden h-9 items-center rounded-full px-4 text-xs font-semibold text-[#012257] transition-colors hover:bg-[#e4f7f9] hover:text-[#005ace] sm:inline-flex"
               >
                 Iniciar sesión
               </Link>
               <Link
                 href="/registro"
-                className="site-btn-gold h-9 px-4 text-xs"
+                className="site-btn-primary h-9 px-4 text-xs"
               >
                 Crear cuenta
                 <ArrowRight className="size-3.5" />
@@ -79,7 +79,7 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
             onClick={() => setAbierto((v) => !v)}
             aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={abierto}
-            className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/10 lg:hidden"
+            className="grid size-9 place-items-center rounded-full border border-[#d9e7f5] bg-white/70 text-[#012257] transition-colors hover:bg-[#e4f7f9] lg:hidden"
           >
             {abierto ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -88,13 +88,13 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
 
       {abierto && (
         <div className="px-4 pb-4 lg:hidden">
-          <nav className="site-glass flex flex-col gap-1 rounded-2xl p-3 text-sm text-slate-200">
+          <nav className="site-glass flex flex-col gap-1 rounded-2xl p-3 text-sm text-[#0b2350]">
             {ENLACES.map((enlace) => (
               <a
                 key={enlace.href}
                 href={enlace.href}
                 onClick={cerrar}
-                className="rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-xl px-3 py-2.5 transition-colors hover:bg-[#e4f7f9] hover:text-[#005ace]"
               >
                 {enlace.label}
               </a>
@@ -103,7 +103,7 @@ export function SiteHeader({ logueado }: { logueado: boolean }) {
               <Link
                 href="/login"
                 onClick={cerrar}
-                className="mt-1 rounded-xl border border-white/15 px-3 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                className="mt-1 rounded-xl border border-[#d9e7f5] px-3 py-2.5 text-center text-sm font-semibold text-[#012257] transition-colors hover:bg-white"
               >
                 Iniciar sesión
               </Link>

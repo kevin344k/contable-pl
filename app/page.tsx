@@ -4,13 +4,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  Building2,
   Calculator,
   Check,
   CheckCircle2,
   FileSignature,
-  Layers,
-  LockKeyhole,
   MessageCircle,
   Phone,
   Receipt,
@@ -53,7 +50,7 @@ const SERVICIOS = [
     ],
     cta: "Empezar a facturar",
     href: "/registro?plan=FACTURADOR",
-    iconClass: "bg-[#005ace]/25 text-[#8ec5ff]",
+    iconClass: "bg-[#005ace]/10 text-[#005ace]",
   },
   {
     icon: BookOpen,
@@ -68,7 +65,7 @@ const SERVICIOS = [
     ],
     cta: "Ver plan Contabilidad",
     href: "#planes",
-    iconClass: "bg-[#02a7b8]/20 text-[#72e0ea]",
+    iconClass: "bg-[#02a7b8]/12 text-[#028b99]",
   },
   {
     icon: FileSignature,
@@ -83,7 +80,7 @@ const SERVICIOS = [
     ],
     cta: "Ver precios",
     href: "#firma-electronica",
-    iconClass: "bg-[#f5b400]/20 text-[#f8d47a]",
+    iconClass: "bg-[#f5b400]/15 text-[#b57e00]",
   },
 ];
 
@@ -137,13 +134,6 @@ const PLANES = [
   },
 ];
 
-const CONFIANZA = [
-  { icon: ShieldCheck, titulo: "SRI Ecuador", texto: "Facturación electrónica" },
-  { icon: LockKeyhole, titulo: "XAdES-BES", texto: "Firma con certificado .p12" },
-  { icon: Building2, titulo: "Multiempresa", texto: "Tus empresas y clientes" },
-  { icon: Layers, titulo: "Datos cifrados", texto: "Aislados por empresa" },
-];
-
 const ASESORIA_SERVICIOS = [
   "Declaraciones mensuales y anuales",
   "Devolución de impuestos",
@@ -159,7 +149,7 @@ export default async function HomePage() {
   const logueado = Boolean(usuario);
 
   return (
-    <div className="site-page relative min-h-svh overflow-x-hidden text-slate-100">
+    <div className="site-page relative min-h-svh overflow-x-hidden text-[#0b2350]">
       <SiteMotion />
       <SiteHeader logueado={logueado} />
 
@@ -167,27 +157,27 @@ export default async function HomePage() {
         {/* Hero */}
         <section className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute inset-0 bg-[radial-gradient(56rem_34rem_at_12%_-10%,rgba(0,90,206,0.42),transparent_62%),radial-gradient(42rem_28rem_at_95%_8%,rgba(2,167,184,0.28),transparent_64%),radial-gradient(42rem_26rem_at_55%_115%,rgba(245,180,0,0.18),transparent_68%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(56rem_34rem_at_12%_-10%,rgba(0,90,206,0.14),transparent_62%),radial-gradient(42rem_28rem_at_95%_8%,rgba(2,167,184,0.11),transparent_64%),radial-gradient(42rem_26rem_at_55%_115%,rgba(245,180,0,0.10),transparent_68%)]" />
             <div className="site-grid absolute inset-0" />
-            <div className="site-orb top-24 -left-24 size-72 bg-[#005ace]/60" />
+            <div className="site-orb top-24 -left-24 size-72 bg-[#005ace]/25" />
             <div
-              className="site-orb top-1/3 -right-20 size-80 bg-[#02a7b8]/45"
+              className="site-orb top-1/3 -right-20 size-80 bg-[#02a7b8]/20"
               style={{ animationDelay: "-5s" }}
             />
             <div
-              className="site-orb -bottom-24 left-1/3 size-72 bg-[#f5b400]/25"
+              className="site-orb -bottom-24 left-1/3 size-72 bg-[#f5b400]/15"
               style={{ animationDelay: "-9s" }}
             />
           </div>
 
           <div className="relative mx-auto grid max-w-6xl gap-14 px-5 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
             <div>
-              <h1 className="site-rise site-delay-1 text-4xl leading-[1.06] font-semibold tracking-tight text-balance text-white sm:text-6xl">
+              <h1 className="site-rise site-delay-1 text-4xl leading-[1.06] font-semibold tracking-tight text-balance text-[#012257] sm:text-6xl">
                 Tu contabilidad,{" "}
                 <span className="site-gold">más fácil</span> y en orden.
               </h1>
 
-              <p className="site-rise site-delay-2 mt-6 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg">
+              <p className="site-rise site-delay-2 mt-6 max-w-xl text-[15px] leading-relaxed text-[#526a8f] sm:text-lg">
                 Factura electrónica autorizada por el SRI, contabilidad completa
                 y firma electrónica con validez legal. Todo en una plataforma
                 multiempresa pensada para contadores y empresas del Ecuador.
@@ -196,7 +186,7 @@ export default async function HomePage() {
               <div className="site-rise site-delay-3 mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href={logueado ? "/empresas" : "/registro"}
-                  className="site-btn-gold h-12 px-6 text-sm"
+                  className="site-btn-primary h-12 px-6 text-sm"
                 >
                   {logueado ? "Ir a mi panel" : "Empezar ahora"}
                   <ArrowRight className="size-4" />
@@ -213,7 +203,7 @@ export default async function HomePage() {
             <div className="site-rise site-delay-2 relative mx-auto w-full max-w-[400px]">
               <div className="site-glow" />
               <div className="site-glass relative overflow-hidden rounded-[2.2rem] p-2">
-                <div className="relative overflow-hidden rounded-[1.8rem] bg-[#04142e]">
+                <div className="relative overflow-hidden rounded-[1.8rem] bg-[#012257]">
                   <Image
                     src="/asesora-leidy-almeida.jpg"
                     width={1227}
@@ -223,16 +213,16 @@ export default async function HomePage() {
                     className="h-[430px] w-full object-cover object-top mix-blend-screen sm:h-[500px]"
                   />
                   <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/35 bg-[#04142e]/80 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#f8d47a] uppercase backdrop-blur-xl">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/50 bg-[#012257]/85 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#f8d47a] uppercase backdrop-blur-xl">
                       <Sparkles className="size-3" />
                       Asesoría personalizada
                     </span>
                   </div>
-                  <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-[#04142e]/80 px-4 py-3 backdrop-blur-xl">
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-[#012257]/85 px-4 py-3 backdrop-blur-xl">
                     <p className="text-sm font-semibold text-white">
                       Leidy Alexandra Almeida Bravo
                     </p>
-                    <p className="site-gold mt-0.5 text-[11px] font-semibold">
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#f8d47a]">
                       Contadora Pública Autorizada · MBA
                     </p>
                     <p className="mt-1 text-[11px] text-slate-300">
@@ -242,15 +232,15 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="site-float site-glass absolute -left-4 top-20 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex">
-                <MessageCircle className="size-3.5 text-[#72e0ea]" />
+              <div className="site-float site-glass absolute -left-4 top-20 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-[#012257] sm:flex">
+                <MessageCircle className="size-3.5 text-[#02a7b8]" />
                 Atención directa
               </div>
               <div
-                className="site-float site-glass absolute -right-4 -bottom-5 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex"
+                className="site-float site-glass absolute -right-4 -bottom-5 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-[#012257] sm:flex"
                 style={{ animationDelay: "-6s" }}
               >
-                <ShieldCheck className="size-3.5 text-[#f5b400]" />
+                <ShieldCheck className="size-3.5 text-[#b57e00]" />
                 Respuesta personalizada
               </div>
             </div>
@@ -260,7 +250,7 @@ export default async function HomePage() {
         {/* Asesoría */}
         <section
           id="asesoria"
-          className="relative scroll-mt-24 overflow-hidden border-b border-white/10 bg-[#051732] py-16 sm:py-20"
+          className="relative scroll-mt-24 overflow-hidden border-b border-[#d9e7f5] bg-white/45 py-16 sm:py-20"
         >
           <div
             aria-hidden
@@ -268,13 +258,13 @@ export default async function HomePage() {
           />
           <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
             <div className="max-w-2xl" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#b57e00] uppercase">
                 Asesoría
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[#012257] sm:text-4xl">
                 Asesoría contable y tributaria
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#526a8f] sm:text-base">
                 Soluciones contables y tributarias para tu negocio.
               </p>
             </div>
@@ -285,41 +275,13 @@ export default async function HomePage() {
                   key={servicio}
                   data-reveal
                   style={{ transitionDelay: `${(index % 3) * 80}ms` }}
-                  className="site-glass-soft flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[13px] text-slate-200 transition-colors hover:border-[#f5b400]/30"
+                  className="site-glass-soft flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[13px] text-[#0b2350] transition-colors hover:border-[#02a7b8]/45"
                 >
-                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#b57e00]" />
                   {servicio}
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Franja de confianza */}
-        <section className="border-b border-white/10 bg-white/[0.025]">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-5 py-7 sm:grid-cols-4 sm:px-6">
-            {CONFIANZA.map((item) => {
-              const Icono = item.icon;
-              return (
-                <div
-                  key={item.titulo}
-                  className="flex items-center gap-3"
-                  data-reveal
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-[#f5b400]">
-                    <Icono className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-semibold text-white">
-                      {item.titulo}
-                    </p>
-                    <p className="text-[10.5px] text-slate-400">
-                      {item.texto}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </section>
 
@@ -330,13 +292,13 @@ export default async function HomePage() {
         >
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="max-w-2xl" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#b57e00] uppercase">
                 Servicios
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[#012257] sm:text-4xl">
                 Una plataforma, tres soluciones
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#526a8f] sm:text-base">
                 Facturación electrónica, contabilidad integral y firma digital
                 para tu empresa o para todos tus clientes.
               </p>
@@ -350,7 +312,7 @@ export default async function HomePage() {
                     key={servicio.title}
                     data-reveal
                     style={{ transitionDelay: `${index * 90}ms` }}
-                    className="site-glass group relative flex flex-col rounded-[1.75rem] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#f5b400]/35"
+                    className="site-glass group relative flex flex-col rounded-[1.75rem] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#02a7b8]/45"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span
@@ -361,30 +323,30 @@ export default async function HomePage() {
                       >
                         <Icono className="size-5" />
                       </span>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-slate-300">
+                      <span className="rounded-full border border-[#d9e7f5] bg-white/65 px-2.5 py-1 text-[10px] font-medium text-[#526a8f]">
                         {servicio.tag}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-lg font-semibold tracking-tight text-white">
+                    <h3 className="mt-5 text-lg font-semibold tracking-tight text-[#012257]">
                       {servicio.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-2 text-sm leading-relaxed text-[#526a8f]">
                       {servicio.text}
                     </p>
-                    <ul className="mt-5 flex flex-1 flex-col gap-2.5 border-t border-white/10 pt-5">
+                    <ul className="mt-5 flex flex-1 flex-col gap-2.5 border-t border-[#d9e7f5] pt-5">
                       {servicio.items.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2 text-[13px] text-slate-200"
+                          className="flex items-start gap-2 text-[13px] text-[#0b2350]"
                         >
-                          <Check className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
+                          <Check className="mt-0.5 size-3.5 shrink-0 text-[#b57e00]" />
                           {item}
                         </li>
                       ))}
                     </ul>
                     <Link
                       href={servicio.href}
-                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#f8d47a] transition-colors hover:text-[#ffe4a3]"
+                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#005ace] transition-colors hover:text-[#003e91]"
                     >
                       {servicio.cta}
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -399,7 +361,7 @@ export default async function HomePage() {
         {/* Firma electrónica */}
         <section
           id="firma-electronica"
-          className="relative scroll-mt-24 overflow-hidden border-y border-white/10 bg-[#061a38] py-20 sm:py-28"
+          className="relative scroll-mt-24 overflow-hidden border-y border-[#d9e7f5] bg-white/55 py-20 sm:py-28"
         >
           <div
             aria-hidden
@@ -407,14 +369,14 @@ export default async function HomePage() {
           />
           <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
             <div className="max-w-2xl" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#b57e00] uppercase">
                 Firma electrónica
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[#012257] sm:text-4xl">
                 Firma electrónica rápida, segura y{" "}
                 <span className="site-gold">100% digital</span>.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#526a8f] sm:text-base">
                 Compra tu firma electrónica con validez legal y úsala en tus
                 trámites y en tu facturación electrónica.
               </p>
@@ -426,18 +388,18 @@ export default async function HomePage() {
                 data-reveal
               >
                 <div className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-[#f5b400]/20 blur-3xl" />
-                <span className="relative inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/35 bg-[#f5b400]/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-[#f8d47a] uppercase">
+                <span className="relative inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/35 bg-[#f5b400]/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-[#b57e00] uppercase">
                   <Sparkles className="size-3" />
                   Promoción especial
                 </span>
-                <p className="relative mt-6 text-sm text-slate-300">
+                <p className="relative mt-6 text-sm text-[#526a8f]">
                   Desde solo
                 </p>
                 <div className="relative mt-1 flex items-end gap-3">
                   <span className="site-gold font-mono text-6xl leading-none font-semibold sm:text-7xl">
                     $9
                   </span>
-                  <span className="pb-2 text-sm text-slate-300">
+                  <span className="pb-2 text-sm text-[#526a8f]">
                     por 7 días de vigencia
                   </span>
                 </div>
@@ -451,9 +413,9 @@ export default async function HomePage() {
                   ].map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2 text-xs text-slate-200"
+                      className="flex items-center gap-2 rounded-xl border border-[#d9e7f5] bg-white/65 px-3 py-2 text-xs text-[#0b2350]"
                     >
-                      <CheckCircle2 className="size-3.5 shrink-0 text-[#f5b400]" />
+                      <CheckCircle2 className="size-3.5 shrink-0 text-[#b57e00]" />
                       {item}
                     </li>
                   ))}
@@ -464,7 +426,7 @@ export default async function HomePage() {
                     href={WHATSAPP}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="site-btn-gold h-11 px-5 text-sm"
+                    className="site-btn-primary h-11 px-5 text-sm"
                   >
                     <MessageCircle className="size-4" />
                     Solicitar firma
@@ -477,7 +439,7 @@ export default async function HomePage() {
                     099 222 9115
                   </a>
                 </div>
-                <p className="relative mt-4 text-[11px] text-slate-400">
+                <p className="relative mt-4 text-[11px] text-[#526a8f]">
                   Estos precios incluyen IVA.
                 </p>
               </div>
@@ -500,13 +462,13 @@ export default async function HomePage() {
                         {plan.etiqueta}
                       </span>
                     )}
-                    <p className="text-[11px] font-medium tracking-wide text-slate-300 uppercase">
+                    <p className="text-[11px] font-medium tracking-wide text-[#526a8f] uppercase">
                       {plan.duracion}
                     </p>
                     <p
                       className={cn(
                         "mt-2 font-mono text-3xl font-semibold",
-                        plan.ahorro ? "site-gold" : "text-white",
+                        plan.ahorro ? "site-gold" : "text-[#012257]",
                       )}
                     >
                       ${plan.precio}
@@ -522,13 +484,13 @@ export default async function HomePage() {
         <section id="planes" className="relative scroll-mt-24 py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="max-w-2xl" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#b57e00] uppercase">
                 Planes de la plataforma
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[#012257] sm:text-4xl">
                 Elige cómo quieres trabajar
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#526a8f] sm:text-base">
                 Empieza con el Facturador Electrónico y amplía a Contabilidad
                 cuando tu negocio o tus clientes lo necesiten.
               </p>
@@ -544,7 +506,7 @@ export default async function HomePage() {
                     className={cn(
                       "site-glass relative flex flex-col rounded-[2rem] p-6 sm:p-8",
                       plan.destacado &&
-                        "border-[#f5b400]/35 bg-gradient-to-br from-[#0a2a53]/80 to-[#061a38]/70",
+                        "border-[#005ace]/30 bg-gradient-to-br from-[#eef6ff] to-white/70",
                     )}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -553,17 +515,17 @@ export default async function HomePage() {
                           className={cn(
                             "grid size-11 place-items-center rounded-2xl",
                             plan.destacado
-                              ? "bg-[#f5b400]/20 text-[#f8d47a]"
-                              : "bg-[#005ace]/25 text-[#9dccff]",
+                              ? "bg-[#f5b400]/15 text-[#b57e00]"
+                              : "bg-[#005ace]/10 text-[#005ace]",
                           )}
                         >
                           <Icono className="size-5" />
                         </span>
                         <div>
-                          <h3 className="text-lg font-semibold tracking-tight text-white">
+                          <h3 className="text-lg font-semibold tracking-tight text-[#012257]">
                             {plan.nombre}
                           </h3>
-                          <p className="mt-0.5 text-[11px] text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-[#526a8f]">
                             {plan.subtitulo}
                           </p>
                         </div>
@@ -572,30 +534,30 @@ export default async function HomePage() {
                         className={cn(
                           "rounded-full border px-2.5 py-1 text-[10px] font-semibold",
                           plan.destacado
-                            ? "border-[#f5b400]/40 bg-[#f5b400]/10 text-[#f8d47a]"
-                            : "border-white/10 bg-white/[0.04] text-slate-300",
+                            ? "border-[#f5b400]/40 bg-[#f5b400]/10 text-[#b57e00]"
+                            : "border-[#d9e7f5] bg-white/65 text-[#526a8f]",
                         )}
                       >
                         {plan.badge}
                       </span>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-4 text-sm leading-relaxed text-[#526a8f]">
                       {plan.descripcion}
                     </p>
 
-                    <ul className="mt-6 flex flex-1 flex-col gap-2.5 border-t border-white/10 pt-5">
+                    <ul className="mt-6 flex flex-1 flex-col gap-2.5 border-t border-[#d9e7f5] pt-5">
                       {plan.items.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2 text-[13px] text-slate-200"
+                          className="flex items-start gap-2 text-[13px] text-[#0b2350]"
                         >
                           <CheckCircle2
                             className={cn(
                               "mt-0.5 size-3.5 shrink-0",
                               plan.destacado
-                                ? "text-[#f5b400]"
-                                : "text-[#72e0ea]",
+                                ? "text-[#b57e00]"
+                                : "text-[#02a7b8]",
                             )}
                           />
                           {item}
@@ -607,7 +569,7 @@ export default async function HomePage() {
                       href={plan.href}
                       className={cn(
                         "mt-7 h-11 w-full text-sm",
-                        plan.destacado ? "site-btn-gold" : "site-btn-glass",
+                        plan.destacado ? "site-btn-primary" : "site-btn-glass",
                       )}
                     >
                       {plan.cta}
@@ -618,11 +580,11 @@ export default async function HomePage() {
               })}
             </div>
 
-            <p className="mt-6 text-center text-xs text-slate-400" data-reveal>
+            <p className="mt-6 text-center text-xs text-[#526a8f]" data-reveal>
               ¿Ya tienes una cuenta?{" "}
               <Link
                 href="/login"
-                className="font-medium text-[#f8d47a] hover:underline"
+                className="font-medium text-[#005ace] hover:underline"
               >
                 Inicia sesión aquí
               </Link>
@@ -635,7 +597,7 @@ export default async function HomePage() {
         {/* Contacto */}
         <section
           id="contacto"
-          className="relative scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#061a38] py-16 sm:py-20"
+          className="relative scroll-mt-24 overflow-hidden border-t border-[#d9e7f5] bg-white/45 py-16 sm:py-20"
         >
           <div
             aria-hidden
@@ -643,24 +605,24 @@ export default async function HomePage() {
           />
           <div className="relative mx-auto grid max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#b57e00] uppercase">
                 Contacto
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[#012257] sm:text-4xl">
                 Hablemos de tu empresa
               </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#526a8f]">
                 Cuéntanos qué necesitas y te contactamos. También puedes
                 escribirnos directamente a{" "}
                 <a
                   href="mailto:contacto@easycontab.com"
-                  className="font-medium text-[#f8d47a] hover:underline"
+                  className="font-medium text-[#005ace] hover:underline"
                 >
                   contacto@easycontab.com
                 </a>
                 .
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-2 text-xs text-slate-200">
+              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#d9e7f5] bg-white/65 px-3.5 py-2 text-xs text-[#0b2350]">
                 <span className="size-2 rounded-full bg-[#f5b400] shadow-[0_0_12px_rgba(245,180,0,0.7)]" />
                 Atención personalizada para empresas y emprendedores
               </div>
@@ -670,7 +632,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#030f24]">
+      <footer className="border-t border-[#d9e7f5] bg-white/70">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Image
@@ -678,44 +640,44 @@ export default async function HomePage() {
               width={1395}
               height={310}
               alt="EasyContab"
-              className="h-8 w-auto brightness-0 invert"
+              className="h-8 w-auto"
             />
-            <p className="mt-4 max-w-sm text-xs leading-relaxed text-slate-400">
+            <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#526a8f]">
               Facturación electrónica, contabilidad y firma electrónica para
               empresas y contadores del Ecuador.
             </p>
             <div className="mt-4">
-              <PoweredBy className="text-slate-400 hover:text-white" />
+              <PoweredBy className="text-[#526a8f] hover:text-[#005ace]" />
             </div>
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-300 uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#526a8f] uppercase">
               Plataforma
             </p>
-            <ul className="mt-3 flex flex-col gap-2 text-xs text-slate-400">
+            <ul className="mt-3 flex flex-col gap-2 text-xs text-[#526a8f]">
               <li>
-                <a href="#servicios" className="hover:text-white">
+                <a href="#servicios" className="hover:text-[#005ace]">
                   Servicios
                 </a>
               </li>
               <li>
-                <a href="#firma-electronica" className="hover:text-white">
+                <a href="#firma-electronica" className="hover:text-[#005ace]">
                   Firma electrónica
                 </a>
               </li>
               <li>
-                <a href="#planes" className="hover:text-white">
+                <a href="#planes" className="hover:text-[#005ace]">
                   Planes
                 </a>
               </li>
               <li>
-                <Link href="/login" className="hover:text-white">
+                <Link href="/login" className="hover:text-[#005ace]">
                   Iniciar sesión
                 </Link>
               </li>
               <li>
-                <Link href="/registro" className="hover:text-white">
+                <Link href="/registro" className="hover:text-[#005ace]">
                   Crear cuenta
                 </Link>
               </li>
@@ -723,14 +685,14 @@ export default async function HomePage() {
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-300 uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#526a8f] uppercase">
               Contacto
             </p>
-            <ul className="mt-3 flex flex-col gap-2 text-xs text-slate-400">
+            <ul className="mt-3 flex flex-col gap-2 text-xs text-[#526a8f]">
               <li>
                 <a
                   href="mailto:contacto@easycontab.com"
-                  className="hover:text-white"
+                  className="hover:text-[#005ace]"
                 >
                   contacto@easycontab.com
                 </a>
@@ -740,7 +702,7 @@ export default async function HomePage() {
                   href="https://labsproductivity.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white"
+                  className="hover:text-[#005ace]"
                 >
                   labsproductivity.com
                 </a>
@@ -748,7 +710,7 @@ export default async function HomePage() {
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 px-5 py-5 text-center text-[11px] text-slate-500">
+        <div className="border-t border-[#d9e7f5] px-5 py-5 text-center text-[11px] text-[#7d92ad]">
           © {new Date().getFullYear()} EasyContab · Facturación electrónica,
           contabilidad y firma electrónica · Ecuador
         </div>
