@@ -111,20 +111,20 @@ export function ExtensionSri({
       : null;
 
   return (
-    <Card className="mb-4">
+    <Card className="mb-3 w-fit max-w-[calc(100vw-3rem)] rounded-xl">
       <CardContent className="p-0">
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              <KeyRound className="size-4" />
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <KeyRound className="size-3.5" />
             </span>
-            <span className="text-[13px] font-semibold tracking-tight">
+            <span className="text-xs font-semibold tracking-tight">
               Extensión de navegador
             </span>
-            <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+            <ChevronDown className="ml-auto size-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>
 
-          <div className="border-t border-border/60 p-4 pt-3">
+          <div className="w-[min(22rem,calc(100vw-4rem))] max-w-full border-t border-border/60 p-3 pt-2.5">
             <p className="mb-3 text-xs text-muted-foreground">
               En el popup pulsa{" "}
               <strong className="font-medium text-foreground">

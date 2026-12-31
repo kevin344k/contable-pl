@@ -2032,3 +2032,14 @@ avance.
   compactas.
 - Verificado con `tsc`, ESLint y Playwright: botones, modales (cargar con
   validación y emitidos), tamaños de resumen, sin errores de consola.
+
+### Comprobantes SRI: layout compacto de extensión y contadores
+
+- La card **Extensión de navegador** ya no ocupa todo el ancho: colapsada mide
+  ~200 px (`w-fit`) y abierta ~352 px en escritorio / ~328 px en móvil, sin
+  ocupar el 100 % de la fila.
+- Los cuatro contadores (**En bandeja, Recibido, Procesado, Contabilizado**)
+  quedaron como recuadros pequeños en una sola fila (`grid-cols-4`) en
+  escritorio y móvil, mostrando solo etiqueta y número (sin subtotales).
+- Verificado con Playwright en 1440×1000 y 390×844: una sola fila, alturas de
+  ~55 px / ~47 px y 0 errores de consola; `tsc` y ESLint sin advertencias.

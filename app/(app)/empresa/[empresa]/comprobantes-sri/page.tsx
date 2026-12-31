@@ -146,7 +146,6 @@ export default async function ComprobantesSriPage({
     total,
     nRecibidos,
     nEmitidos,
-    nAnulados,
     nFaseRecibido,
     nFaseProcesado,
     nFaseContabilizado,
@@ -203,9 +202,6 @@ export default async function ComprobantesSriPage({
     }),
     prisma.comprobanteSri.count({
       where: { empresaId: emp.id, direccion: "EMITIDO" },
-    }),
-    prisma.comprobanteSri.count({
-      where: { empresaId: emp.id, estadoSri: "ANULADO" },
     }),
     prisma.comprobanteSri.count({
       where: { empresaId: emp.id, fase: "RECIBIDO" },
@@ -473,42 +469,24 @@ export default async function ComprobantesSriPage({
       )}
 
       {/* Resumen */}
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Card className="rounded-xl">
-          <CardContent className="p-3">
-            <p className="text-[10px] text-muted-foreground">En bandeja</p>
-            <p className="mt-0.5 font-mono text-base font-semibold">{total}</p>
-            <p className="truncate text-[10px] text-muted-foreground">
-              {nRecibidos} rec · {nEmitidos} emi · {nAnulados} anul
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl">
-          <CardContent className="p-3">
-            <p className="text-[10px] text-muted-foreground">Recibido</p>
-            <p className="mt-0.5 font-mono text-base font-semibold">
-              {nFaseRecibido}
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl">
-          <CardContent className="p-3">
-            <p className="text-[10px] text-muted-foreground">Procesado</p>
-            <p className="mt-0.5 font-mono text-base font-semibold">
-              {nFaseProcesado}
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl">
-          <CardContent className="p-3">
-            <p className="text-[10px] text-muted-foreground">
-              Contabilizado
-            </p>
-            <p className="mt-0.5 font-mono text-base font-semibold">
-              {nFaseContabilizado}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="mb-3 grid grid-cols-4 gap-1.5 sm:gap-2">
+        {[
+          { label: "En bandeja", valor: total },
+          { label: "Recibido", valor: nFaseRecibido },
+          { label: "Procesado", valor: nFaseProcesado },
+          { label: "Contabilizado", valor: nFaseContabilizado },
+        ].map((item) => (
+          <Card key={item.label} className="rounded-xl">
+            <CardContent className="flex flex-col items-center justify-center gap-0.5 p-2 text-center sm:p-2.5">
+              <span className="text-[9px] leading-tight text-muted-foreground sm:text-[10px]">
+                {item.label}
+              </span>
+              <span className="font-mono text-base leading-none font-semibold sm:text-lg">
+                {item.valor}
+              </span>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {mostrarPlazoRetencion && (
