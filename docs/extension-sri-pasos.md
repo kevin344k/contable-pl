@@ -124,8 +124,10 @@ Objetivo: que la extensión pueda enviar XML al sistema de forma segura.
    - Configuración: URL de EasyContab (por defecto producción) y token.
    - Botón **Probar conexión**.
    - Botón **Abrir SRI → Comprobantes recibidos** (abre la pantalla del SRI).
-   - Selector de período: año, mes, día (0 = todo el mes) y tipo
-     (Factura; opcional otros tipos).
+   - Selector de **rango de fechas**: **Desde** y **Hasta** (`dd/mm/aaaa`), con
+     atajos «Mes actual», «Mes anterior» y «Este año», más el tipo de
+     comprobante (Factura; opcional otros tipos). El rango se recorre completo
+     aunque abarque varios meses (ver «Recorrido por rango» abajo).
    - Botón **Traer recibidos** y estado/avance; botón **Detener**.
 2. **Content script (`content.js`, solo en páginas del portal SRI):**
    - Identificar la pantalla de **Comprobantes electrónicos recibidos**.
@@ -156,7 +158,35 @@ Objetivo: que la extensión pueda enviar XML al sistema de forma segura.
      claros: `configurar`, `iniciar`, `detener`, `estado`, `enviarXmls`.
    - El content script hace la descarga (tiene la sesión y el DOM del SRI);
      el service worker hace el POST a EasyContab.
-4. **Manejo de errores y límites:**
+4. **Recorrido por rango (confirmado 31-12-2026):**
+   - El usuario elige **Desde** y **Hasta** en el popup; la extensión arma la
+     lista de consultas que entiende el portal del SRI (año, mes y día):
+     - Si el rango cubre un **mes completo** (día 1 al último día del mes), se
+       hace una sola consulta con `día = 0` («todo el mes»).
+     - Si el rango es **parcial** dentro de un mes, se consulta día por día
+       dentro del rango.
+     - El recorrido va del mes más antiguo al más reciente y respeta el orden
+       de fechas.
+   - Para cada consulta se recorre **todas las páginas** de resultados
+     (`.ui-paginator-next`, 50 filas por página) hasta agotar la tabla.
+   - Se filtra cada fila por `fechaEmisión` dentro de Desde–Hasta para evitar
+     incluir comprobantes fuera del rango.
+   - Se mantiene un set de **claves de acceso ya procesadas** (en memoria y en
+     `chrome.storage.local`) para no descargar ni enviar dos veces el mismo XML,
+     incluso si se repite el rango o se reanuda.
+   - **Progreso visible** en el popup: consulta actual (p. ej. «12/2026 · día
+     5 · página 2/3»), XML descargados, importados y omitidos. Botón
+     **Detener** disponible en todo momento.
+   - **Reanudación:** si se detiene o se vence la sesión, se guarda el último
+     punto completado en `chrome.storage.local` y se puede continuar el rango
+     sin volver a empezar desde cero.
+   - Los días o meses **sin comprobantes** se registran como «sin datos» y el
+     recorrido continúa automáticamente.
+   - Pausa entre consultas/páginas/descargas para no saturar el portal; si el
+     SRI muestra captcha, se pausa y espera a que el usuario lo resuelva.
+   - Límite configurable de comprobantes por ejecución (por defecto 300) con
+     aviso para continuar en una siguiente pasada.
+5. **Manejo de errores y límites:**
    - Pausa pequeña entre páginas/descargas para no saturar el portal.
    - Reintentos cortos por XML; si falla uno, continuar y reportar al final.
    - Máximo de comprobantes por ejecución (p. ej. 300) y aviso de avance.
