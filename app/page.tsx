@@ -3,15 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   BookOpen,
   Building2,
   Calculator,
   Check,
   CheckCircle2,
-  DownloadCloud,
   ExternalLink,
-  FileCheck2,
   FileSignature,
   Globe,
   Layers,
@@ -235,88 +232,174 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="site-rise site-delay-2 relative mx-auto w-full max-w-[480px]">
+            <div className="site-rise site-delay-2 relative mx-auto w-full max-w-[400px]">
               <div className="site-glow" />
-              <div className="site-glass relative rounded-[2rem] p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid size-9 place-items-center rounded-xl bg-[#005ace]/30 text-[#9dccff]">
-                      <Receipt className="size-4" />
+              <div className="site-glass relative overflow-hidden rounded-[2.2rem] p-2">
+                <div className="relative overflow-hidden rounded-[1.8rem] bg-[#04142e]">
+                  <Image
+                    src="/asesora-leidy-almeida.jpg"
+                    width={1227}
+                    height={1600}
+                    alt="Leidy Alexandra Almeida Bravo, Contadora Pública Autorizada · MBA"
+                    priority
+                    className="h-[430px] w-full object-cover object-top mix-blend-screen sm:h-[500px]"
+                  />
+                  <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5b400]/35 bg-[#04142e]/80 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#f8d47a] uppercase backdrop-blur-xl">
+                      <Sparkles className="size-3" />
+                      Asesoría personalizada
                     </span>
-                    <div>
-                      <p className="text-[10px] tracking-wide text-slate-400 uppercase">
-                        Factura electrónica
-                      </p>
-                      <p className="font-mono text-xs font-semibold text-white">
-                        001-001-000000123
-                      </p>
-                    </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap text-emerald-300">
-                    <BadgeCheck className="size-3" />
-                    Autorizada SRI
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-start justify-between gap-3 text-xs">
-                  <div>
-                    <p className="text-slate-400">Cliente</p>
-                    <p className="mt-0.5 font-medium text-white">
-                      DISTRIBUIDORA EL SOL S.A.
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-[#04142e]/80 px-4 py-3 backdrop-blur-xl">
+                    <p className="text-sm font-semibold text-white">
+                      Leidy Alexandra Almeida Bravo
                     </p>
-                    <p className="font-mono text-[10px] text-slate-400">
-                      RUC 0990000000001
+                    <p className="site-gold mt-0.5 text-[11px] font-semibold">
+                      Contadora Pública Autorizada · MBA
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-300">
+                      Contabilidad · Tributación · Firma electrónica
                     </p>
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300">
-                    15 %
-                  </span>
-                </div>
-
-                <div className="mt-4 flex flex-col gap-2.5 border-t border-white/10 pt-4 text-xs text-slate-300">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span className="font-mono text-slate-100">1,000.00 USD</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>IVA 15 %</span>
-                    <span className="font-mono text-slate-100">150.00 USD</span>
-                  </div>
-                  <div className="flex justify-between border-t border-white/10 pt-2.5 text-sm font-semibold text-white">
-                    <span>Total</span>
-                    <span className="font-mono">1,150.00 USD</span>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.035] px-3 py-2.5">
-                  <span className="flex items-center gap-2 text-xs text-slate-200">
-                    <FileCheck2 className="size-4 text-[#72e0ea]" />
-                    XML firmado y RIDE listo
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#f5b400]">
-                    <DownloadCloud className="size-3.5" />
-                    Descargar
-                  </span>
                 </div>
               </div>
 
-              <div className="site-float site-glass absolute -left-3 top-16 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex">
-                <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
-                Firma electrónica activa
+              <div className="site-float site-glass absolute -left-4 top-20 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex">
+                <MessageCircle className="size-3.5 text-[#72e0ea]" />
+                Atención directa
               </div>
               <div
-                className="site-float site-glass absolute -right-3 -bottom-5 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex"
+                className="site-float site-glass absolute -right-4 -bottom-5 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-100 sm:flex"
                 style={{ animationDelay: "-6s" }}
               >
-                <BookOpen className="size-3.5 text-[#f5b400]" />
-                Contabilidad al día
+                <ShieldCheck className="size-3.5 text-[#f5b400]" />
+                Respuesta personalizada
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Asesoría y contacto */}
+        <section
+          id="asesoria"
+          className="relative scroll-mt-24 overflow-hidden border-b border-white/10 bg-[#051732] py-16 sm:py-20"
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(38rem_22rem_at_10%_10%,rgba(0,90,206,0.18),transparent_65%),radial-gradient(34rem_22rem_at_92%_85%,rgba(245,180,0,0.12),transparent_65%)]"
+          />
+          <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
+            <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+              <div data-reveal>
+                <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
+                  Asesoría y contacto
+                </p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
+                  Leidy Alexandra Almeida Bravo
+                </h2>
+                <p className="site-gold mt-2 text-sm font-semibold tracking-wide">
+                  Contadora Pública Autorizada · MBA
+                </p>
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
+                  Contabilidad, tributación y asesoría empresarial. Soluciones
+                  contables y tributarias para tu negocio.
+                </p>
+
+                <div
+                  id="contacto"
+                  className="mt-6 grid scroll-mt-28 gap-2.5 sm:grid-cols-2"
+                >
+                  <a
+                    href={WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-btn-gold h-11 px-4 text-sm"
+                  >
+                    <MessageCircle className="size-4" />
+                    WhatsApp
+                  </a>
+                  <a
+                    href="tel:+593992229115"
+                    className="site-btn-glass h-11 px-4 text-sm"
+                  >
+                    <Phone className="size-4" />
+                    099 222 9115
+                  </a>
+                  <a
+                    href="mailto:leidy.almeida04@outlook.es"
+                    className="site-glass-soft flex min-w-0 items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+                  >
+                    <Mail className="size-4 shrink-0 text-[#72e0ea]" />
+                    <span className="truncate">leidy.almeida04@outlook.es</span>
+                  </a>
+                  <div className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200">
+                    <MapPin className="size-4 shrink-0 text-[#f5b400]" />
+                    Guayaquil, Ecuador
+                  </div>
+                  <a
+                    href="https://www.linkedin.com/in/leidy-almeida-bravo-1560b884"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white sm:col-span-2"
+                  >
+                    <Globe className="size-4 shrink-0 text-[#72e0ea]" />
+                    <span className="truncate">
+                      LinkedIn: /in/leidy-almeida-bravo-1560b884
+                    </span>
+                    <ExternalLink className="ml-auto size-3.5 shrink-0 text-slate-400" />
+                  </a>
+                </div>
+              </div>
+
+              <div
+                className="site-glass rounded-[2rem] p-6 sm:p-8"
+                data-reveal
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-[#005ace]/25 text-[#9dccff]">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      Servicios de asesoría
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Acompañamiento contable y tributario
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                  {ASESORIA_SERVICIOS.map((servicio) => (
+                    <p
+                      key={servicio}
+                      className="flex items-start gap-2 text-[13px] text-slate-200"
+                    >
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
+                      {servicio}
+                    </p>
+                  ))}
+                </div>
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                  <a
+                    href={WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-btn-gold h-10 px-5 text-xs"
+                  >
+                    <MessageCircle className="size-3.5" />
+                    Agendar asesoría
+                  </a>
+                  <span className="text-[11px] text-slate-400">
+                    Atención personalizada
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* Franja de confianza */}
-        <section className="border-y border-white/10 bg-white/[0.025]">
+        <section className="border-b border-white/10 bg-white/[0.025]">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-5 py-7 sm:grid-cols-4 sm:px-6">
             {CONFIANZA.map((item) => {
               const Icono = item.icon;
@@ -651,113 +734,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Asesoría y contacto */}
-        <section
-          id="asesoria"
-          className="relative scroll-mt-24 overflow-hidden border-y border-white/10 bg-[#061a38] py-20 sm:py-28"
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(38rem_26rem_at_15%_20%,rgba(0,90,206,0.22),transparent_65%),radial-gradient(36rem_24rem_at_90%_80%,rgba(245,180,0,0.12),transparent_65%)]"
-          />
-          <div className="relative mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
-            <div className="relative mx-auto w-full max-w-[340px]" data-reveal>
-              <div className="site-glow opacity-40" />
-              <div className="site-glass relative overflow-hidden rounded-[2.2rem] p-2">
-                <Image
-                  src="/asesora-leidy-almeida.jpg"
-                  width={1227}
-                  height={1600}
-                  alt="Leidy Alexandra Almeida Bravo, Contadora Pública Autorizada · MBA"
-                  className="h-auto w-full rounded-[1.8rem] object-cover mix-blend-screen"
-                />
-                <div className="pointer-events-none absolute inset-x-5 bottom-5 rounded-2xl border border-white/15 bg-[#04142e]/80 px-4 py-3 backdrop-blur-xl">
-                  <p className="text-[10px] tracking-wide text-slate-400 uppercase">
-                    Especialista
-                  </p>
-                  <p className="mt-0.5 text-sm font-semibold text-white">
-                    Leidy Alexandra Almeida Bravo
-                  </p>
-                  <p className="site-gold mt-1 text-[11px] font-semibold">
-                    Contadora Pública Autorizada · MBA
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div id="contacto" className="scroll-mt-28" data-reveal>
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#f5b400] uppercase">
-                Asesoría y contacto
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">
-                Leidy Alexandra Almeida Bravo
-              </h2>
-              <p className="site-gold mt-2 text-sm font-semibold tracking-wide">
-                Contadora Pública Autorizada · MBA
-              </p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
-                Contabilidad, tributación y asesoría empresarial. Soluciones
-                contables y tributarias para tu negocio.
-              </p>
-
-              <div className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                {ASESORIA_SERVICIOS.map((servicio) => (
-                  <p
-                    key={servicio}
-                    className="flex items-start gap-2 text-[13px] text-slate-200"
-                  >
-                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#f5b400]" />
-                    {servicio}
-                  </p>
-                ))}
-              </div>
-
-              <div className="mt-7 grid gap-2.5 sm:grid-cols-2">
-                <a
-                  href={WHATSAPP}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="site-btn-gold h-11 px-4 text-sm"
-                >
-                  <MessageCircle className="size-4" />
-                  WhatsApp
-                </a>
-                <a
-                  href="tel:+593992229115"
-                  className="site-btn-glass h-11 px-4 text-sm"
-                >
-                  <Phone className="size-4" />
-                  099 222 9115
-                </a>
-                <a
-                  href="mailto:leidy.almeida04@outlook.es"
-                  className="site-glass-soft flex min-w-0 items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white"
-                >
-                  <Mail className="size-4 shrink-0 text-[#72e0ea]" />
-                  <span className="truncate">
-                    leidy.almeida04@outlook.es
-                  </span>
-                </a>
-                <div className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200">
-                  <MapPin className="size-4 shrink-0 text-[#f5b400]" />
-                  Guayaquil, Ecuador
-                </div>
-                <a
-                  href="https://www.linkedin.com/in/leidy-almeida-bravo-1560b884"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="site-glass-soft flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-slate-200 transition-colors hover:border-white/25 hover:text-white sm:col-span-2"
-                >
-                  <Globe className="size-4 shrink-0 text-[#72e0ea]" />
-                  <span className="truncate">
-                    LinkedIn: /in/leidy-almeida-bravo-1560b884
-                  </span>
-                  <ExternalLink className="ml-auto size-3.5 shrink-0 text-slate-400" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-white/10 bg-[#030f24]">
