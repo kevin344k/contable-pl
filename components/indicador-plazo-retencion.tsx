@@ -52,8 +52,10 @@ export function IndicadorPlazoRetencion({
 /** Resumen superior del estado de los plazos de retención de la empresa. */
 export function ResumenPlazoRetencion({
   plazos,
+  className,
 }: {
   plazos: PlazoRetencion[];
+  className?: string;
 }) {
   const total = plazos.length;
   const alta = plazos.filter((p) => p.prioridad === "alta").length;
@@ -97,31 +99,31 @@ export function ResumenPlazoRetencion({
           : "bg-muted text-muted-foreground";
 
   return (
-    <Card className="mb-4">
-      <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3.5">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <Card className={cn("rounded-xl", className)}>
+      <CardContent className="flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-1 p-2.5 sm:p-3">
+        <div className="flex min-w-0 items-center gap-2">
           <div
             className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-lg",
+              "grid size-7 shrink-0 place-items-center rounded-lg",
               iconoClase,
             )}
           >
-            <Icono className="size-4" aria-hidden />
+            <Icono className="size-3.5" aria-hidden />
           </div>
-          <p className="text-sm font-semibold">{titulo}</p>
+          <p className="text-xs font-semibold whitespace-nowrap">{titulo}</p>
         </div>
         {total > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="destructive">
-              <TriangleAlert className="size-3" aria-hidden />
+          <div className="flex flex-wrap items-center gap-1">
+            <Badge variant="destructive" className="px-1.5 text-[10px]">
+              <TriangleAlert className="size-2.5" aria-hidden />
               Alta · {alta}
             </Badge>
-            <Badge variant="warning">
-              <Clock className="size-3" aria-hidden />
+            <Badge variant="warning" className="px-1.5 text-[10px]">
+              <Clock className="size-2.5" aria-hidden />
               Media · {media}
             </Badge>
-            <Badge variant="success">
-              <CircleCheck className="size-3" aria-hidden />
+            <Badge variant="success" className="px-1.5 text-[10px]">
+              <CircleCheck className="size-2.5" aria-hidden />
               Baja · {baja}
             </Badge>
           </div>

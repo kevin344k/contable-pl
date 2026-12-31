@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { DownloadCloud, FileText, Lock, Search, X } from "lucide-react";
+import { DownloadCloud, FileText, Lock } from "lucide-react";
 import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { ImportarComprobantesSri } from "@/components/importar-comprobantes-sri";
 import { ExtensionSri } from "@/components/extension-sri";
+import { FiltrosComprobantesSri } from "@/components/filtros-comprobantes-sri";
 import { SincronizarSriButton } from "@/components/sincronizar-sri";
 import {
   AccionesComprobanteSri,
@@ -51,7 +52,7 @@ import {
   type FaseComprobanteValor,
   type TipoComprobanteSriValor,
 } from "@/lib/comprobantes-sri";
-import { cn, fechaCorta, money } from "@/lib/format";
+import { cn, fechaCorta, MESES_LARGOS, money } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Comprobantes SRI" };
 
@@ -445,144 +446,90 @@ export default async function ComprobantesSriPage({
               empresaId={emp.id}
               tieneCredenciales={Boolean(credencialSri)}
             />
+            <ExtensionSri
+              empresaId={emp.id}
+              tokens={tokensExtension.map((t) => ({
+                id: t.id,
+                nombre: t.nombre,
+                activo: t.activo,
+                createdAt: t.createdAt.toISOString(),
+                ultimoUso: t.ultimoUso?.toISOString() ?? null,
+              }))}
+            />
             <ImportarComprobantesSri empresaId={emp.id} />
           </>
         )}
       </PageHeader>
 
-      {esContador ? (
-        <ExtensionSri
-          empresaId={emp.id}
-          tokens={tokensExtension.map((t) => ({
-            id: t.id,
-            nombre: t.nombre,
-            activo: t.activo,
-            createdAt: t.createdAt.toISOString(),
-            ultimoUso: t.ultimoUso?.toISOString() ?? null,
-          }))}
-        />
-      ) : (
+      {!esContador && (
         <div className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Lock className="size-3.5" />
           Solo lectura.
         </div>
       )}
 
-      {/* Resumen */}
-      <div className="mb-3 grid grid-cols-4 gap-1.5 sm:gap-2">
-        {[
-          { label: "En bandeja", valor: total },
-          { label: "Recibido", valor: nFaseRecibido },
-          { label: "Procesado", valor: nFaseProcesado },
-          { label: "Contabilizado", valor: nFaseContabilizado },
-        ].map((item) => (
-          <Card key={item.label} className="rounded-xl">
-            <CardContent className="flex flex-col items-center justify-center gap-0.5 p-2 text-center sm:p-2.5">
-              <span className="text-[9px] leading-tight text-muted-foreground sm:text-[10px]">
-                {item.label}
-              </span>
-              <span className="font-mono text-base leading-none font-semibold sm:text-lg">
-                {item.valor}
-              </span>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Resumen y plazo de retención */}
+      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-stretch lg:justify-between lg:gap-[24px]">
+        <div className="grid w-full grid-cols-4 gap-1.5 sm:gap-2 lg:w-[400px] lg:flex-none">
+          {[
+            { label: "En bandeja", valor: total },
+            { label: "Recibido", valor: nFaseRecibido },
+            { label: "Procesado", valor: nFaseProcesado },
+            { label: "Contabilizado", valor: nFaseContabilizado },
+          ].map((item) => (
+            <Card key={item.label} className="rounded-xl">
+              <CardContent className="flex flex-col items-center justify-center gap-0.5 p-1.5 text-center sm:p-2.5">
+                <span className="text-[8px] leading-tight whitespace-nowrap text-muted-foreground sm:text-[9px] xl:text-[10px]">
+                  {item.label}
+                </span>
+                <span className="font-mono text-base leading-none font-semibold sm:text-lg">
+                  {item.valor}
+                </span>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {mostrarPlazoRetencion && (
+          <ResumenPlazoRetencion
+            plazos={plazosPendientesRetencion}
+            className="lg:min-w-0 lg:flex-1 lg:max-w-[390px]"
+          />
+        )}
       </div>
 
-      {mostrarPlazoRetencion && (
-        <ResumenPlazoRetencion plazos={plazosPendientesRetencion} />
-      )}
+      {/* Pestañas y filtros */}
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:gap-6">
+        <nav
+          aria-label="Vistas de comprobantes SRI"
+          className="inline-flex shrink-0 flex-wrap gap-1 rounded-lg border border-border bg-card p-1"
+        >
+          {tabs.map((t) => (
+            <Link
+              key={t.id}
+              href={`/empresa/${emp.id}/comprobantes-sri?vista=${t.id}`}
+              aria-current={vista === t.id ? "page" : undefined}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                vista === t.id
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              {t.label} ({t.n})
+            </Link>
+          ))}
+        </nav>
 
-      {/* Pestañas Recibidos / Emitidos / Todos */}
-      <nav
-        aria-label="Vistas de comprobantes SRI"
-        className="mb-4 inline-flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1"
-      >
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={`/empresa/${emp.id}/comprobantes-sri?vista=${t.id}`}
-            aria-current={vista === t.id ? "page" : undefined}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-              vista === t.id
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
-            )}
-          >
-            {t.label} ({t.n})
-          </Link>
-        ))}
-      </nav>
-
-      {/* Filtros */}
-      <form className="mb-4 flex flex-wrap items-center gap-2" method="get">
-        <input type="hidden" name="vista" value={vista} />
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Número, RUC, razón social o clave…"
-            aria-label="Buscar comprobantes"
-            className="h-9 w-64 rounded-lg border border-input bg-card pr-3 pl-8 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-          />
-        </div>
-        <select
-          name="tipo"
-          defaultValue={tipoFiltro ?? ""}
-          aria-label="Filtrar por tipo de comprobante"
-          className="h-9 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-        >
-          <option value="">Todos los tipos</option>
-          {TIPOS_COMPROBANTE_SRI.map((t) => (
-            <option key={t} value={t}>
-              {tipoComprobanteSriLabel(t)}
-            </option>
-          ))}
-        </select>
-        <select
-          name="estado"
-          defaultValue={estadoFiltro ?? ""}
-          aria-label="Filtrar por estado SRI"
-          className="h-9 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-        >
-          <option value="">Todos los estados SRI</option>
-          {ESTADOS_SRI.map((e) => (
-            <option key={e} value={e}>
-              {estadoSriLabel(e)}
-            </option>
-          ))}
-        </select>
-        <select
-          name="fase"
-          defaultValue={faseFiltro ?? ""}
-          aria-label="Filtrar por fase"
-          className="h-9 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-        >
-          <option value="">Todas las fases</option>
-          {FASES_COMPROBANTE.map((f) => (
-            <option key={f} value={f}>
-              {faseComprobanteLabel(f)}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          Filtrar
-        </button>
-        {hayFiltros && (
-          <Link
-            href={`/empresa/${emp.id}/comprobantes-sri?vista=${vista}`}
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-3.5" />
-            Limpiar
-          </Link>
-        )}
-      </form>
+        <FiltrosComprobantesSri
+          key={vista}
+          vista={vista}
+          q={q}
+          tipo={tipoFiltro ?? ""}
+          estado={estadoFiltro ?? ""}
+          fase={faseFiltro ?? ""}
+        />
+      </div>
 
       <Card>
         <CardContent className="px-0 pb-0">
@@ -615,6 +562,7 @@ export default async function ComprobantesSriPage({
               <TableHeader>
                 <TableRow>
                   <TableHead className="pl-5">Fecha</TableHead>
+                  <TableHead>Mes</TableHead>
                   <TableHead>Comprobante</TableHead>
                   <TableHead>Tercero</TableHead>
                   <TableHead className="text-right">Montos</TableHead>
@@ -633,6 +581,9 @@ export default async function ComprobantesSriPage({
                   <TableRow key={c.id}>
                     <TableCell className="pl-5 whitespace-nowrap text-muted-foreground tabular-nums">
                       {fechaCorta(c.fechaEmision)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground capitalize">
+                      {MESES_LARGOS[c.fechaEmision.getMonth()]}
                     </TableCell>
                     <TableCell className="max-w-[260px]">
                       <div className="flex flex-wrap items-center gap-1.5">
