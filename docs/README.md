@@ -85,16 +85,20 @@ menú lateral), con marca, código e identidad propias.
   bloqueados y ventana «Ver» con el asiento. Incluye un **indicador de plazo de
   retención** para todas las empresas (prioridad alta / media / baja según
   venza el plazo de 5 días hábiles, con días hábiles restantes) sobre compras
-  recibidas pendientes de procesar. La descarga automática SOAP del SRI queda
-  para la Fase 6. Ver [`modulos.md`](./modulos.md) §12.
+  recibidas pendientes de procesar. El botón **Sincronizar con SRI** descarga
+  automáticamente los comprobantes **emitidos** del portal por rango de fechas
+  (día por día, hasta ayer, XML original, sin captcha); los recibidos siguen
+  por XML/CSV/TXT por el captcha del portal y el envío SOAP queda para Fase 6.
+  Ver [`modulos.md`](./modulos.md) §12.
 - **Firma electrónica — certificado `.p12` y carga XML ✅ (24-12-2026):** nuevo
   apartado en el sidebar **Firma electrónica** (solo contador) donde se sube el
   `.p12`/`.pfx` de la empresa con su contraseña (validado con `node-forge` y
   guardado cifrado con AES-256-GCM), se ve su titular, RUC/cédula, emisor,
   vigencia y huella, se reemplaza o elimina, y se cargan comprobantes XML/CSV
-  del SRI en la misma pantalla. El `.p12` es la firma electrónica; la descarga
-  automática desde el SRI necesita credenciales de SRI en Línea (pendiente
-  Fase 6). Ver [`modulos.md`](./modulos.md) §9.1.
+  del SRI en la misma pantalla. El `.p12` es la firma electrónica; las
+  credenciales de SRI en Línea habilitan la descarga automática de emitidos
+  (30-12-2026; recibidos pendientes por captcha y envío SOAP en Fase 6). Ver
+  [`modulos.md`](./modulos.md) §9.1.
 - **SaaS Facturador — plan Facturador / Contabilidad 🚧 MVP (28-12-2026):**
   landing pública `/facturador` (host `facturador.labsproductivity.com` vía
   `FACTURADOR_HOST` + Caddy), registro con `?plan=FACTURADOR`, planes

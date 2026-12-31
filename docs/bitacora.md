@@ -1883,3 +1883,46 @@ avance.
   empresa» y la ayuda del formulario indica que solo se aceptan comprobantes
   cuyo emisor o receptor coincida con el RUC de la empresa activa y que los
   duplicados se controlan por empresa.
+
+### Comprobantes SRI: descarga automática de emitidos por rango de fechas (30-12-2026)
+
+- El botón **Sincronizar con SRI** ahora abre un modal para traer los
+  comprobantes electrónicos **emitidos** del portal: se elige rango
+  desde/hasta (máximo hasta ayer, porque el SRI recién muestra el día en curso
+  al día siguiente) y tipo (Facturas por defecto, o cualquiera / todos).
+- El cliente recorre el rango **día por día** llamando a
+  `sincronizarEmitidosDiaAction`, con barra de avance, contadores de
+  importados/omitidos, opción **Detener** y resumen de avisos. En el servidor
+  `lib/sri-emitidos.ts` reutiliza el login de SRI en Línea (Keycloak) y la
+  sesión en memoria por empresa, abre la pantalla JSF de emitidos, consulta el
+  día, recorre todas las páginas, abre el detalle de cada fila, descarga el
+  **XML original firmado** con el cuadro oculto «Archivo XML», omite claves que
+  ya existen en la bandeja y guarda los nuevos con el mismo parser,
+  clasificación y deduplicación (`lib/comprobantes-sri-importar.ts`). Al
+  expirar la sesión vuelve a iniciar sesión y reintenta el día una vez.
+- `lib/sri-xml.ts`: el parser ahora desenvuelve `<autorizacion><comprobante>`
+  (XML escapado o CDATA, como lo entrega el portal en emitidos) y se
+  corrigieron los códigos `codDoc` (03 liquidación, 04 nota de crédito,
+  05 nota de débito, 06 guía, 07 retención). `app/actions/comprobantes-sri.ts`
+  reutiliza el guardado compartido sin cambiar el flujo de importación manual.
+- Los **recibidos** siguen cargándose por XML/CSV/TXT: su consulta en el portal
+  usa un reCAPTCHA invisible que no se puede resolver desde el servidor.
+- **Ajustes tras la primera prueba en vivo (30-12-2026):**
+  - Tarro de cookies con **dominio y ruta** como un navegador: el SRI repite
+    `JSESSIONID` en `/tuportal-internet`, `/auth` y
+    `/comprobantes-electronicos-internet`; guardar solo un valor por nombre
+    pisaba la sesión y el portal la cerraba.
+  - Login por el cliente Keycloak del portal nuevo (`app-sri-claves-angular`,
+    redirigido a `/sri-en-linea/contribuyente/perfil`) en vez de entrar directo
+    a un `.jsf` legado (eso redirigía a logout).
+  - Al entrar a Facturación Electrónica el SRI devuelve un formulario
+    `j_security_check` con `j_username`/`j_password`/`j_token` que el navegador
+    envía solo; se replica el POST para obtener el `JSESSIONID` de la app JSF.
+  - La consulta AJAX de emitidos usa `PrimeFaces.ab({source, update})` y exige
+    `javax.faces.partial.execute=frmPrincipal` (con `@form` devolvía el panel
+    vacío sin mensaje).
+- Verificado con `tsc --noEmit`, ESLint y `npm run build`; y en vivo contra el
+  SRI: login, apertura de emitidos y consulta de varios días responden «No
+  existen datos» correctamente para la cuenta de prueba. El parser XML se probó
+  con XML de emitidos envuelto escapado y en CDATA. Falta probar la descarga de
+  un día con comprobantes en la cuenta real.

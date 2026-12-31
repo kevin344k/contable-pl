@@ -803,7 +803,7 @@ del alcance futuro.
 |---|---|
 | **Ruta** | `/empresa/{id}/firma-electronica` (entrada de menú «Firma electrónica») |
 | **Rol** | Solo contador (`CLIENTE` recibe 404 y no ve el menú) |
-| **Estado** | ✅ Funcional (26-12-2026): certificado `.p12` cifrado, credenciales de SRI en Línea cifradas + verificación de acceso y carga XML/CSV; firmado de PDF y descarga masiva automática del portal SRI pendientes |
+| **Estado** | ✅ Funcional (26-12-2026): certificado `.p12` cifrado, credenciales de SRI en Línea cifradas + verificación de acceso, carga XML/CSV y descarga automática de **emitidos** del portal (30-12-2026); firmado de PDF y descarga automática de **recibidos** (captcha) pendientes |
 | **Código** | `app/(app)/empresa/[empresa]/firma-electronica/page.tsx`, `components/firma-electronica.tsx`, `components/credenciales-sri.tsx`, `app/actions/certificado-empresa.ts`, `app/actions/sri-credenciales.ts`, `lib/certificado-p12.ts`, `lib/sri-en-linea.ts`, `lib/cifrado-secretos.ts` |
 | **Modelo** | `CertificadoEmpresa` y `CredencialSri` (uno a uno con `Empresa`) — migraciones `20261224195049_certificado_empresa` y `20261226000000_credenciales_sri` |
 
@@ -827,16 +827,16 @@ del alcance futuro.
   comprobantes del SRI (`#cargar-xml`), que alimenta la bandeja de
   Comprobantes SRI con el mismo parser, deduplicación y flujo existentes.
 - **Nota sobre descarga automática:** el `.p12` es la firma electrónica (para
-  firmar documentos) y no autentica en SRI en Línea. La consulta masiva de
-  comprobantes recibidos del portal usa un captcha invisible (reCAPTCHA
-  Enterprise) que exige un navegador real, y el SRI no publica un web service
-  para listar recibidos/emitidos; por eso la descarga automática desde el
-  servidor queda pendiente de un flujo asistido (extensión/navegador o
-  proveedor autorizado). Las credenciales ya quedan listas y verificadas.
+  firmar documentos) y no autentica en SRI en Línea. La consulta de
+  comprobantes **emitidos** no usa captcha y se automatizó desde el servidor
+  (login Keycloak + portal JSF, día por día, ver §12). La de **recibidos** sí
+  usa un reCAPTCHA invisible que exige un navegador real; para esos se mantiene
+  la carga de XML/CSV/TXT descargados del portal.
 - **Botón «Sincronizar con SRI»:** en el encabezado de **Comprobantes SRI**
-  (solo contador) verifica el acceso con las credenciales guardadas y abre una
-  guía de descarga asistida (abrir SRI en Línea, bajar XML/CSV y cargarlos en
-  la bandeja).
+  (solo contador) abre el modal **Traer comprobantes del SRI**: rango de fechas
+  y tipo para descargar automáticamente los **emitidos** (hasta ayer, día por
+  día, con avance y opción Detener), y una guía desplegable para los recibidos
+  (abrir SRI en Línea, bajar el reporte/XML y cargarlos en la bandeja).
 - **Verificación:** e2e `firma-electronica-e2e.mjs` (subida, cifrado,
   reemplazo, aviso de RUC, carga XML, eliminación, permisos de cliente y 0
   errores de consola).
@@ -915,8 +915,8 @@ lógica de negocio; puede abordarse al final o enlazarse a documentación extern
 |---|---|
 | **Ruta** | `/empresa/{id}/comprobantes-sri` (entrada de menú «Comprobantes SRI», visible para contador y cliente) |
 | **Rol** | Contador (carga, procesa, contabiliza, anula, reactiva, elimina) y cliente (solo lectura + «Ver») |
-| **Estado** | ✅ Funcional (22-12-2026) — base R4; descarga automática SOAP del SRI pendiente (Fase 6). La carga XML/CSV también está disponible en `firma-electronica` |
-| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `components/indicador-plazo-retencion.tsx`, `app/actions/comprobantes-sri.ts`, `lib/comprobantes-sri.ts`, `lib/sri-xml.ts`, `lib/plazo-retencion.ts` |
+| **Estado** | ✅ Funcional (22-12-2026) — base R4; **descarga automática de emitidos desde el portal SRI por rango de fechas (30-12-2026)**; recibidos por XML/CSV/TXT (captcha en el portal) y envío SOAP en Fase 6. La carga XML/CSV también está disponible en `firma-electronica` |
+| **Código** | `app/(app)/empresa/[empresa]/comprobantes-sri/page.tsx`, `components/importar-comprobantes-sri.tsx`, `components/sincronizar-sri.tsx`, `components/acciones-comprobante-sri.tsx`, `components/indicador-plazo-retencion.tsx`, `app/actions/comprobantes-sri.ts`, `app/actions/sri-emitidos.ts`, `lib/comprobantes-sri.ts`, `lib/comprobantes-sri-importar.ts`, `lib/sri-xml.ts`, `lib/sri-emitidos.ts`, `lib/sri-en-linea.ts`, `lib/plazo-retencion.ts` |
 | **Modelos** | `ComprobanteSri` + enums `DireccionComprobante`, `TipoComprobanteSri`, `EstadoSri`, `FaseComprobante` (relaciones `compraId`/`ventaId` únicos opcionales y `creoDocumento`) — migración `20261222220904_comprobantes_sri` |
 
 **Para qué sirve (Contafácil):** centralizar en una sola ventana todos los
@@ -948,6 +948,24 @@ bloqueado y consultable con «Ver»).
   emisor+número+tipo+dirección) y devuelve el resumen (importados, omitidos,
   errores por archivo/fila). El XML original se guarda en `ComprobanteSri.xml`;
   las importaciones CSV/TXT quedan sin XML. Tamaño máximo 2 MB por archivo.
+- **Descarga automática de emitidos (30-12-2026):** el modal **Traer
+  comprobantes del SRI** (botón «Sincronizar con SRI» de la bandeja) permite
+  elegir un rango desde/hasta (hasta ayer, en hora de Ecuador) y tipo de
+  comprobante (Facturas por defecto, liquidaciones, notas de crédito/débito,
+  guías, retenciones o todos). El cliente recorre el rango día a día llamando a
+  `sincronizarEmitidosDiaAction` y muestra avance, importados/omitidos, avisos y
+  botón Detener. En el servidor (`lib/sri-emitidos.ts`) inicia sesión en SRI en
+  Línea con las credenciales cifradas, mantiene la sesión del portal en memoria
+  por empresa, consulta la pantalla JSF de **Comprobantes electrónicos
+  emitidos**, recorre todas las páginas, abre el detalle de cada comprobante
+  para descargar su **XML original firmado** mediante el cuadro oculto «Archivo
+  XML» (válido para comprobantes antiguos, sin límite de ~52 días del web
+  service), omite las claves que ya existen y guarda las nuevas en fase
+  Recibido con el mismo parser/deduplicación que la importación manual
+  (`lib/comprobantes-sri-importar.ts`). Si la sesión del SRI expira, vuelve a
+  iniciar sesión y reintenta el día una vez. No requiere migración. Los
+  **recibidos** siguen por XML/CSV/TXT porque el portal les exige un captcha
+  invisible.
 - **Bandeja:** tarjetas de resumen (en bandeja con desglose recibidos /
   emitidos / anulados, y conteo por fase), pestañas **Recibidos / Emitidos /
   Todos** con contadores, filtros GET por texto (número, clave, RUC, razón
@@ -1035,12 +1053,13 @@ bloqueado y consultable con «Ver»).
   solo lectura y 0 errores de consola); regresiones R2 (109 ✓) y núcleo
   contable (135 ✓). Ver [`bitacora.md`](./bitacora.md) sesiones 6 y 7.
 
-**Pendiente (Fase 6 / siguientes iteraciones):** descarga automática desde los
-web services SOAP del SRI con credenciales de SRI en Línea (el `.p12` de firma
-electrónica ya se puede subir cifrado en `firma-electronica`; hoy la carga de
-comprobantes es por XML/CSV del portal); comprobantes de retención como
-documento contable propio; ajustes finos de notas de crédito/débito;
-exportación/descarga masiva.
+**Pendiente (Fase 6 / siguientes iteraciones):** descarga automática de
+comprobantes **recibidos** (el portal usa captcha invisible; se mantiene
+XML/CSV/TXT) y web services SOAP de envío/autorización con el `.p12` ya
+cargable; comprobantes de retención como documento contable propio; ajustes
+finos de notas de crédito/débito; exportación/descarga masiva. La descarga
+automática de **emitidos** ya está implementada (30-12-2026; falta probarla en
+vivo con credenciales reales).
 
 ---
 

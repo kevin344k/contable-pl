@@ -10,10 +10,11 @@ su asiento) y **R4** (bandeja de comprobantes del SRI con importación XML/CSV y
 flujo Recibido → Procesado → Contabilizado) están **implementados**, y el
 **núcleo contable** (Fase 2.2–2.4: centros de costo, libro diario/mayor,
 generador de diarios y asiento manual) quedó operativo — ver el detalle en cada
-sección y en [`bitacora.md`](./bitacora.md). La descarga automática SOAP del
-SRI (Fase 6) sigue pendiente; el certificado `.p12` ya se puede subir cifrado
-en el apartado **Firma electrónica** y la descarga automática requiere
-credenciales de SRI en Línea (usuario/clave).
+sección y en [`bitacora.md`](./bitacora.md). La descarga automática de
+comprobantes **emitidos** del portal SRI por rango de fechas quedó implementada
+el 30-12-2026 (día por día, hasta ayer, XML original firmado, usando las
+credenciales de SRI en Línea); los **recibidos** siguen por XML/CSV/TXT por el
+captcha invisible del portal y el envío/autorización SOAP queda para Fase 6.
 
 ## Resumen
 
@@ -22,7 +23,7 @@ credenciales de SRI en Línea (usuario/clave).
 | R1 | Plan de cuentas en base a la Superintendencia de Compañías + configurar cuentas | Contabilidad → Plan de cuentas · Administración → Parámetros | Fase 2 | ✅ Implementado (22-12-2026) |
 | R2 | Porcentajes de retención configurables | Contabilidad → Retenciones · Compras / Ventas | Fase 3 | ✅ Implementado (22-12-2026) |
 | R3 | Icono «Ver» en documentos contabilizados para confirmar el registro | Ventas, Compras, Gastos · Libro diario | Fase 2 (rápido) | ✅ Implementado (22-12-2026) |
-| R4 | Ventana de comprobantes recibidos y emitidos desde el SRI, por tipo, con estados (Anulado / Nota de Crédito) y flujo Recibido → Procesado → Contabilizado | Nuevo módulo «Comprobantes SRI» | Fases 2–3 (base) y 6 (integración SRI) | ✅ Base implementada (22-12-2026); SOAP automático pendiente (Fase 6) |
+| R4 | Ventana de comprobantes recibidos y emitidos desde el SRI, por tipo, con estados (Anulado / Nota de Crédito) y flujo Recibido → Procesado → Contabilizado | Nuevo módulo «Comprobantes SRI» | Fases 2–3 (base) y 6 (integración SRI) | ✅ Base implementada (22-12-2026); descarga automática de emitidos (30-12-2026); recibidos por XML/CSV/TXT y SOAP de envío pendientes |
 
 ### Respuestas de L. Almeida (22-12-2026) y qué se hizo
 
@@ -567,10 +568,12 @@ usando importación de XML; la descarga automática SOAP llega con la Fase 6.
   se sube cifrado y las credenciales de SRI en Línea (usuario, C.I. adicional
   y clave) se guardan cifradas por empresa en **Firma electrónica**, con
   verificación de acceso contra el portal oficial. La descarga masiva
-  automática de comprobantes recibidos sigue pendiente porque el portal del
-  SRI usa un captcha invisible que requiere navegador real y no existe un web
-  service público para listar recibidos/emitidos; se mantiene la carga XML/CSV
-  mientras se define un flujo asistido (extensión/navegador) o proveedor.
+  automática de comprobantes **emitidos** quedó implementada el 30-12-2026
+  (rango de fechas, día por día hasta ayer, XML original desde el portal, sin
+  captcha). La de **recibidos** sigue pendiente porque el portal del SRI usa un
+  captcha invisible que requiere navegador real y no existe un web service
+  público para listarlos; se mantiene la carga XML/CSV/TXT mientras se define
+  un flujo asistido (extensión/navegador) o proveedor.
 - «Emitidos»: ¿la empresa emite sus propios comprobantes electrónicos
   (facturación electrónica) o solo se consultan los ya emitidos? — La bandeja
   soporta ambos (emitidos/recibidos) por importación; falta confirmar el origen.
