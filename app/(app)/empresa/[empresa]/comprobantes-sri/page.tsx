@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { FileText, Lock, Search, X } from "lucide-react";
@@ -429,18 +428,6 @@ export default async function ComprobantesSriPage({
       })
     : [];
 
-  const h = await headers();
-  const hostRaw = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const host = hostRaw.split(",")[0].trim();
-  const proto =
-    (h.get("x-forwarded-proto") ?? "").split(",")[0].trim() ||
-    (host.startsWith("localhost") || host.startsWith("127.")
-      ? "http"
-      : "https");
-  const origenApp = host
-    ? `${proto}://${host}`
-    : "https://contable.labsproductivity.com";
-
   return (
     <div>
       <PageHeader
@@ -460,7 +447,6 @@ export default async function ComprobantesSriPage({
           <ImportarComprobantesSri empresaId={emp.id} />
           <ExtensionSri
             empresaId={emp.id}
-            origen={origenApp}
             tokens={tokensExtension.map((t) => ({
               id: t.id,
               nombre: t.nombre,

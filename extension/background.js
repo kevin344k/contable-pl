@@ -4,15 +4,14 @@
  * No guarda ni envía credenciales del SRI.
  */
 
-const URL_POR_DEFECTO = "https://contable.labsproductivity.com";
+const APP_URL = "https://contable.productivitylabs.com";
 
 async function leerConfig() {
-  const { easycontabUrl, easycontabToken } = await chrome.storage.local.get([
-    "easycontabUrl",
+  const { easycontabToken } = await chrome.storage.local.get([
     "easycontabToken",
   ]);
   return {
-    appUrl: String(easycontabUrl || URL_POR_DEFECTO).replace(/\/+$/, ""),
+    appUrl: APP_URL,
     token: String(easycontabToken || "").trim(),
   };
 }

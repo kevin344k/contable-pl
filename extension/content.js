@@ -1022,7 +1022,7 @@
         indice: consultas.length,
         consulta: "",
         pagina: 0,
-        mensaje: `Recorrido terminado. XML descargados: ${ctx.xmlDescargados} · importados: ${ctx.importados} · omitidos: ${ctx.omitidos} · errores: ${ctx.errores}.`,
+        mensaje: "",
       });
     } catch (e) {
       try {

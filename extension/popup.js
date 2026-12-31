@@ -1,6 +1,5 @@
 /* Popup de la extensión EasyContab SRI — Recibidos. */
 (() => {
-  const URL_POR_DEFECTO = "https://contable.labsproductivity.com";
   const SRI_RECIBIDOS_URL =
     "https://srienlinea.sri.gob.ec/comprobantes-electronicos-internet/pages/consultas/recuperarComprobantes.jsf?pathMPT=Facturacion";
   const SRI_URL_RE = /^https:\/\/srienlinea\.sri\.gob\.ec\//;
@@ -47,34 +46,6 @@
     return { y, m: mes, d, fecha };
   }
 
-  /** Mismo criterio que content.js: mes completo = día 0; parcial = día por día. */
-  function construirConsultas(desdeStr, hastaStr) {
-    const desde = parseFechaInput(desdeStr);
-    const hasta = parseFechaInput(hastaStr);
-    if (!desde || !hasta || desde.fecha > hasta.fecha) return [];
-    const consultas = [];
-    let y = desde.y;
-    let mes = desde.m;
-    while (y * 12 + mes <= hasta.y * 12 + hasta.m) {
-      const diasMes = new Date(y, mes, 0).getDate();
-      const dDesde = y === desde.y && mes === desde.m ? desde.d : 1;
-      const dHasta = y === hasta.y && mes === hasta.m ? hasta.d : diasMes;
-      if (dDesde === 1 && dHasta === diasMes) {
-        consultas.push({ anio: y, mes, dia: 0 });
-      } else {
-        for (let d = dDesde; d <= dHasta; d += 1) {
-          consultas.push({ anio: y, mes, dia: d });
-        }
-      }
-      mes += 1;
-      if (mes > 12) {
-        mes = 1;
-        y += 1;
-      }
-    }
-    return consultas;
-  }
-
   function esResumible(job) {
     if (!job) return false;
     return (
@@ -94,28 +65,6 @@
     btn.classList.toggle("oculto", !coincide);
   }
 
-  function actualizarInfoRango() {
-    const desde = $("desde").value;
-    const hasta = $("hasta").value;
-    const info = $("rango-info");
-    if (!desde || !hasta) {
-      info.textContent = "Elige la fecha Desde y Hasta.";
-      actualizarBotonReanudar();
-      return;
-    }
-    const fDesde = parseFechaInput(desde);
-    const fHasta = parseFechaInput(hasta);
-    if (!fDesde || !fHasta || fDesde.fecha > fHasta.fecha) {
-      info.textContent =
-        "El rango de fechas no es válido (Desde debe ser menor o igual a Hasta).";
-      actualizarBotonReanudar();
-      return;
-    }
-    const consultas = construirConsultas(desde, hasta);
-    info.textContent = `Se harán ${consultas.length} consulta${consultas.length === 1 ? "" : "s"} al SRI (los meses completos se piden de una vez; los parciales, día por día).`;
-    actualizarBotonReanudar();
-  }
-
   function aplicarAtajo(atajo) {
     const hoy = new Date();
     let desde;
@@ -132,7 +81,7 @@
     }
     $("desde").value = fechaInput(desde);
     $("hasta").value = fechaInput(hasta);
-    actualizarInfoRango();
+    actualizarBotonReanudar();
   }
 
   function setConfigStatus(texto, tipo) {
@@ -157,6 +106,7 @@
     if (!job) {
       badge.textContent = "Inactivo";
       badge.className = "badge";
+      mensaje.classList.remove("oculto");
       mensaje.textContent =
         "Configura la conexión, abre el SRI, elige el rango y pulsa «Traer recibidos».";
       barra.style.width = "0%";
@@ -175,11 +125,8 @@
     const estado = job.estado || "inactivo";
     badge.textContent = (ESTADOS[estado] || { texto: estado }).texto;
     badge.className = `badge ${estado}`;
-    mensaje.textContent =
-      job.mensaje ||
-      (estado === "ejecutando"
-        ? "Recorriendo comprobantes recibidos del SRI…"
-        : "Sin mensaje.");
+    mensaje.textContent = job.mensaje || "";
+    mensaje.classList.toggle("oculto", !mensaje.textContent);
 
     const total = Number(job.totalConsultas || 0);
     const indice = Number(job.indice || 0);
@@ -225,13 +172,11 @@
   }
 
   async function guardarConfig() {
-    const appUrl = ($("app-url").value || URL_POR_DEFECTO).trim().replace(/\/+$/, "");
     const token = ($("token").value || "").trim();
     const maxRaw = Number($("max").value);
     const max = Number.isFinite(maxRaw) && maxRaw > 0 ? Math.min(2000, Math.round(maxRaw)) : 300;
     $("max").value = String(max);
     configGuardando = chrome.storage.local.set({
-      easycontabUrl: appUrl,
       easycontabToken: token,
       sriMax: max,
     });
@@ -418,12 +363,10 @@
 
   async function init() {
     const data = await chrome.storage.local.get([
-      "easycontabUrl",
       "easycontabToken",
       "sriMax",
       "sriJob",
     ]);
-    $("app-url").value = data.easycontabUrl || URL_POR_DEFECTO;
     $("token").value = data.easycontabToken || "";
     if (data.sriMax) $("max").value = String(data.sriMax);
 
@@ -434,15 +377,13 @@
     } else {
       aplicarAtajo("mes-anterior");
     }
-    actualizarInfoRango();
     renderJob(data.sriJob || null);
     await sincronizarEstadoConPestanas();
 
-    $("app-url").addEventListener("change", guardarConfig);
     $("token").addEventListener("change", guardarConfig);
     $("max").addEventListener("change", guardarConfig);
-    $("desde").addEventListener("change", actualizarInfoRango);
-    $("hasta").addEventListener("change", actualizarInfoRango);
+    $("desde").addEventListener("change", actualizarBotonReanudar);
+    $("hasta").addEventListener("change", actualizarBotonReanudar);
     $("tipo").addEventListener("change", actualizarBotonReanudar);
 
     document.querySelectorAll("[data-atajo]").forEach((btn) => {

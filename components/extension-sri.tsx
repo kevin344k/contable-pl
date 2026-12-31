@@ -54,11 +54,9 @@ function fechaHora(valor: string) {
 export function ExtensionSri({
   empresaId,
   tokens,
-  origen,
 }: {
   empresaId: number;
   tokens: TokenExtensionVista[];
-  origen: string;
 }) {
   const [estado, formAction, generando] = useActionState<
     EstadoTokenExtension,
@@ -129,37 +127,6 @@ export function ExtensionSri({
               en el navegador y <strong>no guarda tu usuario ni clave del SRI</strong>.
             </p>
           </div>
-        </div>
-
-        <div className="mb-4 rounded-xl border border-border/70 bg-muted/20 p-3">
-          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            Datos para configurar la extensión
-          </p>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Label htmlFor="extension-url">URL de EasyContab</Label>
-              <Input
-                id="extension-url"
-                value={origen}
-                readOnly
-                onFocus={(e) => e.currentTarget.select()}
-                className="font-mono text-xs"
-              />
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => copiar(origen, "url")}
-            >
-              {copiado === "url" ? <Check /> : <Copy />}
-              {copiado === "url" ? "Copiada" : "Copiar URL"}
-            </Button>
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-            Pega esta URL y el token en el popup de la extensión. Si usas otro
-            dominio de EasyContab, copia la URL de tu navegador.
-          </p>
         </div>
 
         <form

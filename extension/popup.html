@@ -18,18 +18,12 @@
 
       <section class="bloque">
         <h2>Conexión con EasyContab</h2>
-        <label for="app-url">URL de EasyContab</label>
-        <input id="app-url" type="url" placeholder="https://contable.labsproductivity.com" autocomplete="off" />
         <label for="token">Token de extensión</label>
         <input id="token" type="password" placeholder="ecx_..." autocomplete="off" spellcheck="false" />
         <div class="fila">
           <button id="btn-probar" type="button" class="secundario">Probar conexión</button>
           <span id="config-status" class="ayuda" role="status"></span>
         </div>
-        <p class="nota">
-          Genera el token en EasyContab → empresa → Comprobantes SRI. La
-          extensión no pide ni guarda tu clave del SRI.
-        </p>
       </section>
 
       <section class="bloque">
@@ -69,8 +63,6 @@
             <input id="max" type="number" min="1" max="2000" step="1" value="300" />
           </div>
         </div>
-        <p id="rango-info" class="ayuda"></p>
-
         <div class="acciones">
           <button id="btn-iniciar" type="button" class="primario">Traer recibidos</button>
           <button id="btn-reanudar" type="button" class="secundario oculto">Reanudar</button>
@@ -100,11 +92,6 @@
           <ul id="errores-lista"></ul>
         </details>
       </section>
-
-      <footer class="pie">
-        La sesión del SRI se usa localmente en tu navegador. Solo se envían los
-        XML descargados a la URL de EasyContab configurada.
-      </footer>
     </main>
     <script src="popup.js"></script>
   </body>

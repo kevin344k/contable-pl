@@ -1966,3 +1966,17 @@ avance.
   importación XML, duplicados, RUC ajeno, errores y limpieza), popup con Chrome
   mock (rango, reanudar, conexión) y content script con fixture SRI (mes
   completo día 0, rango parcial día 5 y 6, envío de lote y deduplicación).
+
+### Extensión SRI: URL fija y textos depurados
+
+- La extensión se conecta directamente a `https://contable.productivitylabs.com`
+  (constante en `background.js` y `host_permissions` del manifest). Se quitó el
+  campo/URL de EasyContab del popup y de la sección de la app; solo se configura
+  el token.
+- Se eliminaron del popup los textos de ayuda sobre el token/clave SRI, el
+  resumen de consultas por rango, el pie de privacidad y el resumen largo al
+  completar (`XML descargados…`); al completar, el estado queda sin mensaje y se
+  mantienen las tarjetas de contadores.
+- Verificado: sintaxis de la extensión, `tsc`, ESLint, popup con Chrome mock
+  (sin inputs/textos eliminados, conexión y envío de `iniciar`) y UI de la app
+  sin input de URL.

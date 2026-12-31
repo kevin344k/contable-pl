@@ -21,13 +21,13 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
 
 1. En EasyContab entra a **Comprobantes SRI** (empresa con plan Contabilidad,
    usuario contador).
-2. En **Extensión de navegador · Recibidos del SRI**, copia la URL de
-   EasyContab y genera un **token** (se muestra una sola vez).
+2. En **Extensión de navegador · Recibidos del SRI**, genera un **token** (se
+   muestra una sola vez).
 3. En Chrome/Edge abre `chrome://extensions` (o `edge://extensions`), activa
    **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 4. Selecciona la carpeta `extension/` de este repositorio.
-5. Abre el popup de la extensión, pega la URL y el token, y pulsa
-   **Probar conexión**.
+5. Abre el popup de la extensión, pega el token y pulsa **Probar conexión**.
+   La extensión se conecta directamente a `https://contable.productivitylabs.com`.
 
 ## Uso
 
@@ -42,19 +42,18 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
 
 ## Permisos
 
-- `storage`: guardar URL, token, rango, avance y claves procesadas.
+- `storage`: guardar token, rango, avance y claves procesadas.
 - `tabs` / `scripting`: ubicar la pestaña del SRI y comunicarse con el content
   script.
 - `host_permissions`:
   - `https://srienlinea.sri.gob.ec/*`: consultar y descargar con la sesión del
     usuario.
-  - `https://contable.labsproductivity.com/*`: enviar los XML a EasyContab.
-  - `http://localhost/*` y `http://127.0.0.1/*`: pruebas locales.
+  - `https://contable.productivitylabs.com/*`: enviar los XML a EasyContab.
 
 ## Privacidad
 
 La extensión no recolecta credenciales del SRI ni envía datos a terceros. Solo
-transmite los XML descargados a la URL de EasyContab configurada por el usuario,
+transmite los XML descargados a `https://contable.productivitylabs.com`,
 autenticándose con el token de extensión generado en EasyContab.
 
 ## Archivos
