@@ -5,6 +5,7 @@ import { Loader2, LogIn, Sparkles, TriangleAlert } from "lucide-react";
 import { loginAction, demoAction, type EstadoLogin } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 const inicial: EstadoLogin = {};
@@ -45,10 +46,9 @@ export function LoginForm() {
               ¿Olvidaste tu clave? · Próximamente
             </span>
           </div>
-          <Input
+          <PasswordInput
             id="clave"
             name="clave"
-            type="password"
             autoComplete="current-password"
             placeholder="••••••••"
             required

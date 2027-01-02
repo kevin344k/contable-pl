@@ -16,6 +16,10 @@ import {
   Building2,
   X,
   CornerDownLeft,
+  Download,
+  Puzzle,
+  Copy,
+  Check,
 } from "lucide-react";
 import { MENU, menuPlano, rutaEmpresa, type MenuItem } from "@/lib/menu";
 import { logoutAction } from "@/app/actions/auth";
@@ -120,6 +124,8 @@ export function AppShell({
   const [movilAbierto, setMovilAbierto] = React.useState(false);
   const [colapsado, setColapsado] = React.useState(false);
   const [menuUsuario, setMenuUsuario] = React.useState(false);
+  const [instalarAbierto, setInstalarAbierto] = React.useState(false);
+  const [copiadoExtensiones, setCopiadoExtensiones] = React.useState(false);
   const [empresaMenuAbierto, setEmpresaMenuAbierto] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
   const [busquedaAbierta, setBusquedaAbierta] = React.useState(false);
@@ -155,6 +161,7 @@ export function AppShell({
         setMenuUsuario(false);
         setMovilAbierto(false);
         setEmpresaMenuAbierto(false);
+        setInstalarAbierto(false);
       }
     }
     window.addEventListener("keydown", onKey);
@@ -499,7 +506,7 @@ export function AppShell({
               {empresaMenuAbierto && (
                 <div
                   role="menu"
-                  className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-56 rounded-xl p-1.5 text-popover-foreground"
+                  className="border border-border bg-popover shadow-xl animate-fade-in-up absolute right-0 z-50 mt-1.5 w-56 rounded-xl p-1.5 text-popover-foreground"
                 >
                   <Link
                     href="/empresas"
@@ -542,7 +549,7 @@ export function AppShell({
                 </kbd>
               </div>
               {busquedaAbierta && busqueda.trim() !== "" && (
-                <div className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-72 rounded-xl p-1 text-popover-foreground">
+                <div className="border border-border bg-popover shadow-xl animate-fade-in-up absolute right-0 z-50 mt-1.5 w-72 rounded-xl p-1 text-popover-foreground">
                   {resultados.length === 0 ? (
                     <p className="px-3 py-4 text-center text-xs text-muted-foreground">
                       Sin resultados para “{busqueda}”
@@ -594,7 +601,7 @@ export function AppShell({
                 <ChevronDown className="size-3.5 text-muted-foreground" />
               </button>
               {menuUsuario && (
-                <div className="glass-strong animate-fade-in-up absolute right-0 z-50 mt-1.5 w-60 rounded-xl p-1.5 text-popover-foreground">
+                <div className="border border-border bg-popover shadow-xl animate-fade-in-up absolute right-0 z-50 mt-1.5 w-60 rounded-xl p-1.5 text-popover-foreground">
                   <div className="border-b border-border px-2.5 pt-1 pb-2.5">
                     <p className="text-sm font-medium">{usuario.nombres}</p>
                     <p className="truncate text-xs text-muted-foreground">
@@ -606,6 +613,21 @@ export function AppShell({
                       {esContabilidad ? "Contabilidad" : "Facturador Electrónico"}
                     </p>
                   </div>
+                  {esContador && esContabilidad && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuUsuario(false);
+                        setCopiadoExtensiones(false);
+                        setInstalarAbierto(true);
+                      }}
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-accent"
+                    >
+                      <Puzzle className="size-4 text-primary" />
+                      Agregar extensión
+                    </button>
+                  )}
                   <form action={logoutAction} className="pt-1">
                     <button
                       type="submit"
@@ -626,6 +648,107 @@ export function AppShell({
         </main>
       </div>
 
+      {instalarAbierto && (
+        <div className="fixed inset-0 z-[100] grid place-items-center p-4">
+          <button
+            type="button"
+            aria-label="Cerrar"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setInstalarAbierto(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-instalar-extension"
+            className="relative w-full max-w-lg rounded-2xl border border-border bg-popover p-6 text-popover-foreground shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="titulo-instalar-extension"
+                  className="text-base font-semibold"
+                >
+                  Agregar extensión a Chrome / Edge
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInstalarAbierto(false)}
+                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                aria-label="Cerrar"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-sm">
+              <li>
+                <a
+                  href="/descargas/EasyContab-SRI-Recibidos-1.0.0.zip"
+                  download
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Descarga el ZIP
+                </a>{" "}
+                y descomprímelo en una carpeta fija.
+              </li>
+              <li>
+                Abre la página de extensiones del navegador:{" "}
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                  chrome://extensions/
+                </code>{" "}
+                <span className="text-muted-foreground">
+                  (en Edge: <code className="font-mono">edge://extensions/</code>)
+                </span>
+                .
+              </li>
+              <li>
+                Activa <strong>Modo de desarrollador</strong> y pulsa{" "}
+                <strong>Cargar descomprimida</strong>.
+              </li>
+              <li>
+                Abre la extensión en la barra del navegador y pulsa{" "}
+                <strong>Vincular con EasyContab</strong>.
+              </li>
+            </ol>
+
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(
+                      "chrome://extensions/",
+                    );
+                    setCopiadoExtensiones(true);
+                    setTimeout(() => setCopiadoExtensiones(false), 2000);
+                  } catch {
+                    setCopiadoExtensiones(false);
+                  }
+                }}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium shadow-xs hover:bg-accent"
+              >
+                {copiadoExtensiones ? (
+                  <Check className="size-4 text-primary" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+                {copiadoExtensiones
+                  ? "Dirección copiada"
+                  : "Copiar chrome://extensions/"}
+              </button>
+              <a
+                href="/descargas/EasyContab-SRI-Recibidos-1.0.0.zip"
+                download
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                <Download className="size-4" />
+                Descargar extensión
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

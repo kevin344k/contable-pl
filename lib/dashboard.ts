@@ -1,7 +1,7 @@
 import { prisma } from "./prisma";
-import { aNumero, MESES } from "./format";
+import { aNumero, MESES, MESES_LARGOS } from "./format";
 import { ahoraEcuador } from "./tiempo";
-import { vencimientoSRI } from "./sri";
+import { vencimientoParaPeriodo } from "./sri";
 import { contarDocumentosSinAsientoEnRango } from "./contabilidad/generador";
 import { Prisma } from "@prisma/client";
 
@@ -16,6 +16,11 @@ type Fila = {
 
 function mesDe(d: Date) {
   return d.getFullYear() * 12 + d.getMonth();
+}
+
+function desplazar(anio: number, mes: number, delta: number) {
+  const d = new Date(anio, mes + delta, 1);
+  return { anio: d.getFullYear(), mes: d.getMonth() };
 }
 
 function suma(filas: Fila[], campo: keyof Omit<Fila, "fecha" | "estado">, anio: number, mes: number) {
@@ -51,18 +56,42 @@ const SELECT = {
   estado: true,
 } as const;
 
-export async function obtenerDashboard(empresaId: number, ruc: string) {
+export async function obtenerDashboard(
+  empresaId: number,
+  ruc: string,
+  periodo?: { anio: number; mes: number },
+) {
   const hoy = ahoraEcuador();
-  const anio = hoy.getFullYear();
-  const mes = hoy.getMonth();
-  const desde = new Date(anio - 1, 0, 1);
-  const hasta = new Date(anio, mes + 1, 1);
+  const anioReal = hoy.getFullYear();
+  const mesReal = hoy.getMonth();
 
-  const rango = { gte: desde, lt: hasta };
+  // Mes seleccionado (mes 0-based como Date.getMonth()).
+  let anio = periodo?.anio ?? anioReal;
+  let mes = periodo?.mes ?? mesReal;
+  if (
+    !Number.isFinite(anio) ||
+    !Number.isFinite(mes) ||
+    anio > anioReal ||
+    (anio === anioReal && mes > mesReal) ||
+    mes < 0 ||
+    mes > 11
+  ) {
+    anio = anioReal;
+    mes = mesReal;
+  }
 
-  const mesAnt = mes === 0 ? 11 : mes - 1;
-  const anioAnt = mes === 0 ? anio - 1 : anio;
+  const esMesActual = anio === anioReal && mes === mesReal;
+  const anterior = desplazar(anio, mes, -1);
   const anioAnterior = anio - 1;
+
+  // Ventana de 12 meses terminando en el mes seleccionado, más los 12 meses
+  // previos necesarios para la línea comparativa del año anterior.
+  const inicioVentana = desplazar(anio, mes, -11);
+  const inicioRango = desplazar(anio, mes, -23);
+  const finRango = desplazar(anio, mes, 1);
+  const desde = new Date(inicioRango.anio, inicioRango.mes, 1);
+  const hasta = new Date(finRango.anio, finRango.mes, 1);
+  const rango = { gte: desde, lt: hasta };
 
   const [ventas, compras, asientosNoMayorizados] = await Promise.all([
     prisma.venta.findMany({
@@ -77,65 +106,80 @@ export async function obtenerDashboard(empresaId: number, ruc: string) {
     }),
     contarDocumentosSinAsientoEnRango(
       empresaId,
-      new Date(anioAnt, mesAnt, 1),
-      new Date(anioAnt, mesAnt + 1, 1),
+      new Date(anio, mes, 1),
+      new Date(anio, mes + 1, 1),
     ),
   ]);
 
-  // KPIs del mes actual
+  // KPIs del mes seleccionado
   const ventasNeto = suma(ventas, "subtotal", anio, mes);
   const ventasIva = suma(ventas, "iva", anio, mes);
-  const ventasNetoAnt = suma(ventas, "subtotal", anioAnt, mesAnt);
+  const ventasNetoAnt = suma(ventas, "subtotal", anterior.anio, anterior.mes);
   const ventasNetoAnioAnt = suma(ventas, "subtotal", anioAnterior, mes);
 
   const comprasNeto = suma(compras, "subtotal", anio, mes);
   const comprasIva = suma(compras, "iva", anio, mes);
-  const comprasNetoAnt = suma(compras, "subtotal", anioAnt, mesAnt);
+  const comprasNetoAnt = suma(compras, "subtotal", anterior.anio, anterior.mes);
   const comprasNetoAnioAnt = suma(compras, "subtotal", anioAnterior, mes);
 
   const ivaNeto = ventasIva - comprasIva;
   const ivaNetoAnt =
-    suma(ventas, "iva", anioAnt, mesAnt) -
-    suma(compras, "iva", anioAnt, mesAnt);
+    suma(ventas, "iva", anterior.anio, anterior.mes) -
+    suma(compras, "iva", anterior.anio, anterior.mes);
 
   const retRenta = suma(ventas, "retRenta", anio, mes);
   const retIva = suma(ventas, "retIva", anio, mes);
   const retTotalAnt =
-    suma(ventas, "retRenta", anioAnt, mesAnt) +
-    suma(ventas, "retIva", anioAnt, mesAnt);
+    suma(ventas, "retRenta", anterior.anio, anterior.mes) +
+    suma(ventas, "retIva", anterior.anio, anterior.mes);
 
-  // Serie de 12 meses (año actual vs año anterior)
-  const serie = (filas: Fila[], campo: "subtotal", anioSerie: number) =>
-    Array.from({ length: 12 }, (_, m) => suma(filas, campo, anioSerie, m));
-
+  // Serie móvil de 12 meses (del más antiguo al mes seleccionado)
+  const ventana = Array.from({ length: 12 }, (_, i) =>
+    desplazar(anio, mes, i - 11),
+  );
   const series = {
-    meses: MESES,
-    ventasActual: serie(ventas, "subtotal", anio),
-    ventasAnterior: serie(ventas, "subtotal", anioAnterior),
-    comprasActual: serie(compras, "subtotal", anio),
-    comprasAnterior: serie(compras, "subtotal", anioAnterior),
+    meses: ventana.map((v) => MESES[v.mes]),
+    rangoLabel: `${MESES_LARGOS[inicioVentana.mes]} ${inicioVentana.anio} – ${MESES_LARGOS[mes]} ${anio}`,
+    ventasActual: ventana.map((v) => suma(ventas, "subtotal", v.anio, v.mes)),
+    ventasAnterior: ventana.map((v) =>
+      suma(ventas, "subtotal", v.anio - 1, v.mes),
+    ),
+    comprasActual: ventana.map((v) => suma(compras, "subtotal", v.anio, v.mes)),
+    comprasAnterior: ventana.map((v) =>
+      suma(compras, "subtotal", v.anio - 1, v.mes),
+    ),
   };
 
-  const vencimiento = vencimientoSRI(ruc, hoy);
+  const baseVencimiento = vencimientoParaPeriodo(ruc, anio, mes + 1, hoy);
+  const vencimiento = {
+    ...baseVencimiento,
+    formularios: [
+      { codigo: "104", etiqueta: "IVA" },
+      { codigo: "103", etiqueta: "Renta" },
+      { codigo: "ATS", etiqueta: "Anexo" },
+    ],
+  };
 
   const estadoMesAnterior = {
-    periodo: `${MESES[mesAnt]} ${anioAnt}`,
-    ventasPendientes: contarPendientes(ventas, anioAnt, mesAnt),
-    comprasPendientes: contarPendientes(compras, anioAnt, mesAnt),
+    periodo: `${MESES[mes]} ${anio}`,
+    ventasPendientes: contarPendientes(ventas, anio, mes),
+    comprasPendientes: contarPendientes(compras, anio, mes),
     asientosNoMayorizados,
   };
 
   const pendientesMesActual = {
-    ventasPendientes: contarPendientes(ventas, anio, mes),
-    comprasPendientes: contarPendientes(compras, anio, mes),
+    ventasPendientes: contarPendientes(ventas, anioReal, mesReal),
+    comprasPendientes: contarPendientes(compras, anioReal, mesReal),
   };
 
   return {
     periodo: {
       mesActual: `${anio}-${String(mes + 1).padStart(2, "0")}`,
       mesLabel: `${MESES[mes]} ${anio}`,
-      mesAnterior: `${mesAnt + 1}`,
+      mesAnterior: `${anterior.mes + 1}`,
       anio,
+      mes,
+      esMesActual,
     },
     kpis: {
       ventas: {

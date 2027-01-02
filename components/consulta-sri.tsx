@@ -227,7 +227,7 @@ function DatosSriResumen({
   );
 }
 
-export function PanelConsultaSri({
+export function BotonConsultaSri({
   consulta,
   onConsultar,
   habilitada,
@@ -239,40 +239,57 @@ export function PanelConsultaSri({
   tipoIdentificacion: string;
 }) {
   if (tipoIdentificacion === "PASAPORTE") return null;
-
   const cargando = consulta?.estado === "cargando";
-  const esCedula = tipoIdentificacion === "CEDULA";
+
+  return (
+    <button
+      type="button"
+      onClick={onConsultar}
+      disabled={!habilitada || cargando}
+      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-50"
+    >
+      {cargando ? (
+        <Loader2 className="size-3 animate-spin" />
+      ) : (
+        <RefreshCw className="size-3" />
+      )}
+      {cargando
+        ? "Consultando…"
+        : consulta?.estado === "ok"
+          ? "Actualizar SRI"
+          : "Consultar SRI"}
+    </button>
+  );
+}
+
+export function PanelConsultaSri({
+  consulta,
+  onConsultar,
+  habilitada,
+  tipoIdentificacion,
+  mostrarBoton = true,
+}: {
+  consulta: ConsultaSri | null;
+  onConsultar: () => void;
+  habilitada: boolean;
+  tipoIdentificacion: string;
+  mostrarBoton?: boolean;
+}) {
+  if (tipoIdentificacion === "PASAPORTE") return null;
+  if (!mostrarBoton && !consulta) return null;
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-muted-foreground">
-          {habilitada
-            ? esCedula
-              ? "Consulta la cédula en el SRI (RUC …001)."
-              : "Consulta el RUC en el SRI."
-            : esCedula
-              ? "Ingresa 10 dígitos para consultar el SRI."
-              : "Ingresa 13 dígitos para consultar el SRI."}
-        </p>
-        <button
-          type="button"
-          onClick={onConsultar}
-          disabled={!habilitada || cargando}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:pointer-events-none disabled:opacity-50"
-        >
-          {cargando ? (
-            <Loader2 className="size-3 animate-spin" />
-          ) : (
-            <RefreshCw className="size-3" />
-          )}
-          {cargando
-            ? "Consultando…"
-            : consulta?.estado === "ok"
-              ? "Actualizar SRI"
-              : "Consultar SRI"}
-        </button>
-      </div>
+      {mostrarBoton && (
+        <div className="flex items-center justify-end gap-2">
+          <BotonConsultaSri
+            consulta={consulta}
+            onConsultar={onConsultar}
+            habilitada={habilitada}
+            tipoIdentificacion={tipoIdentificacion}
+          />
+        </div>
+      )}
 
       {consulta?.estado === "cargando" && (
         <div

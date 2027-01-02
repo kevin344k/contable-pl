@@ -23,7 +23,7 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
    **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 2. Selecciona la carpeta `extension/` de este repositorio.
 3. Abre el popup de la extensión y pulsa **Vincular con EasyContab**.
-4. Se abrirá `https://contable.productivitylabs.com/vincular-extension` con tu
+4. Se abrirá `https://contable.labsproductivity.com/vincular-extension` con tu
    sesión de EasyContab iniciada (usuario contador). Elige la empresa y pulsa
    **Vincular esta extensión**: el token se envía automáticamente a la
    extensión y el popup mostrará **Vinculado** con el nombre y RUC de la
@@ -50,13 +50,13 @@ electrónicos **recibidos** del SRI a EasyContab por rango de fechas.
 - `host_permissions`:
   - `https://srienlinea.sri.gob.ec/*`: consultar y descargar con la sesión del
     usuario.
-  - `https://contable.productivitylabs.com/*`: enviar los XML a EasyContab y
+  - `https://contable.labsproductivity.com/*`: enviar los XML a EasyContab y
     recibir la auto-vinculación en `/vincular-extension`.
 
 ## Privacidad
 
 La extensión no recolecta credenciales del SRI ni envía datos a terceros. Solo
-transmite los XML descargados a `https://contable.productivitylabs.com`,
+transmite los XML descargados a `https://contable.labsproductivity.com`,
 autenticándose con el token de extensión generado en EasyContab.
 
 ## Archivos

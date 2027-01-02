@@ -7,7 +7,6 @@ import {
   Info,
   KeyRound,
   Loader2,
-  Lock,
   ShieldCheck,
   Trash2,
   TriangleAlert,
@@ -22,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { fechaCorta } from "@/lib/format";
 import {
@@ -129,8 +129,8 @@ export function FirmaElectronica({
   );
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
-      <div className="flex flex-col gap-4">
+    <div className="grid gap-4">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         {certificado ? (
           <Card>
             <CardContent className="p-5">
@@ -339,11 +339,6 @@ export function FirmaElectronica({
                     ? "Reemplazar certificado (.p12)"
                     : "Subir certificado (.p12)"}
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Selecciona el archivo de tu firma electrónica y escribe su
-                  contraseña. Se valida al instante que el archivo abra con esa
-                  contraseña antes de guardarlo.
-                </p>
               </div>
             </div>
 
@@ -396,18 +391,14 @@ export function FirmaElectronica({
                   <Label htmlFor="certificado-clave">
                     Contraseña del certificado
                   </Label>
-                  <Input
+                  <PasswordInput
                     id="certificado-clave"
                     name="clave"
-                    type="password"
                     placeholder="Contraseña del .p12"
                     autoComplete="new-password"
                     maxLength={200}
                     required
                   />
-                  <p className="text-[11px] text-muted-foreground">
-                    La contraseña no se muestra ni se envía por correo.
-                  </p>
                 </div>
               </div>
               <div className="flex justify-end">
@@ -425,69 +416,6 @@ export function FirmaElectronica({
                 </Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Card>
-          <CardContent className="p-5 text-xs leading-relaxed text-muted-foreground">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Lock className="size-4 text-primary" />
-              Seguridad del certificado
-            </div>
-            <ul className="mt-3 flex list-disc flex-col gap-2 pl-4">
-              <li>
-                El archivo <span className="font-mono">.p12</span> y su
-                contraseña se guardan <strong>cifrados</strong> (AES-256-GCM) en
-                la base de datos, asociados únicamente a esta empresa.
-              </li>
-              <li>
-                Solo un usuario <strong>contador</strong> de la empresa puede
-                subir, reemplazar o eliminar el certificado.
-              </li>
-              <li>
-                La clave privada y la contraseña nunca se muestran en pantalla
-                ni se incluyen en las respuestas de la aplicación.
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5 text-xs leading-relaxed text-muted-foreground">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Info className="size-4 text-primary" />
-              ¿Firma o descarga del SRI?
-            </div>
-            <p className="mt-3">
-              El certificado <span className="font-mono">.p12</span> es tu{" "}
-              <strong>firma electrónica</strong>: sirve para firmar comprobantes
-              y documentos. Para acceder a{" "}
-              <strong>SRI en Línea</strong> se usan las credenciales
-              (usuario/clave) que puedes guardar y verificar en la sección{" "}
-              <a
-                href="#credenciales-sri"
-                className="font-medium text-primary underline-offset-2 hover:underline"
-              >
-                Credenciales de SRI en Línea
-              </a>
-              .
-            </p>
-            <p className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-[11px]">
-              La consulta masiva de comprobantes recibidos en el portal del SRI
-              utiliza un captcha invisible que requiere un navegador real, por
-              lo que la descarga automática desde el servidor no es posible sin
-              esa validación. Mientras tanto, puedes descargar los XML/CSV
-              desde SRI en Línea y subirlos en{" "}
-              <a
-                href="#cargar-xml"
-                className="font-medium text-primary underline-offset-2 hover:underline"
-              >
-                Cargar comprobantes XML/CSV
-              </a>
-              ; se importan a la misma bandeja de Comprobantes SRI.
-            </p>
           </CardContent>
         </Card>
       </div>

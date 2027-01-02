@@ -130,20 +130,32 @@ export function AccionesComprobanteSri({
   const c = comprobante;
   const [modalAbierto, setModalAbierto] = useState(false);
   const [modalRevisarAbierto, setModalRevisarAbierto] = useState(false);
+  const [confirmacion, setConfirmacion] = useState<{
+    titulo: string;
+    mensaje: string;
+    textoConfirmar: string;
+    destructivo?: boolean;
+    accion: () => Promise<{ error?: string }>;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
 
-  function ejecutar(
-    fn: () => Promise<{ error?: string }>,
-    confirmar?: string,
-  ) {
-    if (confirmar && !window.confirm(confirmar)) return;
+  function ejecutar(fn: () => Promise<{ error?: string }>) {
     setError(null);
     startTransition(async () => {
       const r = await fn();
       if (r?.error) setError(r.error);
     });
   }
+
+  useEffect(() => {
+    if (!confirmacion) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && !pendiente) setConfirmacion(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmacion, pendiente]);
 
   const puedeProcesar = c.fase === "RECIBIDO" && c.estadoSri === "AUTORIZADO";
   const puedeAnular = c.estadoSri !== "ANULADO" && c.fase !== "CONTABILIZADO";
@@ -203,10 +215,12 @@ export function AccionesComprobanteSri({
               <button
                 type="button"
                 onClick={() =>
-                  ejecutar(
-                    () => volverARecibidoAction(empresaId, c.id),
-                    `¿Volver a Recibido el comprobante ${c.numero}? Si se creó una compra/venta pendiente se eliminará.`,
-                  )
+                  setConfirmacion({
+                    titulo: "Volver a recibido",
+                    mensaje: `¿Volver a Recibido el comprobante ${c.numero}? Si se creó una compra/venta pendiente se eliminará.`,
+                    textoConfirmar: "Volver a recibido",
+                    accion: () => volverARecibidoAction(empresaId, c.id),
+                  })
                 }
                 title="Volver a recibido"
                 aria-label={`Volver a recibido ${c.numero}`}
@@ -219,10 +233,13 @@ export function AccionesComprobanteSri({
               <button
                 type="button"
                 onClick={() =>
-                  ejecutar(
-                    () => anularComprobanteAction(empresaId, c.id),
-                    `¿Anular el comprobante ${c.numero}? No se podrá procesar ni contabilizar mientras esté anulado.`,
-                  )
+                  setConfirmacion({
+                    titulo: "Anular comprobante",
+                    mensaje: `¿Anular el comprobante ${c.numero}? No se podrá procesar ni contabilizar mientras esté anulado.`,
+                    textoConfirmar: "Anular",
+                    destructivo: true,
+                    accion: () => anularComprobanteAction(empresaId, c.id),
+                  })
                 }
                 title="Anular"
                 aria-label={`Anular ${c.numero}`}
@@ -248,10 +265,13 @@ export function AccionesComprobanteSri({
               <button
                 type="button"
                 onClick={() =>
-                  ejecutar(
-                    () => eliminarComprobanteSriAction(empresaId, c.id),
-                    `¿Eliminar el comprobante ${c.numero} de la bandeja? Esta acción no se puede deshacer.`,
-                  )
+                  setConfirmacion({
+                    titulo: "Eliminar comprobante",
+                    mensaje: `¿Eliminar el comprobante ${c.numero} de la bandeja? Esta acción no se puede deshacer.`,
+                    textoConfirmar: "Eliminar",
+                    destructivo: true,
+                    accion: () => eliminarComprobanteSriAction(empresaId, c.id),
+                  })
                 }
                 title="Eliminar"
                 aria-label={`Eliminar ${c.numero}`}
@@ -285,6 +305,95 @@ export function AccionesComprobanteSri({
           onCerrar={() => setModalRevisarAbierto(false)}
         />
       )}
+
+      {confirmacion &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] grid place-items-center p-4">
+            <button
+              type="button"
+              aria-label="Cerrar"
+              className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+              onClick={() => {
+                if (!pendiente) setConfirmacion(null);
+              }}
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="titulo-confirmar-comprobante"
+              className="animate-fade-in-up relative w-full max-w-md rounded-2xl border border-border bg-popover p-5 text-popover-foreground shadow-2xl"
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={
+                    confirmacion.destructivo
+                      ? "grid size-10 shrink-0 place-items-center rounded-xl bg-destructive/10 text-destructive"
+                      : "grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"
+                  }
+                >
+                  {confirmacion.destructivo ? (
+                    <TriangleAlert className="size-5" />
+                  ) : (
+                    <RotateCcw className="size-5" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3
+                    id="titulo-confirmar-comprobante"
+                    className="text-sm font-semibold"
+                  >
+                    {confirmacion.titulo}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {confirmacion.mensaje}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!pendiente) setConfirmacion(null);
+                  }}
+                  aria-label="Cerrar"
+                  className="grid size-7 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={pendiente}
+                  onClick={() => setConfirmacion(null)}
+                  className="inline-flex h-9 items-center rounded-lg border border-input bg-card px-3.5 text-sm font-medium shadow-xs hover:bg-accent disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={pendiente}
+                  onClick={() => {
+                    const accion = confirmacion.accion;
+                    setConfirmacion(null);
+                    ejecutar(accion);
+                  }}
+                  className={
+                    confirmacion.destructivo
+                      ? "inline-flex h-9 items-center gap-2 rounded-lg bg-destructive px-3.5 text-sm font-medium text-white hover:bg-destructive/90 disabled:opacity-50"
+                      : "inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  }
+                >
+                  {confirmacion.destructivo ? (
+                    <Trash2 className="size-4" />
+                  ) : (
+                    <CircleCheck className="size-4" />
+                  )}
+                  {confirmacion.textoConfirmar}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {error &&
         createPortal(

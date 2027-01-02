@@ -2,11 +2,11 @@
   "manifest_version": 3,
   "name": "EasyContab SRI — Recibidos",
   "version": "1.0.0",
-  "description": "Descarga los comprobantes electrónicos recibidos del SRI por rango de fechas y los envía a EasyContab usando la sesión abierta del navegador.",
+  "description": "Descarga comprobantes electrónicos recibidos del SRI por rango de fechas y los envía a EasyContab con tu sesión del navegador.",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": [
     "https://srienlinea.sri.gob.ec/*",
-    "https://contable.productivitylabs.com/*"
+    "https://contable.labsproductivity.com/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -33,7 +33,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://contable.productivitylabs.com/vincular-extension*"],
+      "matches": ["https://contable.labsproductivity.com/vincular-extension*"],
       "js": ["bridge.js"],
       "run_at": "document_idle"
     }

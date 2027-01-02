@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/format";
 
 const SELECT_CLASS =
-  "h-9 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
+  "h-8 rounded-lg border border-input bg-card px-2 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
 
 /** Filtros de la bandeja SRI con envío automático al cambiar cada campo. */
 export function FiltrosComprobantesSri({
@@ -93,12 +93,12 @@ export function FiltrosComprobantesSri({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-1 flex-wrap items-center gap-2 transition-opacity",
+        "flex min-w-0 flex-1 flex-wrap items-center gap-1.5 transition-opacity",
         pendiente && "opacity-60",
       )}
     >
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <input
           name="q"
           value={q}
@@ -108,7 +108,7 @@ export function FiltrosComprobantesSri({
           }}
           placeholder="Número, RUC, razón social o clave…"
           aria-label="Buscar comprobantes"
-          className="h-9 w-64 rounded-lg border border-input bg-card pr-3 pl-8 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="h-8 w-44 rounded-lg border border-input bg-card pr-2 pl-7 text-xs shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
         />
       </div>
 
@@ -173,9 +173,9 @@ export function FiltrosComprobantesSri({
         <button
           type="button"
           onClick={limpiar}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground hover:text-foreground"
         >
-          <X className="size-3.5" />
+          <X className="size-3" />
           Limpiar
         </button>
       )}

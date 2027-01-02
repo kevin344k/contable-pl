@@ -5,6 +5,7 @@ import { Loader2, TriangleAlert, UserPlus } from "lucide-react";
 import { registroAction, type EstadoRegistro } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 export function RegistroForm({
@@ -83,10 +84,9 @@ export function RegistroForm({
       <div className="grid gap-3.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reg-clave">Contraseña</Label>
-          <Input
+          <PasswordInput
             id="reg-clave"
             name="clave"
-            type="password"
             autoComplete="new-password"
             placeholder="Mínimo 8 caracteres"
             minLength={8}
@@ -98,10 +98,9 @@ export function RegistroForm({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reg-clave2">Repite la contraseña</Label>
-          <Input
+          <PasswordInput
             id="reg-clave2"
             name="confirmarClave"
-            type="password"
             autoComplete="new-password"
             placeholder="Escríbela de nuevo"
             minLength={8}

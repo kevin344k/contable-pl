@@ -10,7 +10,6 @@ export function KpiCard({
   delta,
   icon,
   tono = "primary",
-  deltaLabel = "vs. mes anterior",
 }: {
   label: string;
   value: string;
@@ -18,20 +17,19 @@ export function KpiCard({
   delta?: number | null;
   icon: React.ReactNode;
   tono?: "primary" | "warning" | "success" | "destructive";
-  deltaLabel?: string;
 }) {
   const deltaTxt = pct(delta);
   const positivo = (delta ?? 0) > 0;
   const neutro = delta === 0 || delta == null;
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    <Card className="h-full overflow-hidden">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-[11px] font-medium leading-tight text-muted-foreground">{label}</p>
           <span
             className={cn(
-              "grid size-8 shrink-0 place-items-center rounded-lg",
+              "grid size-7 shrink-0 place-items-center rounded-lg",
               tono === "primary" && "bg-primary/10 text-primary",
               tono === "warning" &&
                 "bg-[color-mix(in_oklch,var(--warning)_18%,transparent)] text-[oklch(0.55_0.13_70)] dark:text-[var(--warning)]",
@@ -44,15 +42,15 @@ export function KpiCard({
           </span>
         </div>
 
-        <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-2 font-mono text-xl font-semibold tracking-tight tabular-nums">
           {value}
         </p>
 
         {sub && (
-          <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+          <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{sub}</p>
         )}
 
-        <div className="mt-3 flex items-center gap-1.5 text-[11px]">
+        <div className="mt-2 flex flex-wrap items-center gap-1 text-[10px]">
           {deltaTxt && !neutro ? (
             <span
               className={cn(
@@ -75,7 +73,6 @@ export function KpiCard({
               sin variación
             </span>
           )}
-          <span className="text-muted-foreground">{deltaLabel}</span>
         </div>
       </CardContent>
     </Card>

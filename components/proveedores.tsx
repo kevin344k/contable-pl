@@ -25,10 +25,12 @@ import {
   type ResultadoProveedor,
 } from "@/app/actions/catalogos";
 import {
+  BotonConsultaSri,
   PanelConsultaSri,
   normalizarEntradaIdentificacion,
   useConsultaSri,
 } from "@/components/consulta-sri";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -87,19 +89,6 @@ const IDENTIFICACION_LABEL: Record<string, string> = {
 };
 
 type Modal = { proveedor: ProveedorVista };
-
-function ErrorForm({ error }: { error?: string }) {
-  if (!error) return null;
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
-    >
-      <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-      <span>{error}</span>
-    </div>
-  );
-}
 
 function opcionesRetencion(
   tipos: TipoRetencionProveedorOpcion[],
@@ -192,7 +181,8 @@ function CamposProveedor({
   );
 
   return (
-    <>
+    <div className="grid items-start gap-4 md:grid-cols-[1.05fr_1fr]">
+      <div className="flex flex-col gap-3.5">
       <div className="grid grid-cols-[110px_1fr] gap-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={id("tipo")}>Tipo</Label>
@@ -214,7 +204,15 @@ function CamposProveedor({
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={id("ident")}>Identificación</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={id("ident")}>Identificación</Label>
+            <BotonConsultaSri
+              consulta={consultaSri.consulta}
+              onConsultar={consultaSri.consultar}
+              habilitada={consultaSri.habilitada}
+              tipoIdentificacion={tipoIdentificacion}
+            />
+          </div>
           <Input
             id={id("ident")}
             name="identificacion"
@@ -256,6 +254,7 @@ function CamposProveedor({
         onConsultar={consultaSri.consultar}
         habilitada={consultaSri.habilitada}
         tipoIdentificacion={tipoIdentificacion}
+        mostrarBoton={false}
       />
 
       <div className="flex flex-col gap-1.5">
@@ -307,15 +306,23 @@ function CamposProveedor({
         />
       </div>
 
-      <div className="rounded-xl border border-border bg-muted/25 p-3">
-        <h3 className="text-xs font-semibold tracking-tight">
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="deducible"
+          defaultChecked={proveedor?.deducible ?? true}
+          className="size-4 rounded border-input accent-[var(--primary)]"
+        />
+        Compras deducibles por defecto
+      </label>
+      </div>
+
+      <div className="rounded-xl border border-primary/25 bg-primary/[0.06] p-3">
+        <h3 className="text-xs font-semibold tracking-tight text-primary">
           Datos tributarios
         </h3>
-        <p className="mt-0.5 text-[11px] text-muted-foreground">
-          Se usan para retenciones, compras y declaraciones del SRI.
-        </p>
 
-        <div className="mt-3 flex flex-col gap-3">
+        <div className="mt-2.5 flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={id("contribuyente")}>Tipo de contribuyente</Label>
             <Select
@@ -351,10 +358,6 @@ function CamposProveedor({
                 </option>
               ))}
             </Select>
-            <p className="text-[11px] text-muted-foreground">
-              Casillero sugerido de renta al registrar compras a este
-              proveedor.
-            </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -375,10 +378,6 @@ function CamposProveedor({
                 </option>
               ))}
             </Select>
-            <p className="text-[11px] text-muted-foreground">
-              Casillero sugerido de IVA cuando este proveedor emite el
-              comprobante.
-            </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -394,49 +393,10 @@ function CamposProveedor({
                 </option>
               ))}
             </Select>
-            <p className="text-[11px] text-muted-foreground">
-              Sustento del comprobante según el catálogo del SRI (14
-              opciones).
-            </p>
           </div>
         </div>
       </div>
-
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="deducible"
-          defaultChecked={proveedor?.deducible ?? true}
-          className="size-4 rounded border-input accent-[var(--primary)]"
-        />
-        Compras deducibles por defecto
-      </label>
-    </>
-  );
-}
-
-export function NuevoProveedorForm({
-  empresaId,
-  tiposRetencion,
-}: {
-  empresaId: number;
-  tiposRetencion: TipoRetencionProveedorOpcion[];
-}) {
-  const accion = crearProveedorAction.bind(null, empresaId);
-  const [estado, formAction, pendiente] = useActionState(accion, {});
-
-  return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <ErrorForm error={estado.error} />
-      <CamposProveedor
-        empresaId={empresaId}
-        tiposRetencion={tiposRetencion}
-      />
-      <Button type="submit" disabled={pendiente} className="w-full">
-        {pendiente ? <Loader2 className="animate-spin" /> : <Plus />}
-        {pendiente ? "Guardando…" : "Agregar proveedor"}
-      </Button>
-    </form>
+    </div>
   );
 }
 
@@ -444,12 +404,15 @@ export function ProveedoresCliente({
   empresaId,
   proveedores,
   tiposRetencion,
+  mostrarCreado = false,
 }: {
   empresaId: number;
   proveedores: ProveedorVista[];
   tiposRetencion: TipoRetencionProveedorOpcion[];
+  mostrarCreado?: boolean;
 }) {
   const [modal, setModal] = useState<Modal | null>(null);
+  const [nuevoAbierto, setNuevoAbierto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [accionId, setAccionId] = useState<number | null>(null);
   const [pendiente, startTransition] = useTransition();
@@ -473,6 +436,20 @@ export function ProveedoresCliente({
 
   return (
     <div>
+      <PageHeader titulo="Proveedores">
+        <Button type="button" onClick={() => setNuevoAbierto(true)}>
+          <Plus />
+          Agregar proveedor
+        </Button>
+      </PageHeader>
+
+      {mostrarCreado && (
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_10%,transparent)] px-3 py-2.5 text-xs text-[var(--success)]">
+          <CircleCheck className="size-4" />
+          Proveedor creado correctamente.
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -626,6 +603,107 @@ export function ProveedoresCliente({
           onCerrar={() => setModal(null)}
         />
       )}
+
+      {nuevoAbierto && (
+        <ModalNuevoProveedor
+          empresaId={empresaId}
+          tiposRetencion={tiposRetencion}
+          onCerrar={() => setNuevoAbierto(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ModalNuevoProveedor({
+  empresaId,
+  tiposRetencion,
+  onCerrar,
+}: {
+  empresaId: number;
+  tiposRetencion: TipoRetencionProveedorOpcion[];
+  onCerrar: () => void;
+}) {
+  const accion = crearProveedorAction.bind(null, empresaId);
+  const [estado, formAction, pendiente] = useActionState(
+    accion,
+    {} as EstadoFormulario,
+  );
+  const tituloId = useId();
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onCerrar();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCerrar]);
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center p-4">
+      <button
+        type="button"
+        aria-label="Cerrar"
+        onClick={onCerrar}
+        className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={tituloId}
+        className="animate-fade-in-up relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+      >
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card px-5 py-4">
+          <div>
+            <h2 id={tituloId} className="text-base font-semibold tracking-tight">
+              Agregar proveedor
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onCerrar}
+            aria-label="Cerrar"
+            className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <form
+          action={formAction}
+          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4"
+        >
+          {estado.error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+            >
+              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+              <span>{estado.error}</span>
+            </div>
+          )}
+
+          <CamposProveedor
+            empresaId={empresaId}
+            tiposRetencion={tiposRetencion}
+          />
+
+          <div className="mt-auto flex items-center justify-end gap-2 border-t border-border pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCerrar}
+              disabled={pendiente}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={pendiente}>
+              {pendiente && <Loader2 className="animate-spin" />}
+              {pendiente ? "Guardando…" : "Agregar proveedor"}
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
@@ -661,20 +739,20 @@ function ModalEditarProveedor({
   }, [estado.ok, onCerrar]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={tituloId}
-    >
+    <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <button
         type="button"
         aria-label="Cerrar"
         onClick={onCerrar}
         className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
       />
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-card px-5 py-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={tituloId}
+        className="animate-fade-in-up relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+      >
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card px-5 py-4">
           <div>
             <h2 id={tituloId} className="text-base font-semibold tracking-tight">
               Editar proveedor
@@ -693,7 +771,10 @@ function ModalEditarProveedor({
           </button>
         </div>
 
-        <form action={formAction} className="flex flex-col gap-3.5 px-5 py-4">
+        <form
+          action={formAction}
+          className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-4"
+        >
           <input type="hidden" name="id" value={proveedor.id} />
 
           {estado.error && (
@@ -712,7 +793,7 @@ function ModalEditarProveedor({
             tiposRetencion={tiposRetencion}
           />
 
-          <div className="mt-1 flex items-center justify-end gap-2">
+          <div className="mt-auto flex items-center justify-end gap-2 border-t border-border pt-3">
             <Button
               type="button"
               variant="outline"

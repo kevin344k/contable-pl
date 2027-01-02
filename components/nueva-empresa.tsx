@@ -7,6 +7,7 @@ import {
   type EstadoCrearEmpresa,
 } from "@/app/actions/empresa";
 import {
+  BotonConsultaSri,
   PanelConsultaSri,
   normalizarEntradaIdentificacion,
   useConsultaSri,
@@ -174,7 +175,15 @@ function ModalNuevaEmpresa({
           )}
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="emp-new-ruc">RUC</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="emp-new-ruc">RUC</Label>
+              <BotonConsultaSri
+                consulta={consultaSri.consulta}
+                onConsultar={consultaSri.consultar}
+                habilitada={consultaSri.habilitada}
+                tipoIdentificacion="RUC"
+              />
+            </div>
             <Input
               id="emp-new-ruc"
               name="identificacion"
@@ -203,6 +212,7 @@ function ModalNuevaEmpresa({
             onConsultar={consultaSri.consultar}
             habilitada={consultaSri.habilitada}
             tipoIdentificacion="RUC"
+            mostrarBoton={false}
           />
 
           <div className="flex flex-col gap-1.5">

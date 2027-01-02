@@ -1,6 +1,6 @@
 /* Popup de la extensión EasyContab SRI — Recibidos. */
 (() => {
-  const APP_URL = "https://contable.productivitylabs.com";
+  const APP_URL = "https://contable.labsproductivity.com";
   const VINCULAR_URL = `${APP_URL}/vincular-extension`;
   const SRI_RECIBIDOS_URL =
     "https://srienlinea.sri.gob.ec/comprobantes-electronicos-internet/pages/consultas/recuperarComprobantes.jsf?pathMPT=Facturacion";

@@ -498,8 +498,17 @@ export default async function ComprobantesSriPage({
         )}
       </div>
 
-      {/* Pestañas y filtros */}
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:gap-6">
+      {/* Filtros y pestañas */}
+      <div className="mt-8 mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <FiltrosComprobantesSri
+          key={vista}
+          vista={vista}
+          q={q}
+          tipo={tipoFiltro ?? ""}
+          estado={estadoFiltro ?? ""}
+          fase={faseFiltro ?? ""}
+        />
+
         <nav
           aria-label="Vistas de comprobantes SRI"
           className="inline-flex shrink-0 flex-wrap gap-1 rounded-lg border border-border bg-card p-1"
@@ -520,15 +529,6 @@ export default async function ComprobantesSriPage({
             </Link>
           ))}
         </nav>
-
-        <FiltrosComprobantesSri
-          key={vista}
-          vista={vista}
-          q={q}
-          tipo={tipoFiltro ?? ""}
-          estado={estadoFiltro ?? ""}
-          fase={faseFiltro ?? ""}
-        />
       </div>
 
       <Card>

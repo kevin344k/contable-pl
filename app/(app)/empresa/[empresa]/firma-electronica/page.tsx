@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Inbox } from "lucide-react";
 import { requireEmpresa } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/page-header";
-import { buttonVariants } from "@/components/ui/button";
-import { ImportarComprobantesSri } from "@/components/importar-comprobantes-sri";
 import {
   FirmaElectronica,
   type CertificadoEmpresaVista,
@@ -27,7 +23,7 @@ export default async function FirmaElectronicaPage({
   const { empresa: emp, esContador } = await requireEmpresa(empresaParam);
   if (!esContador) notFound();
 
-  const [certificado, credencialSri, comprobantesSri] = await Promise.all([
+  const [certificado, credencialSri] = await Promise.all([
     prisma.certificadoEmpresa.findUnique({
       where: { empresaId: emp.id },
       select: {
@@ -57,7 +53,6 @@ export default async function FirmaElectronicaPage({
         subidoPor: { select: { nombres: true } },
       },
     }),
-    prisma.comprobanteSri.count({ where: { empresaId: emp.id } }),
   ]);
 
   const vista: CertificadoEmpresaVista | null = certificado
@@ -91,18 +86,7 @@ export default async function FirmaElectronicaPage({
 
   return (
     <div>
-      <PageHeader
-        titulo="Firma y acceso SRI"
-        descripcion="Certificado .p12, credenciales de SRI en Línea y carga de comprobantes XML/CSV del SRI."
-      >
-        <Link
-          href={`/empresa/${emp.id}/comprobantes-sri`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <Inbox />
-          Ver bandeja ({comprobantesSri})
-        </Link>
-      </PageHeader>
+      <PageHeader titulo="Firma y acceso SRI" />
 
       <FirmaElectronica
         empresaId={emp.id}
@@ -115,10 +99,6 @@ export default async function FirmaElectronicaPage({
           empresaId={emp.id}
           credencial={credencialVista}
         />
-      </section>
-
-      <section id="cargar-xml" className="mt-6 scroll-mt-20">
-        <ImportarComprobantesSri empresaId={emp.id} />
       </section>
     </div>
   );

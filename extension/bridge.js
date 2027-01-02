@@ -1,6 +1,6 @@
 /*
  * Puente de auto-vinculación: corre solo en la página
- * https://contable.productivitylabs.com/vincular-extension
+ * https://contable.labsproductivity.com/vincular-extension
  * Recibe el token por window.postMessage desde la página (con sesión abierta
  * del contador) y lo guarda en la extensión vía background.js.
  */

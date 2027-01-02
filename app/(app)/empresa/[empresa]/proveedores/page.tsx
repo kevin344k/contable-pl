@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CircleCheck } from "lucide-react";
 import { requireEmpresaContabilidad } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  NuevoProveedorForm,
   ProveedoresCliente,
   type ProveedorVista,
 } from "@/components/proveedores";
@@ -77,40 +73,11 @@ export default async function ProveedoresPage({
   }));
 
   return (
-    <div>
-      <PageHeader
-        titulo="Proveedores"
-        descripcion="Catálogo editable de proveedores con sus datos tributarios, sustento y deducibilidad."
-      />
-
-      {sp.creado === "1" && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[color-mix(in_oklch,var(--success)_35%,transparent)] bg-[color-mix(in_oklch,var(--success)_10%,transparent)] px-3 py-2.5 text-xs text-[var(--success)]">
-          <CircleCheck className="size-4" />
-          Proveedor creado correctamente.
-        </div>
-      )}
-
-      <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
-        <div className="min-w-0">
-          <ProveedoresCliente
-            empresaId={emp.id}
-            proveedores={proveedoresVista}
-            tiposRetencion={tiposRetencionOpciones}
-          />
-        </div>
-
-        <Card className="h-fit xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
-          <CardHeader>
-            <CardTitle>Agregar proveedor</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <NuevoProveedorForm
-              empresaId={emp.id}
-              tiposRetencion={tiposRetencionOpciones}
-            />
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <ProveedoresCliente
+      empresaId={emp.id}
+      proveedores={proveedoresVista}
+      tiposRetencion={tiposRetencionOpciones}
+      mostrarCreado={sp.creado === "1"}
+    />
   );
 }

@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { fechaCorta } from "@/lib/format";
 
@@ -99,10 +100,6 @@ export function CredencialesSri({
                 <h2 className="text-sm font-semibold tracking-tight">
                   Credenciales de SRI en Línea
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Usuario y clave del contribuyente para verificar el acceso y
-                  preparar la consulta de comprobantes en el portal del SRI.
-                </p>
               </div>
             </div>
             {credencial && (
@@ -245,10 +242,6 @@ export function CredencialesSri({
                   ? "Actualizar credenciales SRI"
                   : "Agregar credenciales SRI"}
               </h2>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Usa el RUC o cédula del titular de la cuenta de SRI en Línea.
-                Si tienes un usuario adicional, agrega su C.I. adicional.
-              </p>
             </div>
           </div>
 
@@ -291,10 +284,9 @@ export function CredencialesSri({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="sri-clave">Clave de SRI en Línea</Label>
-              <Input
+              <PasswordInput
                 id="sri-clave"
                 name="clave"
-                type="password"
                 placeholder={
                   credencial
                     ? "Escribe la clave para guardar/actualizar"
@@ -304,10 +296,6 @@ export function CredencialesSri({
                 maxLength={200}
                 required
               />
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                La clave se cifra con AES-256-GCM antes de guardarse y nunca se
-                muestra ni se devuelve al navegador.
-              </p>
             </div>
             <div className="flex justify-end">
               <Button type="submit" disabled={pendienteGuardar}>
