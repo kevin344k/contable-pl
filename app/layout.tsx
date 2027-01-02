@@ -6,6 +6,7 @@ import {
   Source_Sans_3,
 } from "next/font/google";
 import { ConsoleBanner } from "@/components/console-banner";
+import { ThemeRouteSync } from "@/components/theme-route-sync";
 import { VersionWatcher } from "@/components/version-watcher";
 import { getVersionInfo } from "@/lib/version";
 import "./globals.css";
@@ -78,6 +79,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full">
         <ConsoleBanner />
+        <ThemeRouteSync />
         <VersionWatcher version={version} build={build} />
         {children}
       </body>
